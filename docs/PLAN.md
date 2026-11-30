@@ -209,6 +209,10 @@ must keep working.
         follows the time of day (ADR 0011). Both are built. The stored
         default background now shows the scene, a "Swash scene" choice is
         in Customize, and the matching grey swatch is removed.
+        After review, the sky and hills blend minute by minute, the sun
+        and moon follow an arc by the real time, midnight shows as 00, and
+        Customize and Add shortcut are standard dialogs that show the
+        current choice.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked

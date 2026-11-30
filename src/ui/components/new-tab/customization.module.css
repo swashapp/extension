@@ -1,48 +1,148 @@
-.container {
-  width: 620px;
-}
-
-.content {
-  height: 275px;
-  overflow: auto;
-}
-
-.color {
-  width: 120px;
-  height: 80px;
-}
-
-/* The default background: the Swash scene that follows the day. */
-.scene {
+.fieldset {
+  min-width: 0;
+  margin: 0;
   padding: 0;
-  background: linear-gradient(180deg, #b5e8d0 0 60%, #f0f2a2 60% 100%);
-  color: var(--color-jet-black);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
+  border: 0;
 }
 
-.searchEngine {
-  width: 188px !important;
-  height: 120px;
+/* Scene or photo: two large radio cards. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
-.color,
-.searchEngine {
-  border: 1px solid var(--color-light-grey);
-  border-radius: 15px;
+.kind,
+.engine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
 }
 
-.color > img,
-.searchEngine > img {
-  width: 100%;
+.kind span,
+.engine span {
+  color: inherit;
+}
+
+.kind.on,
+.engine.on {
+  border-color: var(--color-select-line);
+  box-shadow: inset 0 0 0 2px var(--color-select-line);
+  background: var(--color-select);
+  color: var(--color-select-ink);
+}
+
+.kind:has(input:focus-visible),
+.engine:has(input:focus-visible),
+.swatch:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: 6rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.scenePreview {
+  background: radial-gradient(circle at 72% 32%, #fbe159 0 9%, transparent 10%),
+    radial-gradient(120% 60% at 30% 100%, #7fcfa9 0 55%, transparent 56%),
+    radial-gradient(120% 60% at 80% 110%, #b5e8d0 0 55%, transparent 56%),
+    linear-gradient(180deg, #9fdcc4, #e9f7ef);
+}
+
+.photoPreview {
+  background: var(--color-white);
+}
+
+.photoPreview img {
+  width: auto;
+  max-width: 70%;
+  max-height: 40%;
+  object-fit: contain;
+}
+
+.sub {
+  margin: 1.25rem 0 0.5rem;
+}
+
+/* Colours: round swatches, 44 px targets. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.5rem;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  min-width: 2.75rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #14141426;
+  cursor: pointer;
+}
+
+.swatch.on {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--color-select-line);
+}
+
+/* Search engines: a card per engine with its logo. */
+.engines {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.engine {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+.logo img {
+  width: 80%;
   height: auto;
 }
 
-/* Responsive */
+/* Clock: label and description on the left, the switch on the right. */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  border-bottom: 1px solid var(--color-line);
+}
 
-@media only screen and (max-width: 767px) {
-  .container {
-    width: min(620px, 100%);
+.toggle:last-child {
+  border-bottom: 0;
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .kinds {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

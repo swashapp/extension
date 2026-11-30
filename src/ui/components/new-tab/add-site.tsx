@@ -1,10 +1,11 @@
 import { ReactNode, useState } from "react";
 
-import { ButtonColors } from "@/enums/button.enum";
 import { Button } from "@/ui/components/button/button";
+import { DialogBody, DialogFooter } from "@/ui/components/dialog/dialog";
 import { Input } from "@/ui/components/input/input";
-import { closePopup } from "@/ui/components/popup/popup";
 import { isValidURL } from "@/utils/validator.util";
+
+export const ADD_SITE_TITLE = "dlg-add-site-title";
 
 export function AddSite({
   id,
@@ -17,43 +18,35 @@ export function AddSite({
   const [url, setUrl] = useState("https://");
 
   return (
-    <>
-      <p className={"large"}>Add site</p>
-      <hr />
-      <div className={"flex col gap12"}>
-        <Input
-          label={"Title"}
-          name={"title"}
-          value={title}
-          autoComplete={"off"}
-          onChange={(event) => setTitle(event.target.value)}
-        />
-        <Input
-          label={"URL"}
-          name={"url"}
-          value={url}
-          autoComplete={"off"}
-          placeholder={"https://"}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-      </div>
-      <hr />
-      <div className={"flex justify-between"}>
-        <Button
-          text={"Cancel"}
-          color={ButtonColors.SECONDARY}
-          onClick={() => {
-            closePopup();
-          }}
-        />
+    <DialogBody>
+      <h2 id={ADD_SITE_TITLE} className={"card-title"}>
+        Add a shortcut
+      </h2>
+      <Input
+        label={"Name"}
+        name={"title"}
+        value={title}
+        autoComplete={"off"}
+        placeholder={"For example, Wikipedia"}
+        onChange={(event) => setTitle(event.target.value)}
+      />
+      <Input
+        label={"Address"}
+        name={"url"}
+        value={url}
+        autoComplete={"off"}
+        placeholder={"https://"}
+        onChange={(event) => setUrl(event.target.value)}
+      />
+      <DialogFooter>
         <Button
           text={"Add"}
-          disabled={!isValidURL(url)}
+          disabled={!isValidURL(url) || !title.trim()}
           onClick={() => {
-            onAdd(id, title, url);
+            onAdd(id, title.trim(), url);
           }}
         />
-      </div>
-    </>
+      </DialogFooter>
+    </DialogBody>
   );
 }

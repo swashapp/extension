@@ -21,11 +21,15 @@ import {
   NewTabSite,
 } from "@/types/new-tab.type";
 import { NewTabPreferences } from "@/types/storage/preferences.type";
+import { openDialog } from "@/ui/components/dialog/dialog";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
-import { AddSite } from "@/ui/components/new-tab/add-site";
-import { Customization } from "@/ui/components/new-tab/customization";
+import { ADD_SITE_TITLE, AddSite } from "@/ui/components/new-tab/add-site";
+import {
+  CUSTOMIZE_TITLE,
+  Customization,
+} from "@/ui/components/new-tab/customization";
 import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
-import { closePopup, Popup, showPopup } from "@/ui/components/popup/popup";
+import { closePopup, Popup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
@@ -232,12 +236,7 @@ function App(): ReactNode {
 
   const openAddSite = useCallback(
     (id: number) => {
-      showPopup({
-        closable: false,
-        closeOnBackDropClick: true,
-        size: "small",
-        content: <AddSite id={id} onAdd={onSiteAdd} />,
-      });
+      openDialog(<AddSite id={id} onAdd={onSiteAdd} />, ADD_SITE_TITLE);
     },
     [onSiteAdd],
   );
@@ -401,19 +400,17 @@ function App(): ReactNode {
             type={"button"}
             className={styles.customize}
             onClick={() => {
-              showPopup({
-                closable: false,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: (
-                  <Customization
-                    datetime={datetime}
-                    onBackgroundChange={onBackgroundChange}
-                    onSearchEngineChange={onSearchEngineChange}
-                    onDateTimeChange={onDatetimeChange}
-                  />
-                ),
-              });
+              openDialog(
+                <Customization
+                  background={background}
+                  searchEngine={searchEngine}
+                  datetime={datetime}
+                  onBackgroundChange={onBackgroundChange}
+                  onSearchEngineChange={onSearchEngineChange}
+                  onDateTimeChange={onDatetimeChange}
+                />,
+                CUSTOMIZE_TITLE,
+              );
             }}
           >
             Customize
