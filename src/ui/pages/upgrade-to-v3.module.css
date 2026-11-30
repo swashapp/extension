@@ -24,10 +24,6 @@
   width: 558px;
 }
 
-.thumbs {
-  width: 205px;
-}
-
 /* Responsive */
 
 @media only screen and (max-width: 767px) {

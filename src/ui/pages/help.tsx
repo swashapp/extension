@@ -5,6 +5,7 @@ import CopyToClipboard from "react-copy-to-clipboard";
 import { ButtonColors } from "@/enums/button.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
+import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { Button } from "@/ui/components/button/button";
 import { Link } from "@/ui/components/link/link";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
@@ -22,7 +23,7 @@ export function Help(): ReactNode {
 
   return (
     <div className={"board"}>
-      {HelpItems.map(({ title, text, image, tone, link }, index) => (
+      {HelpItems.map(({ title, text, symbol, tone, link }, index) => (
         <Link
           url={link}
           external
@@ -31,7 +32,7 @@ export function Help(): ReactNode {
           className={clsx("surface-card span-4", tone, styles.topic)}
         >
           <span className={styles.badge}>
-            <img src={image} alt={""} />
+            <Illustration name={symbol} width={44} height={44} />
           </span>
           <span className={"flex col gap4"}>
             <span className={clsx("card-title", styles.topicTitle)}>

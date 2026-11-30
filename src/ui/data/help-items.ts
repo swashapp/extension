@@ -3,7 +3,7 @@ import { SUPPORT_URLS } from "@/paths";
 export interface HelpItem {
   title: string;
   text: string;
-  image: string;
+  symbol: string;
   tone: "is-attn" | "is-mint" | "is-select";
   link: string;
 }
@@ -12,42 +12,42 @@ export const HelpItems = [
   {
     title: "General",
     text: "What Swash is and how to get started.",
-    image: "/images/misc/question.webp",
+    symbol: "question-badge",
     tone: "is-attn",
     link: SUPPORT_URLS.general,
   },
   {
     title: "My Swash Account",
     text: "Sign in, backup and phone verification.",
-    image: "/images/misc/person.webp",
+    symbol: "human",
     tone: "is-mint",
     link: SUPPORT_URLS.account,
   },
   {
     title: "Earn More",
     text: "Offers, ads, referrals and the mobile app.",
-    image: "/images/misc/save.webp",
+    symbol: "gift",
     tone: "is-select",
     link: SUPPORT_URLS.earnMore,
   },
   {
     title: "Data for Good",
     text: "How donating to charity works.",
-    image: "/images/misc/flower.webp",
+    symbol: "flower",
     tone: "is-mint",
     link: SUPPORT_URLS.dataForGood,
   },
   {
     title: "Community & Ecosystem",
     text: "The SWASH token and partners.",
-    image: "/images/misc/wave-hand.webp",
+    symbol: "message",
     tone: "is-select",
     link: SUPPORT_URLS.ecosystem,
   },
   {
     title: "Data Privacy",
     text: "What Swash collects and your controls.",
-    image: "/images/misc/shield.webp",
+    symbol: "eye",
     tone: "is-attn",
     link: SUPPORT_URLS.privacy,
   },

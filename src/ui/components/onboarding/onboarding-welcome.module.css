@@ -1,3 +1,9 @@
+.art {
+  width: 100%;
+  max-width: 16rem;
+  height: auto;
+}
+
 .notice {
   padding: 16px;
   border: 1px solid var(--color-light-grey);

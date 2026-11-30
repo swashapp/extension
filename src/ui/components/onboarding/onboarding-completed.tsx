@@ -4,6 +4,7 @@ import { ReactNode, useContext, useEffect } from "react";
 import { OnboardingFlows } from "@/enums/onboarding.enum";
 import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
@@ -48,13 +49,7 @@ export function OnboardingCompleted(): ReactNode {
         from the Swash popup window.
       </p>
       <div className={"text-center"}>
-        <img
-          className={clsx("round", styles.image)}
-          src={"/images/misc/turn-on-swash.webp"}
-          alt={"turn on swash"}
-          width={"50%"}
-          height={"auto"}
-        />
+        <SupportingArt scene={"browser"} className={styles.image} />
       </div>
       <p>Swash can only collect your data if you press the button below.</p>
       <div className={"flex center"}>

@@ -38,6 +38,12 @@
   --color-action-hover: #303a34;
   --color-control-line: #737d76;
   --shadow-float: 0 12px 32px #14141418;
+  /* Illustration colours from the website; the art keeps them in dark theme. */
+  --art-paper: #fafafa;
+  --art-accent: #fbe159;
+  --art-secondary: #b5e8d0;
+  --art-ink: #24382d;
+  --art-shadow: #87b5a0;
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   /* Status chips use the same pairs in both themes, as on the website. */
   --color-success-surface: #dcf3df;

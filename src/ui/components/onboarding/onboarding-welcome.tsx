@@ -3,6 +3,7 @@ import { ReactNode, useCallback, useContext, useState } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
 import { OnboardingFlows } from "@/enums/onboarding.enum";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { InputBase } from "@/ui/components/input/input-base";
 import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
@@ -38,12 +39,7 @@ export function OnboardingWelcome(): ReactNode {
   return (
     <OnboardingPage>
       <div className={"flex center"}>
-        <img
-          src={"/images/misc/wave-hand.webp"}
-          alt={"wave-hand"}
-          width={172}
-          height={160}
-        />
+        <SupportingArt scene={"human"} className={styles.art} />
       </div>
       <div className={"flex col align-center gap12"}>
         <h6>Welcome back!</h6>

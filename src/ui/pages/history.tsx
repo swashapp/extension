@@ -16,6 +16,7 @@ import {
 import { helper } from "@/helper";
 import { Any } from "@/types/any.type";
 import { WithdrawInfoRes } from "@/types/api/withdraw.type";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
@@ -203,11 +204,7 @@ export function History(): ReactNode {
         onPageSizeChange={onPageSizeChange}
         onEmptyDataDisplay={
           <div className={clsx("flex col center gap32", styles.empty)}>
-            <img
-              src={"/images/misc/cradle-ball.webp"}
-              alt={"No history"}
-              className={styles.cradle}
-            />
+            <SupportingArt scene={"empty"} className={styles.cradle} />
             <p className={"text-center"}>
               Your {report.label.toLowerCase()} will appear here.
             </p>

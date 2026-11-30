@@ -105,7 +105,7 @@ must keep working.
       phone verification (`verified-users-only.tsx`): open the phone
       verification dialog instead.
 
-- [ ] **7. Owner feedback, round 1** (2026-11-30), one commit each:
+- [x] **7. Owner feedback, round 1** (2026-11-30), one commit each:
 
   - [x] Touchpad and wheel scrolling (`overflow-x: clip`; the bug was also on
         `main`).
@@ -122,8 +122,15 @@ must keep working.
         shorter column instead of 250×250 at the page end; it scales down in
         columns narrower than 320 px, and single-column pages keep it at the
         end.
-  - [ ] Illustrations: replace the old images with the website's illustration
-        family, and draw new ones in that style where the website has none.
+  - [x] Illustrations: the website's `Illustration`, `SupportingArt`, and
+        `ComputerArt` are ported to `components/art/` and replace the old
+        images on Earn more, Help, History's empty state, the gift card and
+        upgrade success screens, the upgrade page, and onboarding. Two pieces
+        are new in the same style: a phone (mobile app) and an empty list
+        (History). The gift card brand logos stay, because they are real
+        marks. Onboarding's two pictures were not checked in a browser.
+
+    Step 7 is complete.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
@@ -257,8 +264,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish step 7 (owner feedback, round 1), then owner review of the whole
-   redesign on `feat/dashboard-redesign`, including
+1. Owner review of step 7 and the whole redesign on
+   `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
 2. Before release, fix the SDK message-relay risk recorded in

@@ -14,17 +14,16 @@
 .art {
   display: grid;
   place-items: center;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 13 / 9;
   border-radius: 0.75rem;
   background: var(--color-success-surface);
   overflow: hidden;
 }
 
-.art img {
-  width: auto;
-  max-width: 80%;
-  height: auto;
-  max-height: 85%;
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Responsive */

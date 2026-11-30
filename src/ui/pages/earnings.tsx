@@ -26,6 +26,7 @@ import {
   WithdrawNetworkTokensRes,
 } from "@/types/api/withdraw.type";
 import { MultiPageRef, SelectItem } from "@/types/ui.type";
+import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { Button } from "@/ui/components/button/button";
 import {
   DialogBody,
@@ -998,10 +999,11 @@ export function Earnings(): ReactNode {
               <h6>Congratulations</h6>
             </div>
             <div className={"flex col center gap24"}>
-              <img
-                src={"/images/misc/thumbs-up.webp"}
-                alt={"Thumbs up"}
-                className={styles.thumbs}
+              <Illustration
+                name={"thumbs-up"}
+                width={160}
+                height={160}
+                aria-hidden={true}
               />
               <p className={"text-center"}>
                 Your Gift Card is on its way! Click below to continue.

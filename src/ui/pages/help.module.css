@@ -28,11 +28,6 @@
   overflow: hidden;
 }
 
-.badge img {
-  width: 80%;
-  height: auto;
-}
-
 .topicTitle {
   font-size: 1.125rem;
 }

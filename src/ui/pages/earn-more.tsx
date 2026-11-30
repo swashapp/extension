@@ -2,6 +2,7 @@ import clsx from "clsx";
 import { ReactNode } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { EarnMoreItems } from "@/ui/data/earn-more-items";
@@ -11,7 +12,7 @@ import styles from "./earn-more.module.css";
 export function EarnMore(): ReactNode {
   return (
     <div className={"board"}>
-      {EarnMoreItems.map(({ title, subtitle, action, image, link }, index) => {
+      {EarnMoreItems.map(({ title, subtitle, action, scene, link }, index) => {
         const external = link.startsWith("http");
         const id = `earn-more-${index}`;
 
@@ -37,7 +38,7 @@ export function EarnMore(): ReactNode {
               </div>
             </div>
             <div className={styles.art}>
-              <img src={image} alt={""} />
+              <SupportingArt scene={scene} />
             </div>
           </section>
         );

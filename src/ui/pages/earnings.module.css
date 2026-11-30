@@ -42,12 +42,6 @@
   fill: var(--color-purple);
 }
 
-.thumbs {
-  width: 100%;
-  max-width: 205px;
-  margin: auto;
-}
-
 .color10 rect:first-of-type {
   fill: var(--color-soft-yellow);
 }
