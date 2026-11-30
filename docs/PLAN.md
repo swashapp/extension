@@ -238,8 +238,11 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 - [ ] **14. Owner review, round 8** (2026-12-01), sixteen points, one commit
       per group:
 
-  - [ ] Invite friends: full-width referral link and new-link form, a nicer
+  - [x] Invite friends: full-width referral link and new-link form, a nicer
         share slider, brand-coloured share buttons, and no glitch on Back.
+        Multi-step forms now slide in only the active step, so onboarding,
+        Withdraw and Donate lose the same glitch. `react-swipeable-views` is
+        now unused but still listed in `package.json`.
   - [ ] Switches in a brand colour instead of black and white; matching
         label size beside switches in the Customize panel and the popup.
   - [ ] Latest withdrawal stepper coloured by status, with unbroken lines.

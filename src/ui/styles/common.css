@@ -297,6 +297,12 @@
   height: 100%;
 }
 
+/* Fields inside this box run the full width instead of the 32rem cap. */
+.full-fields .MuiFormControl-root,
+.full-fields .MuiInputBase-root {
+  max-width: none;
+}
+
 /* Inset panel inside a card. */
 .inset {
   padding: 1rem 1.25rem;

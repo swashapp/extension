@@ -1,4 +1,37 @@
 .container {
-  overflow: visible !important;
   margin: -6px;
+}
+
+.slide {
+  padding: 6px;
+  box-sizing: border-box;
+  animation: 220ms var(--ease-standard) both;
+}
+
+.fromRight {
+  animation-name: from-right;
+}
+
+.fromLeft {
+  animation-name: from-left;
+}
+
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    animation: none;
+  }
 }

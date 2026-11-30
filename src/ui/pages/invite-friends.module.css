@@ -50,10 +50,9 @@
   border: 1px solid var(--color-line);
 }
 
-/* The new-link form: every part shares the 32rem field width. */
+/* The new-link form fills the card. */
 .add {
   width: 100%;
-  max-width: 32rem;
 }
 
 /* Same role as a field label. */
@@ -62,44 +61,28 @@
   color: var(--color-muted);
 }
 
-/* The bonus split: two tiles in brand tones, with dark ink in both themes. */
-.split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+/* The bonus split bar with both shares written inside it. */
+.splitBar {
+  position: relative;
+  padding: 0 4px;
 }
 
-.part {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.25rem;
-  border-radius: 1rem;
-  color: var(--color-jet-black);
-}
-
-.part span {
-  color: inherit;
-}
-
-.mine {
-  background: var(--color-mint);
-}
-
-.theirs {
-  background: var(--color-purple);
-}
-
-.figure {
-  font-size: 2rem !important;
+.splitLabel {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
   font-weight: 600 !important;
-  line-height: 1.1 !important;
-  font-variant-numeric: tabular-nums;
+  color: var(--color-jet-black) !important;
+  pointer-events: none;
+  transform: translateY(-50%);
 }
 
-.slider {
-  width: calc(100% - 28px);
-  margin: 0 14px;
+.left {
+  left: 1.25rem;
+}
+
+.right {
+  right: 1.25rem;
 }
 
 /* Share buttons: labelled pills like secondary buttons. */
@@ -136,8 +119,60 @@
   object-fit: contain;
 }
 
-[data-theme="dark"] .share img {
-  filter: invert(1);
+/* Each network in its own brand colour, with a white mark. */
+.x,
+.facebook,
+.linkedin {
+  border-color: transparent;
+  color: var(--color-white);
+}
+
+.x img,
+.facebook img,
+.linkedin img {
+  filter: brightness(0) invert(1);
+}
+
+.x {
+  background: #000000;
+}
+
+.facebook {
+  background: #1877f2;
+}
+
+.linkedin {
+  background: #0a66c2;
+}
+
+.email {
+  border-color: transparent;
+  background: var(--color-yellow);
+  color: var(--color-jet-black);
+}
+
+.email img {
+  filter: brightness(0);
+}
+
+.x:hover {
+  background: #2b2b2b;
+}
+
+.facebook:hover {
+  background: #0f63d0;
+}
+
+.linkedin:hover {
+  background: #0857a6;
+}
+
+.email:hover {
+  background: #f2d43f;
+}
+
+[data-theme="dark"] .x {
+  box-shadow: inset 0 0 0 1px #ffffff40;
 }
 
 .loading {
@@ -189,6 +224,29 @@
 /* Dark theme */
 
 /* Responsive */
+
+/* Phone: the bar is too short for labels inside it, so they sit below. */
+@media only screen and (max-width: 47.99rem) {
+  .splitBar {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 0.25rem;
+  }
+
+  .splitBar > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .splitLabel {
+    position: static;
+    transform: none;
+  }
+
+  .right {
+    text-align: right;
+  }
+}
 
 @media only screen and (max-width: 63.99rem) {
   .links {
