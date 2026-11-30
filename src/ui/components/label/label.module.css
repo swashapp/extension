@@ -2,6 +2,7 @@
   width: 100%;
 }
 
+/* Visible field label: muted role, 4.5:1 on cards and canvas in both themes. */
 .text {
-  color: var(--color-dark-grey);
+  color: var(--color-muted);
 }

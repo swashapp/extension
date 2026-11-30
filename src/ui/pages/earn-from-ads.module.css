@@ -10,3 +10,11 @@
     flex-direction: column !important;
   }
 }
+
+.sites {
+  margin-top: 2rem;
+}
+
+.text {
+  max-width: 65ch;
+}

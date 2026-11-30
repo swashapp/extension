@@ -1,19 +1,40 @@
 .button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+
+  background: transparent;
   cursor: pointer;
   user-select: none;
-  opacity: 1;
+
+  transition: background-color 160ms var(--ease-standard);
 }
 
 .button:hover {
-  opacity: 0.6;
+  background: var(--color-layer);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .icon {
+  display: inline-flex;
   width: 16px;
   height: 16px;
   margin-right: 12px;
 }
 
+/* Destructive text keeps 4.5:1 in both themes. */
 .text {
-  color: var(--color-red);
+  color: var(--color-danger-ink);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

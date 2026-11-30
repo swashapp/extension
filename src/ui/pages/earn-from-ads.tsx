@@ -6,21 +6,31 @@ import { AdsType } from "@/types/ads.type";
 import { AdsPreferences } from "@/types/storage/preferences.type";
 import { PageHeader } from "@/ui/components/page-header/page-header";
 import { Switch } from "@/ui/components/switch/switch";
+import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
+import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import {
+  matchPatternToSiteUrl,
+  siteUrlTransformer,
+} from "@/utils/transformer.util";
+import { isValidURL } from "@/utils/validator.util";
 
 import styles from "./earn-from-ads.module.css";
 
 export function EarnFromAds(): ReactNode {
+  const { safeRun } = useErrorHandler();
   const [ads, setAds] = useState<AdsType>({
     fullscreen: false,
     notification: false,
     integrated: false,
   });
+  const [adsFilters, setAdsFilters] = useState<string[]>([]);
 
   const updateValues = useCallback(async () => {
-    const { status } = (await helper("preferences").get(
+    const { status, filters } = (await helper("preferences").get(
       "ads",
     )) as AdsPreferences;
     setAds(status);
+    setAdsFilters(filters.urls.map(matchPatternToSiteUrl));
   }, []);
 
   const onToggleClick = useCallback(
@@ -107,6 +117,42 @@ export function EarnFromAds(): ReactNode {
           </div>
         </div>
       </div>
+      <section
+        className={clsx("surface-card flex col gap24", styles.sites)}
+        aria-labelledby={"ads-sites"}
+      >
+        <h2 id={"ads-sites"} className={"card-title"}>
+          Sites without ads
+        </h2>
+        <p className={styles.text}>
+          If you’ve ever closed a Swash Ad by clicking ‘Forever on this site’,
+          those excluded sites will be listed here. To enable ads on those sites
+          again, simply click ‘Remove’ to remove them from your excluded domains
+          list.
+        </p>
+        <TextListManagement
+          placeholder={"Site address"}
+          items={adsFilters}
+          onAdd={(value: string) => {
+            safeRun(async () => {
+              await helper("preferences").addAdsFilter(value);
+              const _adsFilters = new Set(adsFilters);
+              _adsFilters.add(value);
+              setAdsFilters([..._adsFilters]);
+            });
+          }}
+          onRemove={(value: string) => {
+            safeRun(async () => {
+              await helper("preferences").removeAdsFilter(value);
+              const _adsFilters = new Set(adsFilters);
+              _adsFilters.delete(value);
+              setAdsFilters([..._adsFilters]);
+            });
+          }}
+          transformer={siteUrlTransformer}
+          validator={isValidURL}
+        />
+      </section>
     </>
   );
 }

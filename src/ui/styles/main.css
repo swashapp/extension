@@ -39,6 +39,7 @@
   --color-success-ink: #19472b;
   --color-warning-surface: #faf0b9;
   --color-warning-ink: #585018;
+  --color-danger-ink: #7c2831;
 
   --font-title-name: Space Grotesk, sans-serif;
   --font-body-name: Space Grotesk, sans-serif;
@@ -264,6 +265,7 @@ hr {
   --color-mint-ink: #eaf5ef;
   --color-focus: #d4aeed;
   --shadow-float: 0 12px 32px #00000040;
+  --color-danger-ink: #ffccc9;
 }
 
 [data-theme="dark"] body {

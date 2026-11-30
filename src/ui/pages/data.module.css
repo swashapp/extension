@@ -1,3 +1,19 @@
 .accordion {
   width: 100%;
 }
+
+.text {
+  max-width: 65ch;
+}
+
+.link,
+.link:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}

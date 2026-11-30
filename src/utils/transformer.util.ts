@@ -26,3 +26,17 @@ export async function swashResponseTransformer<T>(
 
   throw new BaseError(SystemMessage.UNSUPPORTED_RESPONSE_TYPE);
 }
+
+// Turns a typed site ("example.com") into a full URL for the site lists.
+export function siteUrlTransformer(url: string): string {
+  try {
+    return new URL(url.startsWith("http") ? url : `https://${url}`).toString();
+  } catch (error) {
+    return url;
+  }
+}
+
+// Turns a stored match pattern ("*://example.com/*") into a site URL.
+export function matchPatternToSiteUrl(pattern: string): string {
+  return siteUrlTransformer(pattern.replace("*://", "").replace("/*", ""));
+}

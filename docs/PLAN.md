@@ -41,7 +41,7 @@ must keep working.
         accounts, and an account details card. Each button opens a dialog. The
         private key loads only when a dialog that needs it opens. The "Data &
         ads controls" tab is removed. The route stays `/settings`.
-  - [ ] **2b. Your data and Ads.** The Data tabs become cards on Your data;
+  - [x] **2b. Your data and Ads.** The Data tabs become cards on Your data;
         the "Do not share" link moves there. "Ad display restriction" moves to
         Ads as "Sites without ads".
   - [ ] **2c. Tabs in the address.** History shows five report types as tabs
@@ -84,7 +84,10 @@ to the shell. Steps 2 to 6 have not started.
 Step 2a is committed: Account replaces the Settings tabs with three cards and
 five dialogs, and the private key is read only when the backup or QR dialog
 opens. The row descriptions and the QR warning come from the approved design
-and need owner review. Dialogs reuse the shared popup, which still lacks
+and need owner review. Step 2b is committed: Your data shows three cards and
+the "Ask Swash not to share my data" link, and Ads gains "Sites without ads".
+The shared remove button is now a real button with readable text, and field
+labels use the muted colour. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
