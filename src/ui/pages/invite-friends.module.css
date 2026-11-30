@@ -55,18 +55,88 @@
   max-width: 34rem;
 }
 
+/* Same role as a field label. */
+.legend {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* The bonus split: two tiles in brand tones, with dark ink in both themes. */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  color: var(--color-jet-black);
+}
+
+.part span {
+  color: inherit;
+}
+
+.mine {
+  background: var(--color-mint);
+}
+
+.theirs {
+  background: var(--color-purple);
+}
+
+.figure {
+  font-size: 2rem !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  font-variant-numeric: tabular-nums;
+}
+
 .slider {
-  width: calc(100% - 32px);
-  margin-left: 9px;
+  width: calc(100% - 28px);
+  margin: 0 14px;
 }
 
-.shares {
+/* Share buttons: labelled pills like secondary buttons. */
+.share {
+  display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 999px;
+
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: background-color 160ms var(--ease-standard);
 }
 
-.icon {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+.share:hover {
+  background: var(--color-layer);
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.share img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+}
+
+[data-theme="dark"] .share img {
+  filter: invert(1);
 }
 
 .loading {
@@ -116,10 +186,6 @@
 }
 
 /* Dark theme */
-
-[data-theme="dark"] .icon {
-  background-color: var(--color-light-grey);
-}
 
 /* Responsive */
 

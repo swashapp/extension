@@ -25,10 +25,8 @@ import { ReferralLinkRes, ReferralSummaryRes } from "@/types/api/referral.type";
 import { MultiPageRef } from "@/types/ui.type";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
-import { IconButton } from "@/ui/components/icon-button/icon-button";
 import { CopyEndAdornment } from "@/ui/components/input/end-adornments/copy-end-adornment";
 import { Input } from "@/ui/components/input/input";
-import { Label } from "@/ui/components/label/label";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { toastMessage } from "@/ui/components/toast/toast-message";
@@ -39,40 +37,41 @@ import styles from "./invite-friends.module.css";
 
 const referralMessage = "Use my referral link to earn as you surf with Swash:";
 
+// Website-style slider: lilac track, white thumb with a lilac ring.
 const CustomSlider = styled(Slider)(() => ({
-  color: "var(--color-black)",
-  height: 8,
-  "& .MuiSlider-thumb": {
-    height: 32,
-    width: 32,
-    marginLeft: 7,
-    backgroundColor: "var(--color-white)",
-    border: "4px solid currentColor",
-    "&:focus, &:hover, &.Mui-active": {
-      boxShadow: "inherit",
-    },
-  },
-  "& .MuiSlider-valueLabel": {
-    left: "calc(-50% + 4px)",
+  color: "var(--color-select-line)",
+  height: 6,
+  padding: "18px 0",
+  "& .MuiSlider-rail": {
+    backgroundColor: "var(--color-line)",
+    opacity: 1,
   },
   "& .MuiSlider-track": {
-    height: 4,
-    borderRadius: 4,
+    border: 0,
   },
-  "& .MuiSlider-rail": {
-    backgroundColor: "var(--color-light-grey)",
-    height: 4,
-    borderRadius: 4,
+  "& .MuiSlider-thumb": {
+    width: 28,
+    height: 28,
+    backgroundColor: "var(--color-surface)",
+    border: "3px solid currentColor",
+    boxShadow: "none",
+    "&:hover, &.Mui-active": {
+      boxShadow: "0 0 0 8px rgba(212, 174, 237, 0.35)",
+    },
+    "&.Mui-focusVisible": {
+      boxShadow: "none",
+      outline: "3px solid var(--color-focus)",
+      outlineOffset: 3,
+    },
   },
   "& .MuiSlider-mark": {
-    backgroundColor: "var(--color-light-grey)",
-    borderRadius: "100%",
-    height: 16,
-    width: 16,
+    width: 4,
+    height: 4,
+    borderRadius: "50%",
+    backgroundColor: "var(--color-muted)",
   },
   "& .MuiSlider-markActive": {
-    opacity: 1,
-    backgroundColor: "currentColor",
+    backgroundColor: "var(--color-surface)",
   },
 }));
 
@@ -247,54 +246,65 @@ function AddReferralLink({
   const [isDefault, setIsDefault] = useState(false);
 
   return (
-    <div key={"add-referral"} className={clsx("flex col gap40", styles.add)}>
-      <div className={"flex col gap24"}>
-        <h2 className={"card-title"}>Add new referral</h2>
-        <p>
-          Your referral percentage:{" "}
-          <span className={"bold"}>{percentage}%</span>
+    <div key={"add-referral"} className={clsx("flex col gap24", styles.add)}>
+      <div className={"flex col gap8"}>
+        <h2 className={"card-title"}>New referral link</h2>
+        <p className={"muted"}>
+          Choose how the referral bonus is shared between you and the friends
+          who join with this link.
         </p>
       </div>
       <Input
-        label={"What would you like to call this link?"}
+        label={"Link name"}
+        placeholder={"For example, Friends and family"}
         value={title}
         onChange={(event) => {
           setTitle(event.target.value);
         }}
       />
-      <div className={"flex col gap16 no-overflow"}>
-        <Label text={"Set your sharing percentage"} id={"percentage-slider"}>
-          <CustomSlider
-            className={styles.slider}
-            value={percentage}
-            onChange={(_, value) => {
-              setPercentage(Array.isArray(value) ? value[0] : value);
-            }}
-            step={10}
-            marks
-            min={20}
-            max={100}
-          />
-        </Label>
-        <div className={"flex align-center justify-between"}>
-          <p>Mine: {percentage}%</p>
-          <p>My referee: {100 - percentage}%</p>
+      <div className={"flex col gap12"}>
+        <p className={styles.legend} id={"share-label"}>
+          Bonus split
+        </p>
+        <div className={styles.split} aria-hidden={true}>
+          <div className={clsx(styles.part, styles.mine)}>
+            <span className={"small"}>You get</span>
+            <span className={styles.figure}>{percentage}%</span>
+          </div>
+          <div className={clsx(styles.part, styles.theirs)}>
+            <span className={"small"}>Your friend gets</span>
+            <span className={styles.figure}>{100 - percentage}%</span>
+          </div>
         </div>
-      </div>
-      <div className={"flex align-center gap12"}>
-        <Checkbox
-          checked={isDefault}
-          onChange={(event) => {
-            setIsDefault(event.target.checked);
+        <CustomSlider
+          className={styles.slider}
+          value={percentage}
+          onChange={(_, value) => {
+            setPercentage(Array.isArray(value) ? value[0] : value);
           }}
-          label={<p>Set as default referral</p>}
+          step={10}
+          marks
+          min={20}
+          max={100}
+          slotProps={{ input: { "aria-labelledby": "share-label" } }}
+          getAriaValueText={(value) =>
+            `You get ${value}%, your friend gets ${100 - value}%`
+          }
         />
       </div>
-      <div className={"flex justify-end gap12"}>
+      <Checkbox
+        checked={isDefault}
+        onChange={(event) => {
+          setIsDefault(event.target.checked);
+        }}
+        label={<p>Make this my default link</p>}
+      />
+      <div className={"flex justify-end wrap gap12"}>
         <Button text={"Back"} color={ButtonColors.SECONDARY} onClick={onBack} />
         <Button
-          text={"Save"}
+          text={"Create link"}
           loading={loading}
+          disabled={!title.trim()}
           onClick={() => {
             onSubmit(title, percentage, isDefault);
           }}
@@ -473,34 +483,42 @@ export function InviteFriends(): ReactNode {
           />
           <div className={"flex col gap8"}>
             <p className={"small bold"}>Share on</p>
-            <div className={clsx("flex wrap gap12", styles.shares)}>
-              <TwitterShareButton url={defaultLink} title={referralMessage}>
-                <IconButton
-                  classname={styles.icon}
-                  image={"/images/logos/x.png"}
-                />
+            <div className={"flex wrap gap8"}>
+              <TwitterShareButton
+                url={defaultLink}
+                title={referralMessage}
+                className={styles.share}
+                resetButtonStyle={false}
+              >
+                <img src={"/images/logos/x.png"} alt={""} />X
               </TwitterShareButton>
-              <FacebookShareButton url={defaultLink} title={referralMessage}>
-                <IconButton
-                  classname={styles.icon}
-                  image={"/images/logos/facebook.png"}
-                />
+              <FacebookShareButton
+                url={defaultLink}
+                title={referralMessage}
+                className={styles.share}
+                resetButtonStyle={false}
+              >
+                <img src={"/images/logos/facebook.png"} alt={""} />
+                Facebook
               </FacebookShareButton>
-              <LinkedinShareButton url={defaultLink} summary={referralMessage}>
-                <IconButton
-                  classname={styles.icon}
-                  image={"/images/logos/linkedin.png"}
-                />
+              <LinkedinShareButton
+                url={defaultLink}
+                summary={referralMessage}
+                className={styles.share}
+                resetButtonStyle={false}
+              >
+                <img src={"/images/logos/linkedin.png"} alt={""} />
+                LinkedIn
               </LinkedinShareButton>
               <EmailShareButton
                 url={defaultLink}
                 subject={"My Referral Link"}
                 body={referralMessage}
+                className={styles.share}
+                resetButtonStyle={false}
               >
-                <IconButton
-                  classname={styles.icon}
-                  image={"/images/logos/email.png"}
-                />
+                <img src={"/images/logos/email.png"} alt={""} />
+                Email
               </EmailShareButton>
             </div>
           </div>
