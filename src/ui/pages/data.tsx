@@ -16,8 +16,67 @@ import {
   siteUrlTransformer,
 } from "@/utils/transformer.util";
 import { isValidURL } from "@/utils/validator.util";
+import ClockIcon from "~/images/icons/clock.svg?react";
+import CoinsIcon from "~/images/icons/coins.svg?react";
+import SearchIcon from "~/images/icons/search.svg?react";
+import ShieldIcon from "~/images/icons/shield.svg?react";
 
 import styles from "./data.module.css";
+
+// How browsing data moves, in four short steps (ADR 0010). The wording follows
+// src/core: excluded sites are skipped, hidden words are masked, and items wait
+// for the chosen delay before they are sent. Draft copy for owner review.
+function DataFlow({ delay }: { delay: number }): ReactNode {
+  const minutes = `${delay} ${delay === 1 ? "minute" : "minutes"}`;
+  const steps = [
+    {
+      tone: styles.mint,
+      icon: <SearchIcon />,
+      title: "You browse",
+      text: "Swash collects what you search and visit, except on sites you exclude.",
+    },
+    {
+      tone: styles.yellow,
+      icon: <ShieldIcon />,
+      title: "Hidden words masked",
+      text: "Words and numbers you hide are masked before anything is sent.",
+    },
+    {
+      tone: styles.lilac,
+      icon: <ClockIcon />,
+      title: "You can check",
+      text:
+        delay > 0
+          ? `Each item waits here for ${minutes}, so you can delete it.`
+          : "Items are sent right away. Add a delay to check them first.",
+    },
+    {
+      tone: styles.lime,
+      icon: <CoinsIcon />,
+      title: "Sent and paid",
+      text: "Items join the Swash dataset, and you earn SWASH for them.",
+    },
+  ];
+
+  return (
+    <ol
+      className={styles.flow}
+      aria-label={"How your data is collected and sent"}
+    >
+      {steps.map((step, index) => (
+        <li key={step.title} className={styles.step}>
+          <span className={clsx(styles.stepIcon, step.tone)} aria-hidden={true}>
+            {step.icon}
+          </span>
+          <p className={"bold"}>
+            {index + 1} · {step.title}
+          </p>
+          <p className={"small muted"}>{step.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function Data(): ReactNode {
   const { safeRun } = useErrorHandler();
@@ -89,6 +148,7 @@ export function Data(): ReactNode {
             className={"surface-card flex col gap24"}
             aria-labelledby={"data-waiting"}
           >
+            <DataFlow delay={delay} />
             <h2 id={"data-waiting"} className={"card-title"}>
               Waiting to be sent
             </h2>

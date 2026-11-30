@@ -17,3 +17,90 @@
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
+
+/* The data flow: four steps with brand-tone icons (ADR 0010). */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--color-layer);
+}
+
+/* A small arrow between steps while they sit in one row. */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -0.625rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-top: 2px solid var(--color-muted);
+  border-right: 2px solid var(--color-muted);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.stepIcon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.875rem;
+  color: var(--color-jet-black);
+}
+
+.stepIcon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.stepIcon svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.stepIcon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.mint {
+  background: var(--color-mint);
+}
+
+.yellow {
+  background: var(--color-yellow);
+}
+
+.lilac {
+  background: var(--color-purple);
+}
+
+.lime {
+  background: var(--color-soft-yellow);
+}
+
+@media only screen and (max-width: 79.99rem) {
+  .flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .step::after {
+    display: none;
+  }
+}
+
+@media only screen and (max-width: 29.99rem) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
