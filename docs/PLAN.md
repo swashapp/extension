@@ -111,7 +111,8 @@ must keep working.
   - [x] Focus rings cut off inside sliding panels such as Withdraw.
   - [x] The Swash on/off switch on Your data is not aligned (the shared
         switch thumb was off centre by 1–2 px).
-  - [ ] The wallet address (UID) returns to the top bar.
+  - [x] The wallet address (UID) returns to the top bar: beside the logo
+        with a copy button, and on its own row on phones.
   - [ ] Number fields: replace the spin arrows; Your data's delay gets minus
         and plus buttons.
   - [ ] Dark theme: option A (lighter charcoal page and cards) with option B's
