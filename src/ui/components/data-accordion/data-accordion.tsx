@@ -105,7 +105,10 @@ export function DataAccordion({
                   <img
                     width={24}
                     height={24}
-                    src={Icons[message.header.category]}
+                    src={
+                      Icons[message.header.category] ??
+                      Icons[StreamCategory.GENERAL]
+                    }
                     alt=""
                   />
                 </div>

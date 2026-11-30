@@ -64,7 +64,11 @@ const StyledInput = styled(MuiInputBase)(() => ({
 export function InputBase(
   props: InputBaseProps & { errorMessage?: string },
 ): ReactNode {
-  const { autoFocus, ...restProps } = props;
+  // `errorMessage` is ours, and MUI Select passes `notched` (meant for its
+  // outlined input); neither belongs on the DOM element.
+  const { autoFocus, errorMessage, ...others } = props;
+  const restProps: InputBaseProps = { ...others };
+  delete (restProps as { notched?: boolean }).notched;
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -78,7 +82,7 @@ export function InputBase(
       <StyledInput {...restProps} inputRef={inputRef} />
       {props.error ? (
         <p className="small" style={{ color: "var(--color-danger-ink)" }}>
-          {props.errorMessage ?? (
+          {errorMessage ?? (
             <>
               <span className="small" style={{ textTransform: "capitalize" }}>
                 {props.name}
