@@ -1,22 +1,57 @@
-.container,
-.container > div {
+/* Toast cards at the top right (ADR 0012). */
+.stack {
+  width: min(24rem, calc(100vw - 2rem)) !important;
+}
+
+.container {
+  align-items: flex-start !important;
+  min-height: 0 !important;
+  margin-bottom: 0.75rem !important;
+  padding: 1rem 0.5rem 1.125rem 1rem !important;
+  border-radius: 1.25rem !important;
+  background: var(--color-surface) !important;
+  box-shadow:
+    0 16px 40px #14141433,
+    0 0 0 1px var(--color-line) !important;
+  color: var(--color-ink) !important;
+  font-family: inherit !important;
+}
+
+.body {
+  margin: 0 !important;
   padding: 0 !important;
 }
 
-.container {
-  margin: 6px 0 !important;
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.625rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
 }
 
-.container > div {
-  margin: 0 !important;
+.close:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
 }
 
-.container {
-  min-height: 56px !important;
-  padding: 4px 12px;
+.close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-/* Dark theme */
-[data-theme="dark"] .container button svg {
-  fill: var(--color-lightest-grey) !important;
+.close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
 }

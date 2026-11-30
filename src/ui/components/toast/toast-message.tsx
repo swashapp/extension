@@ -5,16 +5,19 @@ import { formatSentences } from "@/utils/string.util";
 
 import styles from "./toast-message.module.css";
 
+// Toast cards (ADR 0012): a coloured icon tile, a short title and the message.
 const Messages = {
   success: {
-    title: "Success",
-    icon: "/images/icons/success.svg",
-    class: `${styles.message} ${styles.success}`,
+    title: "Done",
+    tone: styles.success,
+    progress: styles.progressSuccess,
+    icon: <path d={"M5 12.5l4.5 4.5L19 7.5"} />,
   },
   error: {
-    title: "Error",
-    icon: "/images/icons/error.svg",
-    class: `${styles.message} ${styles.error}`,
+    title: "Something went wrong",
+    tone: styles.error,
+    progress: styles.progressError,
+    icon: <path d={"M7 7l10 10M17 7L7 17"} />,
   },
 };
 
@@ -26,22 +29,17 @@ function Message({
   content: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "flex align-center justify-between gap12",
-        Messages[type].class,
-      )}
-    >
-      <div className={"flex col"}>
-        <p className={clsx("bold", styles.title)}>{Messages[type].title}</p>
-        <p className={clsx("small", styles.text)}>{content}</p>
-      </div>
-      <img
-        width={32}
-        height={32}
-        src={Messages[type].icon}
-        alt={Messages[type].title}
-      />
+    <div className={styles.message}>
+      <span
+        className={clsx(styles.icon, Messages[type].tone)}
+        aria-hidden={true}
+      >
+        <svg viewBox={"0 0 24 24"}>{Messages[type].icon}</svg>
+      </span>
+      <span className={"flex col gap4"}>
+        <span className={styles.title}>{Messages[type].title}</span>
+        <span className={styles.text}>{content}</span>
+      </span>
     </div>
   );
 }
@@ -55,6 +53,11 @@ export function toastMessage(type: keyof typeof Messages, content: string) {
         type={type}
         content={index === 0 ? formatSentences(error) : error}
       />,
+      {
+        type,
+        role: type === "error" ? "alert" : "status",
+        progressClassName: Messages[type].progress,
+      },
     );
   });
 }

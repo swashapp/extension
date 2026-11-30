@@ -1,30 +1,62 @@
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.875rem;
+  color: var(--color-jet-black);
+}
+
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success {
+  background: var(--color-mint);
+}
+
+.error {
+  background: #ffccc9;
+}
+
 .title {
-  color: var(--color-darkest-grey);
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: var(--color-ink);
 }
 
 .text {
-  color: var(--color-dark-grey);
+  font-size: 0.875rem !important;
+  color: var(--color-muted);
 }
 
 .text::first-letter {
   text-transform: capitalize;
 }
 
-.message {
-  min-height: 56px !important;
-  padding: 4px 0 4px 8px;
+/* The timer line along the bottom, in the toast's colour. */
+.progressSuccess,
+.progressError {
+  height: 4px !important;
 }
 
-.message.success {
-  border-left: 5px solid var(--color-green);
+.progressSuccess {
+  background: var(--color-mint) !important;
 }
 
-.message.error {
-  border-left: 5px solid var(--color-red);
-}
-
-/* Dark theme */
-
-[data-theme="dark"] .title {
-  color: var(--color-light-grey);
+.progressError {
+  background: #ffccc9 !important;
 }
