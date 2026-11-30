@@ -349,6 +349,35 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Theme button: black on hover in light theme, white in dark (the
         main-button colours).
 
+- [x] **19. Full walkthrough** (2026-12-01): every route, dialog and flow
+      from onboarding on, in light and dark at 1440, 1024 and 390 px, plus
+      the popup and new tab. Fixed:
+
+  - Website page links had a double slash (`swashapp.io//download…`),
+    including the shared referral link. Service endpoints are unchanged.
+  - React warnings: `errorMessage` and `notched` reached the DOM; NaN
+    `min`/`max` on Withdraw and Donate amounts while the balance loads.
+  - Unknown data categories fall back to the General icon.
+  - Withdrawal stepper names collided below 1280 px; it now shrinks, then
+    stacks vertically, by its own width.
+  - Report tabs wrapped into a tall pill on phones; they now scroll in one
+    row with faded ends.
+  - History amounts show "12.5" instead of "12.5000"; rows without a
+    charity or module get a title.
+  - Invite links table was squeezed at 1024 px; cards now show below
+    72rem with stacked buttons.
+  - Unused vouchers icon was invisible in dark theme.
+  - New tab on phones: the sun covered the date, clouds stretched into
+    blobs, the status pill wrapped; the clock flashed seconds on load.
+  - Dialogs shrank to their content on phones; Stop donating used the old
+    layout and wording; split bar names were hidden by the thumb or black
+    in dark theme; ongoing donations showed an irrelevant balance.
+  - Account wallet address broke mid-string at 1024 px.
+  - Remaining Title Case buttons are sentence case.
+
+  Checked and left: no page scrolls sideways, onboarding, list add and
+  remove, popup, and the dashboard bundle (no heavy libraries).
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
