@@ -785,14 +785,14 @@ export function Earnings(): ReactNode {
           <div>
             <dt>Receiver</dt>
             <dd>
+              <span title={ongoing.targetWallet}>
+                {purgeString(ongoing.targetWallet)}
+              </span>
               <CopyButton
                 text={ongoing.targetWallet}
                 label={"Copy receiver address"}
                 message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
               />
-              <span title={ongoing.targetWallet}>
-                {purgeString(ongoing.targetWallet)}
-              </span>
             </dd>
           </div>
           <div>

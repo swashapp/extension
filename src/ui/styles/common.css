@@ -283,11 +283,6 @@
   font-size: 1.125rem;
 }
 
-/* A copy button before a value keeps its icon in line with the label. */
-.detail-list dd > .copy-first {
-  margin-left: -0.75rem;
-}
-
 /* An illustration frame inside a coloured card. */
 .card-art {
   display: grid;

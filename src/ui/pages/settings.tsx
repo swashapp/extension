@@ -707,15 +707,14 @@ export function Settings(): ReactNode {
             <div>
               <dt>Wallet address</dt>
               <dd>
+                <span title={account.wallet}>
+                  {purgeString(account.wallet)}
+                </span>
                 <CopyButton
                   text={account.wallet}
                   label={"Copy wallet address"}
                   message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
-                  className={"copy-first"}
                 />
-                <span title={account.wallet}>
-                  {purgeString(account.wallet)}
-                </span>
               </dd>
             </div>
             <div>

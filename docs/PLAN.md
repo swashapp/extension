@@ -188,7 +188,7 @@ must keep working.
         button; History rows-per-page control and pagination; Invite friends
         share buttons and new-link form; dark search icon on Donations; the
         header UID; larger Account details text with the wallet copy button
-        on the left. Done; shared `CopyButton` and `.detail-list` added.
+        on the left (the owner later moved it back to the right). Done; shared `CopyButton` and `.detail-list` added.
   - [x] **12B. Mockups first, then build the chosen ones** (owner chose
         option A for cards, History and the data flow, and option B for the
         donate dialog with steppers for amounts; ADR 0010): History table
