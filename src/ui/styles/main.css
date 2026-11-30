@@ -20,6 +20,19 @@
   --color-orange: #ffd1a6;
   --color-red: #ff6258;
 
+  /* Semantic roles for the dashboard shell (light). See [data-theme="dark"]. */
+  --color-surface: var(--color-white);
+  --color-layer: #f4f4f4;
+  --color-ink: var(--color-jet-black);
+  --color-muted: #565e59;
+  --color-line: #e0e3e1;
+  --color-select: #dcc1f0;
+  --color-select-ink: #22102e;
+  --color-mint: var(--color-soft-green);
+  --color-mint-ink: #142b1c;
+  --color-focus: #684087;
+  --shadow-float: 0 12px 32px #14141418;
+
   --font-title-name: Space Grotesk, sans-serif;
   --font-body-name: Space Grotesk, sans-serif;
 
@@ -220,6 +233,18 @@ hr {
 
 [data-theme="dark"] {
   --data-accordion-color: var(--color-jet-black);
+
+  --color-surface: var(--color-darkest-grey);
+  --color-layer: #2d302e;
+  --color-ink: var(--color-off-white);
+  --color-muted: #bfc8c2;
+  --color-line: #3d423f;
+  --color-select: #523a66;
+  --color-select-ink: #f6eafd;
+  --color-mint: #193c30;
+  --color-mint-ink: #eaf5ef;
+  --color-focus: #d4aeed;
+  --shadow-float: 0 12px 32px #00000066;
 }
 
 [data-theme="dark"] body {

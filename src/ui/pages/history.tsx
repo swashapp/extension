@@ -190,7 +190,7 @@ export function History(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"History"} />
+      <PageHeader />
       <div className={"round no-overflow bg-white card28"}>
         <MultiTabView
           tabs={tabs}

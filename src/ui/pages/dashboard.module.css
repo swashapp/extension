@@ -4,43 +4,34 @@
   overflow-x: hidden;
 }
 
+/* Wide windows gain margin, not a wider shell. 84rem plus the side padding. */
 .page {
-  width: calc(100% - 256px);
-  height: max-content;
+  width: 100%;
+  max-width: calc(84rem + 4rem);
   min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.25rem 2rem 8.5rem;
+  gap: 1.5rem;
 }
 
 .content {
-  padding: 64px;
+  min-width: 0;
 }
 
-.logo {
-  display: none !important;
+/* The ad slot sits at the end of every page. */
+.ads {
+  justify-content: flex-end;
 }
 
 /* Responsive */
 
-@media only screen and (max-width: 1439px) {
-  .content {
-    padding: 48px;
-  }
-}
-
-@media only screen and (max-width: 1199px) {
+@media only screen and (max-width: 47.99rem) {
   .page {
-    width: 100vw;
-    height: max-content;
-    min-height: calc(100vh - 64px);
-
-    padding-bottom: 64px;
+    padding: 1rem 1rem 7rem;
+    gap: 1rem;
   }
 
-  .content {
-    padding: 32px;
-  }
-
-  .logo {
-    display: flex !important;
-    padding: 0 0 32px 0;
+  .ads {
+    justify-content: center;
   }
 }

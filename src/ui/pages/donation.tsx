@@ -130,7 +130,7 @@ export function Donation(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Donation"} />
+      <PageHeader />
       <div className={"flex col gap32"}>
         {ongoings.length > 0 && charities.length > 0 ? (
           <div className={"round no-overflow flex col gap24 bg-white card28"}>

@@ -620,7 +620,7 @@ export function Earnings(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Wallet"} />
+      <PageHeader />
       <div className={clsx("flex row nowrap gap32", styles.container)}>
         <div className={clsx("flex col col-10 gap32", styles.balance)}>
           <NumericSection

@@ -1,12 +1,6 @@
 import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
-import {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useState,
-  ComponentType,
-} from "react";
+import { ReactNode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter as Router,
@@ -22,10 +16,12 @@ import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { AccountInfoRes } from "@/types/api/account.type";
+import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { Popup } from "@/ui/components/popup/popup";
-import { Sidebar } from "@/ui/components/sidebar/sidebar";
-import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
+import { SectionTitle } from "@/ui/components/section-title/section-title";
+import { TabBar } from "@/ui/components/tab-bar/tab-bar";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
+import { TopBar } from "@/ui/components/top-bar/top-bar";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { SidebarLinks, SidebarMigrationLinks } from "@/ui/data/sidebar-links";
@@ -44,19 +40,6 @@ declare global {
   }
 }
 window.helper = helper;
-
-function RouteComponent(Component: ComponentType<Any>): ReactNode {
-  return (
-    <div className={clsx("no-overflow relative", styles.page)}>
-      <div className={clsx("border-box", styles.content)}>
-        <div className={clsx("flex row", styles.logo)}>
-          <SwashLogo />
-        </div>
-        <Component />
-      </div>
-    </div>
-  );
-}
 
 function App(): ReactNode {
   const { safeRun } = useErrorHandler();
@@ -98,24 +81,45 @@ function App(): ReactNode {
         {stage === AppStages.ONBOARDING ? (
           <Routes>
             <Route path={DASHBOARD_PATHS.onboarding} element={<Onboarding />} />
-            <Route element={<Navigate to={DASHBOARD_PATHS.onboarding} />} />
+            <Route
+              path={"*"}
+              element={<Navigate to={DASHBOARD_PATHS.onboarding} replace />}
+            />
           </Routes>
         ) : (
           <>
-            <Sidebar />
-            <Routes>
-              {(stage === AppStages.MIGRATING
-                ? SidebarMigrationLinks
-                : SidebarLinks
-              ).map((link) => (
-                <Route
-                  key={link.title}
-                  path={link.route}
-                  element={RouteComponent(link.component)}
-                />
-              ))}
-              <Route element={<Navigate to={DASHBOARD_PATHS.profile} />} />
-            </Routes>
+            <div className={clsx("flex col border-box", styles.page)}>
+              <TopBar key={stage} />
+              {stage === AppStages.READY ? <SectionTitle /> : null}
+              <main className={clsx("relative", styles.content)}>
+                {/* Routes wait for the stage, so an early redirect cannot
+                    send an onboarding or upgrade address to Wallet. */}
+                {stage === AppStages.INITIAL ? null : (
+                  <Routes>
+                    {(stage === AppStages.MIGRATING
+                      ? SidebarMigrationLinks
+                      : SidebarLinks
+                    ).map((link) => (
+                      <Route
+                        key={link.title}
+                        path={link.route}
+                        element={<link.component />}
+                      />
+                    ))}
+                    <Route
+                      path={"*"}
+                      element={
+                        <Navigate to={DASHBOARD_PATHS.earnings} replace />
+                      }
+                    />
+                  </Routes>
+                )}
+              </main>
+              <div className={clsx("flex", styles.ads)}>
+                <DisplayAds width={250} height={250} />
+              </div>
+            </div>
+            <TabBar />
           </>
         )}
       </DashboardContext.Provider>

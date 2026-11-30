@@ -261,7 +261,7 @@ export function Data(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Data & Ads Controls"} />
+      <PageHeader />
       <div className={"round no-overflow bg-white card28"}>
         <MultiTabView tabs={tabs}></MultiTabView>
       </div>

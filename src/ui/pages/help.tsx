@@ -11,7 +11,7 @@ import styles from "./help.module.css";
 export function Help(): ReactNode {
   return (
     <>
-      <PageHeader header={"Help"} />
+      <PageHeader />
       <div className={"flex col gap32"}>
         <div className={"round no-overflow flex col gap24 bg-white card28"}>
           <p>

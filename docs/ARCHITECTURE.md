@@ -43,6 +43,14 @@ routes come from [`src/ui/data/sidebar-links.ts`](../src/ui/data/sidebar-links.t
 every internal address is defined in [`src/paths.ts`](../src/paths.ts) and is
 used by the popup, the new-tab page, and the background.
 
+The dashboard shell in [`src/ui/pages/dashboard.tsx`](../src/ui/pages/dashboard.tsx)
+renders a top bar, the section title with its page switch, the routed page, a
+250×250 ad slot, and a five-tab bar. `NavSections` in `sidebar-links.ts` maps
+each address to its section, and the lit tab is derived from the current
+address. Routes render only after the app stage is known; unknown addresses
+redirect to Wallet (`/earnings`), or to onboarding during the onboarding
+stage.
+
 ## Message dispatch
 
 UI pages and content scripts call the background through

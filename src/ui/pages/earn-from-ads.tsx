@@ -37,7 +37,7 @@ export function EarnFromAds(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Earn More"} />
+      <PageHeader />
       <div className={clsx("flex gap32", styles.container)}>
         <div className={"round flex col col-17 bg-white card28"}>
           <div className={"flex col gap32"}>

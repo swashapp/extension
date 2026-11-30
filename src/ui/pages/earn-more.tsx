@@ -11,7 +11,7 @@ import styles from "./earn-more.module.css";
 export function EarnMore(): ReactNode {
   return (
     <>
-      <PageHeader header={"Earn More"} />
+      <PageHeader />
       <div className={"flex col gap32"}>
         <div className={"round no-overflow flex col gap32 bg-white card28"}>
           <p>

@@ -96,7 +96,7 @@ export function Profile(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Profile"} />
+      <PageHeader />
       <div className={"flex gap32"}>
         <div className={`round flex col col-17 gap32 bg-white card28`}>
           <div className={"flex col gap16"}>

@@ -558,7 +558,7 @@ export function InviteFriends(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Referral bonus and cards"} />
+      <PageHeader />
       <div className={"flex col gap32"}>
         <div className={clsx("flex row gap32", styles.balances)}>
           <NumericSection

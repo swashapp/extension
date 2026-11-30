@@ -24,7 +24,7 @@ must keep working.
 
 ## Deliverables
 
-- [ ] **1. Shell and navigation.** Replace the sidebar with a top bar and five
+- [x] **1. Shell and navigation.** Replace the sidebar with a top bar and five
       tabs, the section title and page switch, the lit tab from the address,
       unknown addresses to Wallet, and the ad slot at the page end.
 - [ ] **2. Regroup.** Settings becomes Account rows and dialogs; Data tabs
@@ -53,8 +53,15 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 
 ## Current state
 
-Planning recorded. Step 1 is built and verified in the harness and is the next
-commit. Steps 2 to 6 have not started.
+Step 1 is committed. The sidebar is gone; the top bar, section title, page
+switch, and five-tab bar are in place, and the lit tab follows the address on
+all ten pages. Page bodies are unchanged except that their old title line moved
+to the shell. Steps 2 to 6 have not started.
+
+Step 1 is verified with the baseline and the stubbed harness at all five widths
+in both themes. It has not been checked in a loaded extension with a real
+account. The new "Your data" icon (`public/images/icons/shield.svg`) needs
+owner approval.
 
 ## Future direction
 
@@ -72,7 +79,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Commit step 1 and stop for owner review.
+1. Owner review of step 1.
 2. Start step 2 after the owner accepts step 1.
 3. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's

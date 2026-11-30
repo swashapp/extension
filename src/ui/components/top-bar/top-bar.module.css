@@ -1,0 +1,79 @@
+.container {
+  gap: 0.75rem;
+}
+
+.brand {
+  margin-right: auto;
+}
+
+.actions {
+  gap: 0.75rem;
+}
+
+.actions .balance {
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions .help {
+  justify-content: center;
+  align-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+
+  color: var(--color-ink);
+}
+
+.actions .help:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
+}
+
+.actions .help.current {
+  background: var(--color-select);
+  color: var(--color-select-ink);
+}
+
+.actions a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.icon [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+/* Responsive */
+
+@media only screen and (max-width: 47.99rem) {
+  .container,
+  .actions {
+    gap: 0.5rem;
+  }
+
+  /* Room for the balance on a phone: no version number, no sun and moon. */
+  .brand p,
+  .theme svg {
+    display: none;
+  }
+}

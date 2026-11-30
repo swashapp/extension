@@ -792,7 +792,7 @@ export function Settings(): ReactNode {
 
   return (
     <>
-      <PageHeader header={"Settings"} />
+      <PageHeader />
       <div className={"round bg-white card28"}>
         <MultiTabView tabs={tabs} />
       </div>
