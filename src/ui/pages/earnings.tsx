@@ -28,6 +28,7 @@ import {
 import { MultiPageRef, SelectItem } from "@/types/ui.type";
 import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { Button } from "@/ui/components/button/button";
+import { CopyButton } from "@/ui/components/copy-button/copy-button";
 import {
   DialogBody,
   DialogFooter,
@@ -114,19 +115,31 @@ function ReviewWithdrawal({
       <h2 id={"dlg-review-title"} className={"card-title"}>
         Review withdrawal
       </h2>
-      <dl className={styles.details}>
-        <dt>Amount</dt>
-        <dd>{amount} SWASH</dd>
-        <dt>Fee</dt>
-        <dd>{fee} SWASH</dd>
-        <dt>Approximate receiving amount</dt>
-        <dd>{receiving}</dd>
-        <dt>Network</dt>
-        <dd>{network}</dd>
-        <dt>Currency</dt>
-        <dd>{currency}</dd>
-        <dt>Wallet address</dt>
-        <dd className={styles.address}>{receiver}</dd>
+      <dl className={"detail-list"}>
+        <div>
+          <dt>Amount</dt>
+          <dd>{amount} SWASH</dd>
+        </div>
+        <div>
+          <dt>Fee</dt>
+          <dd>{fee} SWASH</dd>
+        </div>
+        <div>
+          <dt>You receive about</dt>
+          <dd>{receiving}</dd>
+        </div>
+        <div>
+          <dt>Network</dt>
+          <dd>{network}</dd>
+        </div>
+        <div>
+          <dt>Currency</dt>
+          <dd>{currency}</dd>
+        </div>
+        <div>
+          <dt>Wallet address</dt>
+          <dd>{receiver}</dd>
+        </div>
       </dl>
       <DialogFooter>
         <Button
@@ -740,9 +753,11 @@ export function Earnings(): ReactNode {
         <h2 id={"dlg-withdrawal-title"} className={"card-title"}>
           Withdrawal details
         </h2>
-        <dl className={styles.details}>
-          <dt>Status</dt>
-          <dd>
+        <div className={"inset flex col gap16"}>
+          <div className={"card-head"}>
+            <p className={"figure"}>
+              {ongoing.amount} <small>{ongoing.token}</small>
+            </p>
             <span
               className={clsx("chip", {
                 "is-done": finished,
@@ -755,38 +770,58 @@ export function Earnings(): ReactNode {
                   ? "Failed"
                   : "Processing"}
             </span>
-          </dd>
-          <dt>Date</dt>
-          <dd>{formatDate(ongoing.date, "MMM DD, YYYY")}</dd>
-          <dt>Time</dt>
-          <dd>{formatDate(ongoing.date, "HH:mm:ss")}</dd>
-          <dt>Network</dt>
-          <dd>{ongoing.network}</dd>
-          <dt>Token</dt>
-          <dd>{ongoing.token}</dd>
-          <dt>Amount</dt>
-          <dd>{ongoing.amount}</dd>
-          <dt>Receiver</dt>
-          <dd>{purgeString(ongoing.targetWallet)}</dd>
-          <dt>TxID</dt>
-          <dd>
-            {ongoing.transactionHash && ongoing.network ? (
-              explorer ? (
-                <Link
-                  url={explorer + ongoing.transactionHash}
-                  external
-                  newTab
-                  className={"text-link"}
-                >
-                  {purgeString(ongoing.transactionHash)}
-                </Link>
+          </div>
+          <StepperProgress
+            steps={info.withdrawStates}
+            status={
+              finished ? "success" : ongoing.isError ? "error" : "pending"
+            }
+            activeStep={ongoing.state}
+          />
+        </div>
+        <dl className={"detail-list"}>
+          <div>
+            <dt>Date</dt>
+            <dd>{formatDate(ongoing.date, "MMM DD, YYYY · HH:mm")}</dd>
+          </div>
+          <div>
+            <dt>Network</dt>
+            <dd>{ongoing.network}</dd>
+          </div>
+          <div>
+            <dt>Receiver</dt>
+            <dd>
+              <CopyButton
+                text={ongoing.targetWallet}
+                label={"Copy receiver address"}
+                message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
+              />
+              <span title={ongoing.targetWallet}>
+                {purgeString(ongoing.targetWallet)}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Transaction</dt>
+            <dd>
+              {ongoing.transactionHash && ongoing.network ? (
+                explorer ? (
+                  <Link
+                    url={explorer + ongoing.transactionHash}
+                    external
+                    newTab
+                    className={"text-link"}
+                  >
+                    {purgeString(ongoing.transactionHash)}
+                  </Link>
+                ) : (
+                  purgeString(ongoing.transactionHash)
+                )
               ) : (
-                purgeString(ongoing.transactionHash)
-              )
-            ) : (
-              ""
-            )}
-          </dd>
+                <span className={"muted"}>Not sent yet</span>
+              )}
+            </dd>
+          </div>
         </dl>
         <DialogFooter />
       </DialogBody>,

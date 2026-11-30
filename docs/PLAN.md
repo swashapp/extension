@@ -20,8 +20,9 @@ one branch, `feat/dashboard-redesign`, with one commit per step or page. The
 owner asked for these commits to be made by the agent on this branch. Stop
 for owner review after each step.
 
-Out of scope: the popup, the new-tab page, `src/core`, API calls, and business
-logic. Links from the popup, new-tab page, and background into the dashboard
+Out of scope: the popup, `src/core`, API calls, and business logic. The
+owner added onboarding and the new-tab page on 2026-11-30, after the
+dashboard review in step 12. Links from the popup, new-tab page, and background into the dashboard
 must keep working.
 
 ## Deliverables
@@ -178,6 +179,24 @@ must keep working.
       4.5:1 over bright cards; the worst measured case is 5.56:1. Step 11 is
       complete.
 
+- [ ] **12. Owner review, round 6** (2026-11-30). Nineteen points in three
+      groups, in this order:
+
+  - [ ] **12A. Direct fixes**, one commit each where they are separate:
+        Wallet "View details" dialog layout and type; full-width login
+        button; History rows-per-page control and pagination; Invite friends
+        share buttons and new-link form; dark search icon on Donations; the
+        header UID; larger Account details text with the wallet copy button
+        on the left.
+  - [ ] **12B. Mockups first, then build the chosen ones:** History table
+        with and without data; more colour and variety in main cards
+        (Invite friends, "Swash is on", Profile and other near-black
+        pages); the donate dialog; other inputs styled like Your data's
+        delay control; a small "how your data is collected and sent" flow
+        above "Waiting to be sent".
+  - [ ] **12C. Onboarding and the new-tab page**, redesigned to match, with
+        mockups first.
+
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.
@@ -310,13 +329,15 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 7 to 11 and the whole redesign on
+1. Step 12A, then mockups for 12B, then 12C. The owner will send a deeper
+   review that may change these.
+2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-2. Before release, fix the SDK message-relay risk recorded in
+3. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-3. Decide the lockfile authority and track it, remove the empty tracked `.env`,
+4. Decide the lockfile authority and track it, remove the empty tracked `.env`,
    and remove the unused `.parcelrc` and `.terserrc`.

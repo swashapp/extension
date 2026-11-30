@@ -157,28 +157,6 @@
   font-size: 1rem;
 }
 
-.details {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.75rem 1.5rem;
-  margin: 0;
-}
-
-.details dt {
-  color: var(--color-muted);
-}
-
-.details dd {
-  margin: 0;
-  min-width: 0;
-  font-weight: 600;
-}
-
-.address {
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Help text sits close under the field above it. */
 .help {
   margin-top: -1rem;

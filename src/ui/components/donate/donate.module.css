@@ -86,24 +86,6 @@
   background: var(--color-white);
 }
 
-.details {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.75rem 1.5rem;
-  margin: 0;
-}
-
-.details dt {
-  color: var(--color-muted);
-}
-
-.details dd {
-  margin: 0;
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .option {
     transition: none;
@@ -115,14 +97,5 @@
 @media only screen and (max-width: 39.99rem) {
   .percents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .details {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.25rem;
-  }
-
-  .details dd + dt {
-    margin-top: 0.75rem;
   }
 }

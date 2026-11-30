@@ -172,15 +172,23 @@ export function Donate({
       </DialogBody>
       <DialogBody key={"confirm"}>
         <h2 className={"card-title"}>Confirm your donation</h2>
-        <dl className={styles.details}>
-          <dt>Charity</dt>
-          <dd>{charity.name}</dd>
-          <dt>Donation type</dt>
-          <dd>{isOngoing ? "Ongoing" : "One-off"}</dd>
-          <dt>Available balance</dt>
-          <dd>{balance} SWASH</dd>
-          <dt>Donation amount</dt>
-          <dd>{isOngoing ? `${percent}% per day` : `${amount} SWASH`}</dd>
+        <dl className={"detail-list"}>
+          <div>
+            <dt>Charity</dt>
+            <dd>{charity.name}</dd>
+          </div>
+          <div>
+            <dt>Donation type</dt>
+            <dd>{isOngoing ? "Ongoing" : "One-off"}</dd>
+          </div>
+          <div>
+            <dt>Available balance</dt>
+            <dd>{balance} SWASH</dd>
+          </div>
+          <div>
+            <dt>Donation amount</dt>
+            <dd>{isOngoing ? `${percent}% per day` : `${amount} SWASH`}</dd>
+          </div>
         </dl>
         <DialogFooter>
           <Button

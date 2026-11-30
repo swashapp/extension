@@ -1,0 +1,44 @@
+.copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  transition: background-color 160ms var(--ease-standard);
+}
+
+.copy:hover {
+  background: var(--color-layer);
+}
+
+.copy:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.icon [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy {
+    transition: none;
+  }
+}
