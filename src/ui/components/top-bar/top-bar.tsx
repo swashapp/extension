@@ -33,7 +33,7 @@ export function TopBar(): ReactNode {
       </div>
       {account.wallet ? (
         <div className={clsx("flex align-center gap4", styles.uid)}>
-          <span className={"small muted"}>
+          <span className={"muted"}>
             Your UID:{" "}
             <span className={styles.wallet} title={account.wallet}>
               {purgeString(account.wallet)}

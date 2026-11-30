@@ -145,8 +145,10 @@ must keep working.
   - [x] The tab bar must not move or resize between pages (it shifted 7 px
         when the page scrollbar appeared or disappeared). The dashboard now
         keeps the scrollbar gutter (`scrollbar-gutter: stable`).
-  - [ ] One readable text size for the UID line, Account details, and the
-        withdrawal dialogs, including "Get verified to withdraw".
+  - [x] One readable text size for the UID line, Account details, and the
+        withdrawal dialogs, including "Get verified to withdraw". Shared
+        text, button, and field sizes are in rem, so on screens from
+        2200 px they grow with headings instead of staying at 16 px.
   - [ ] Donate dialog: focus rings were clipped, fixed widths, a crowded
         one-off/ongoing switch, and old dividers; restyle it like the other
         dialogs.

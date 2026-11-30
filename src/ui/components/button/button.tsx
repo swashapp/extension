@@ -36,7 +36,7 @@ const base = {
   transition:
     "background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), border-color 160ms var(--ease-standard)",
   "& p": {
-    fontSize: 16,
+    fontSize: "1rem",
     fontWeight: 600,
     lineHeight: 1.25,
     color: "inherit",

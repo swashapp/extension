@@ -46,10 +46,13 @@ import {
   PHONE_DIALOG_TITLE,
   PhoneDialog,
 } from "@/ui/components/phone-verification/phone-verification";
-import { closePopup, showPopup } from "@/ui/components/popup/popup";
+import { closePopup } from "@/ui/components/popup/popup";
 import { StepperProgress } from "@/ui/components/progress/stepper-progress";
 import { toastMessage } from "@/ui/components/toast/toast-message";
-import { VerifiedUsersOnly } from "@/ui/components/verification/verified-users-only";
+import {
+  VERIFIED_USERS_ONLY_TITLE,
+  VerifiedUsersOnly,
+} from "@/ui/components/verification/verified-users-only";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -68,27 +71,23 @@ import VoucherIcon from "~/images/icons/voucher.svg?react";
 import styles from "./earnings.module.css";
 
 function AvailableToVerifiedUser(onVerify: () => void) {
-  showPopup({
-    closable: false,
-    closeOnBackDropClick: false,
-    size: "small",
-    content: (
-      <VerifiedUsersOnly
-        header={"Get verified to Withdraw!"}
-        onVerify={onVerify}
-        body={
-          <>
-            Withdrawal is only available for verified Swash members.
-            <br />
-            <br />
+  openDialog(
+    <VerifiedUsersOnly
+      header={"Get verified to withdraw"}
+      onVerify={onVerify}
+      body={
+        <>
+          <p>Withdrawal is only available for verified Swash members.</p>
+          <p>
             To use the withdrawal options, your phone number has to be verified.
             Take a few minutes to verify your phone number and get ready to
             withdraw your balances.
-          </>
-        }
-      />
-    ),
-  });
+          </p>
+        </>
+      }
+    />,
+    VERIFIED_USERS_ONLY_TITLE,
+  );
 }
 
 function ReviewWithdrawal({

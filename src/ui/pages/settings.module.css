@@ -69,6 +69,7 @@
 
 .wallet {
   min-width: 0;
+  font: inherit;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }

@@ -29,10 +29,10 @@ const StyledInput = styled(MuiInputBase)(() => ({
     borderColor: "var(--color-danger-ink)",
   },
   "& .MuiInputBase-input": {
-    height: 24,
+    height: "1.5rem",
     position: "relative",
     padding: "11px 20px",
-    fontSize: 16,
+    fontSize: "1rem",
     fontFamily: "var(--font-body-name)",
     fontStyle: "normal",
   },
