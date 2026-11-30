@@ -274,6 +274,15 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Purposeful motion across the app, respecting reduced motion
         ([ADR 0013](adr/0013-round-8-controls-and-motion.md)).
 
+- [ ] **15. Round 8 follow-ups** (2026-12-01), one commit each:
+
+  - [x] "Remove" never breaks: the remove button keeps its width, and the
+        item name beside it takes the rest. Below 40rem it shows the bin
+        only (44 px), with "Remove" kept as its accessible name.
+  - [ ] Drop the unused `react-swipeable-views` and its types.
+  - [ ] Customize search engines show only the engine's logo; the name
+        stays for screen readers.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page

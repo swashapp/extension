@@ -6,6 +6,11 @@
   padding: 12px 0;
 }
 
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .item + .item {
   border-top: 1px solid var(--color-light-grey);
 }

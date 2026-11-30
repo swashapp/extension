@@ -1,4 +1,8 @@
+/* The button keeps its width so "Remove" never breaks; the item name
+   beside it takes the rest of the row. */
 .button {
+  flex: none;
+  white-space: nowrap;
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border: 0;
@@ -31,6 +35,30 @@
 .text {
   color: var(--color-danger-ink);
   font-weight: 600;
+}
+
+/* Phones: the bin alone, a 44 px target, so names keep the room. "Remove"
+   stays as the button's accessible name. */
+@media only screen and (max-width: 39.99rem) {
+  .button {
+    position: relative;
+    display: grid !important;
+    place-items: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .icon {
+    margin: 0;
+  }
+
+  .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

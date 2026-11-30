@@ -12,6 +12,16 @@
   height: 24px;
 }
 
+.head {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.head > * {
+  min-width: 0;
+}
+
 .title {
   margin-top: 8px;
 }

@@ -99,8 +99,8 @@ export function DataAccordion({
           }
         >
           <div className={clsx("flex col", styles.summary)}>
-            <div className="flex align-center justify-between">
-              <div className="flex align-center gap16">
+            <div className="flex align-center justify-between gap8">
+              <div className={clsx("flex align-center gap16", styles.head)}>
                 <div className={styles.icon}>
                   <img
                     width={24}

@@ -81,9 +81,12 @@ export function TextListManagement({
           {items.map((item: string, index: number) => (
             <div
               key={item + index}
-              className={clsx("flex align-center justify-between", styles.item)}
+              className={clsx(
+                "flex align-center justify-between gap8",
+                styles.item,
+              )}
             >
-              <p>{item}</p>
+              <p className={styles.name}>{item}</p>
               <RemoveButton onClick={() => remove(item)} />
             </div>
           ))}
