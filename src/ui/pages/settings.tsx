@@ -31,6 +31,7 @@ import {
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Input } from "@/ui/components/input/input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
 import {
   PHONE_DIALOG_TITLE,
   PhoneDialog,
@@ -690,52 +691,55 @@ export function Settings(): ReactNode {
         </section>
       </div>
 
-      <section
-        className={"surface-card span-4 flex col gap16"}
-        aria-labelledby={"account-details"}
-      >
-        <h2 id={"account-details"} className={"card-title"}>
-          Account details
-        </h2>
-        <dl className={styles.details}>
-          <div>
-            <dt>Email</dt>
-            <dd>{account.email}</dd>
-          </div>
-          <div>
-            <dt>Wallet address</dt>
-            <dd className={"flex align-center gap4"}>
-              <span className={styles.wallet} title={account.wallet}>
-                {purgeString(account.wallet)}
-              </span>
-              <CopyToClipboard text={account.wallet}>
-                <button
-                  type={"button"}
-                  className={styles.copy}
-                  aria-label={"Copy wallet address"}
-                  onClick={() =>
-                    toastMessage(
-                      "success",
-                      SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
-                    )
-                  }
-                >
-                  <CopyIcon aria-hidden={true} />
-                </button>
-              </CopyToClipboard>
-            </dd>
-          </div>
-          <div>
-            <dt>Device ID</dt>
-            <dd>{deviceId}</dd>
-          </div>
-          <div>
-            <dt>Swash version</dt>
-            <dd>{getAppVersion()}</dd>
-          </div>
-        </dl>
-        <p className={"small muted"}>These cannot be changed.</p>
-      </section>
+      <div className={"stack span-4"}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"account-details"}
+        >
+          <h2 id={"account-details"} className={"card-title"}>
+            Account details
+          </h2>
+          <dl className={styles.details}>
+            <div>
+              <dt>Email</dt>
+              <dd>{account.email}</dd>
+            </div>
+            <div>
+              <dt>Wallet address</dt>
+              <dd className={"flex align-center gap4"}>
+                <span className={styles.wallet} title={account.wallet}>
+                  {purgeString(account.wallet)}
+                </span>
+                <CopyToClipboard text={account.wallet}>
+                  <button
+                    type={"button"}
+                    className={styles.copy}
+                    aria-label={"Copy wallet address"}
+                    onClick={() =>
+                      toastMessage(
+                        "success",
+                        SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
+                      )
+                    }
+                  >
+                    <CopyIcon aria-hidden={true} />
+                  </button>
+                </CopyToClipboard>
+              </dd>
+            </div>
+            <div>
+              <dt>Device ID</dt>
+              <dd>{deviceId}</dd>
+            </div>
+            <div>
+              <dt>Swash version</dt>
+              <dd>{getAppVersion()}</dd>
+            </div>
+          </dl>
+          <p className={"small muted"}>These cannot be changed.</p>
+        </section>
+        <PageAd />
+      </div>
     </div>
   );
 }

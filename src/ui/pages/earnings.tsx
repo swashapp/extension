@@ -40,6 +40,7 @@ import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
 import {
   PHONE_DIALOG_TITLE,
   PhoneDialog,
@@ -885,6 +886,7 @@ export function Earnings(): ReactNode {
             </div>
           </section>
         ) : null}
+        <PageAd />
       </div>
       <section
         className={"surface-card span-8"}

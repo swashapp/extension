@@ -34,11 +34,6 @@
   max-width: 65ch;
 }
 
-/* The ad slot sits at the end of every page. */
-.ads {
-  justify-content: flex-end;
-}
-
 /* Responsive */
 
 @media only screen and (max-width: 63.99rem) {
@@ -50,10 +45,6 @@
 @media only screen and (max-width: 47.99rem) {
   .page {
     padding-bottom: 7rem;
-  }
-
-  .ads {
-    justify-content: center;
   }
 }
 

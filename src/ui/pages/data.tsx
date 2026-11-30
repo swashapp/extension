@@ -7,6 +7,7 @@ import { MessageRecord } from "@/types/message.type";
 import { DataAccordion } from "@/ui/components/data-accordion/data-accordion";
 import { NumericInput } from "@/ui/components/input/numeric-input";
 import { Link } from "@/ui/components/link/link";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { DashboardContext } from "@/ui/context/dashboard.context";
@@ -84,49 +85,52 @@ export function Data(): ReactNode {
   return (
     <div className={"flex col gap24"}>
       <div className={"board"}>
-        <section
-          className={"surface-card span-8 flex col gap24"}
-          aria-labelledby={"data-waiting"}
-        >
-          <h2 id={"data-waiting"} className={"card-title"}>
-            Waiting to be sent
-          </h2>
-          <p className={styles.text}>
-            The data collected as you browse is shown here before being added to
-            the Swash dataset. If you want time to check the data before it gets
-            uploaded, you can adjust the sending delay and delete anything that
-            you don’t want to share.
-          </p>
-          <div>
-            <NumericInput
-              label={"Delay my data by"}
-              stepper
-              value={delay}
-              setValue={(value) => {
-                safeRun(async () => {
-                  if (value < 0) value = 0;
-                  if (value > 60) value = 60;
+        <div className={"stack span-8"}>
+          <section
+            className={"surface-card flex col gap24"}
+            aria-labelledby={"data-waiting"}
+          >
+            <h2 id={"data-waiting"} className={"card-title"}>
+              Waiting to be sent
+            </h2>
+            <p className={styles.text}>
+              The data collected as you browse is shown here before being added
+              to the Swash dataset. If you want time to check the data before it
+              gets uploaded, you can adjust the sending delay and delete
+              anything that you don’t want to share.
+            </p>
+            <div>
+              <NumericInput
+                label={"Delay my data by"}
+                stepper
+                value={delay}
+                setValue={(value) => {
+                  safeRun(async () => {
+                    if (value < 0) value = 0;
+                    if (value > 60) value = 60;
 
-                  await helper("preferences").set("delay", value * 60000);
-                  setDelay(value);
-                });
-              }}
-              unit={delay > 1 ? "minutes" : "minute"}
-            />
-          </div>
-          {messages.length > 0 ? (
-            <div className={clsx("flex col gap20", styles.accordion)}>
-              {messages.map((item: MessageRecord) => (
-                <DataAccordion
-                  key={`item-${item.id}`}
-                  item={item}
-                  delayMinutes={delay}
-                  removeMessage={removeMessage}
-                />
-              ))}
+                    await helper("preferences").set("delay", value * 60000);
+                    setDelay(value);
+                  });
+                }}
+                unit={delay > 1 ? "minutes" : "minute"}
+              />
             </div>
-          ) : null}
-        </section>
+            {messages.length > 0 ? (
+              <div className={clsx("flex col gap20", styles.accordion)}>
+                {messages.map((item: MessageRecord) => (
+                  <DataAccordion
+                    key={`item-${item.id}`}
+                    item={item}
+                    delayMinutes={delay}
+                    removeMessage={removeMessage}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </section>
+          <PageAd />
+        </div>
 
         <div className={"stack span-4"}>
           <section

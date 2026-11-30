@@ -2,6 +2,7 @@ import { ReactNode, useContext } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
 import { Button } from "@/ui/components/button/button";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { ProfileQuestions } from "@/ui/components/profile-questions/profile-questions";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 
@@ -64,22 +65,25 @@ export function Profile(): ReactNode {
         />
       </section>
 
-      <section
-        className={"surface-card span-4 flex col gap16"}
-        aria-labelledby={"profile-why"}
-      >
-        <h2 id={"profile-why"} className={"card-title"}>
-          Why Swash asks
-        </h2>
-        <ul className={styles.why}>
-          {WHY.map(({ title, text }) => (
-            <li key={title} className={"flex col gap4"}>
-              <h3 className={styles.whyTitle}>{title}</h3>
-              <p className={"muted"}>{text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className={"stack span-4"}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"profile-why"}
+        >
+          <h2 id={"profile-why"} className={"card-title"}>
+            Why Swash asks
+          </h2>
+          <ul className={styles.why}>
+            {WHY.map(({ title, text }) => (
+              <li key={title} className={"flex col gap4"}>
+                <h3 className={styles.whyTitle}>{title}</h3>
+                <p className={"muted"}>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <PageAd />
+      </div>
     </div>
   );
 }

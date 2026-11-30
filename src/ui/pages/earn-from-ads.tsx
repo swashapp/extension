@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { helper } from "@/helper";
 import { AdsType } from "@/types/ads.type";
 import { AdsPreferences } from "@/types/storage/preferences.type";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -108,42 +109,45 @@ export function EarnFromAds(): ReactNode {
           ))}
         </ul>
       </section>
-      <section
-        className={"surface-card span-4 flex col gap16"}
-        aria-labelledby={"ads-sites"}
-      >
-        <h2 id={"ads-sites"} className={"card-title"}>
-          Sites without ads
-        </h2>
-        <p className={"small muted"}>
-          If you’ve ever closed a Swash Ad by clicking ‘Forever on this site’,
-          those excluded sites will be listed here. To enable ads on those sites
-          again, simply click ‘Remove’ to remove them from your excluded domains
-          list.
-        </p>
-        <TextListManagement
-          placeholder={"Site address"}
-          items={adsFilters}
-          onAdd={(value: string) => {
-            safeRun(async () => {
-              await helper("preferences").addAdsFilter(value);
-              const _adsFilters = new Set(adsFilters);
-              _adsFilters.add(value);
-              setAdsFilters([..._adsFilters]);
-            });
-          }}
-          onRemove={(value: string) => {
-            safeRun(async () => {
-              await helper("preferences").removeAdsFilter(value);
-              const _adsFilters = new Set(adsFilters);
-              _adsFilters.delete(value);
-              setAdsFilters([..._adsFilters]);
-            });
-          }}
-          transformer={siteUrlTransformer}
-          validator={isValidURL}
-        />
-      </section>
+      <div className={"stack span-4"}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"ads-sites"}
+        >
+          <h2 id={"ads-sites"} className={"card-title"}>
+            Sites without ads
+          </h2>
+          <p className={"small muted"}>
+            If you’ve ever closed a Swash Ad by clicking ‘Forever on this site’,
+            those excluded sites will be listed here. To enable ads on those
+            sites again, simply click ‘Remove’ to remove them from your excluded
+            domains list.
+          </p>
+          <TextListManagement
+            placeholder={"Site address"}
+            items={adsFilters}
+            onAdd={(value: string) => {
+              safeRun(async () => {
+                await helper("preferences").addAdsFilter(value);
+                const _adsFilters = new Set(adsFilters);
+                _adsFilters.add(value);
+                setAdsFilters([..._adsFilters]);
+              });
+            }}
+            onRemove={(value: string) => {
+              safeRun(async () => {
+                await helper("preferences").removeAdsFilter(value);
+                const _adsFilters = new Set(adsFilters);
+                _adsFilters.delete(value);
+                setAdsFilters([..._adsFilters]);
+              });
+            }}
+            transformer={siteUrlTransformer}
+            validator={isValidURL}
+          />
+        </section>
+        <PageAd />
+      </div>
     </div>
   );
 }

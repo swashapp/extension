@@ -18,7 +18,6 @@ import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { AccountInfoRes } from "@/types/api/account.type";
-import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { Popup } from "@/ui/components/popup/popup";
 import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
@@ -163,9 +162,6 @@ function App(): ReactNode {
                   </Routes>
                 )}
               </main>
-              <div className={clsx("flex", styles.ads)}>
-                <DisplayAds width={250} height={250} />
-              </div>
             </div>
             <TabBar />
           </>

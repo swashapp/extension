@@ -118,8 +118,10 @@ must keep working.
         work), and Your data's delay has 44 px minus and plus buttons.
   - [x] Dark theme: option A (lighter charcoal page and cards) with option B's
         balance green; recorded in ADR 0004.
-  - [ ] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
-        shorter column instead of 250×250 at the page end.
+  - [x] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
+        shorter column instead of 250×250 at the page end; it scales down in
+        columns narrower than 320 px, and single-column pages keep it at the
+        end.
   - [ ] Illustrations: replace the old images with the website's illustration
         family, and draw new ones in that style where the website has none.
 
