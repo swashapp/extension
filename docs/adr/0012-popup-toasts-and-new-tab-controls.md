@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0013](0013-round-8-controls-and-motion.md), popup
+  layout only
 
 ## Context
 

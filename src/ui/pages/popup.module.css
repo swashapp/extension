@@ -10,6 +10,23 @@
   color: var(--color-ink);
 }
 
+/* The popup's parts arrive one after another. */
+.container > * {
+  animation: rise-in 300ms var(--ease-standard) backwards;
+}
+
+.container > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.container > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.container > :nth-child(n + 4) {
+  animation-delay: 120ms;
+}
+
 .loading {
   height: 250px;
 }

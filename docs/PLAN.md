@@ -235,7 +235,7 @@ accounts, production services, or the onboarding and upgrade flows end to end.
       show is kept per device in local storage, and the new tab no longer
       shows a toast for each Customize change.
 
-- [ ] **14. Owner review, round 8** (2026-12-01), sixteen points, one commit
+- [x] **14. Owner review, round 8** (2026-12-01), sixteen points, one commit
       per group:
 
   - [x] Invite friends: full-width referral link and new-link form, a nicer
@@ -271,7 +271,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] A calmer popup: Help is an icon in the header, on/off sits at the
         foot of the balance card, and the six coloured tiles become one row
         of five plain icons named as in the phone tab bar.
-  - [ ] Purposeful motion across the app, respecting reduced motion.
+  - [x] Purposeful motion across the app, respecting reduced motion
+        ([ADR 0013](adr/0013-round-8-controls-and-motion.md)).
 
 ## Current state
 
@@ -394,8 +395,10 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 14 (round 8), then owner review of steps 12 to 14. The owner will send a deeper
-   review that may change these.
+1. Owner review of steps 12 to 14 (step 14 is round 8, all ten groups
+   done). The owner will send a deeper review that may change these. Known
+   small gaps: "Remove" and long site names break mid-word in narrow lists
+   (data accordion, site lists); `react-swipeable-views` can be removed.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a

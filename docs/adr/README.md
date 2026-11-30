@@ -32,3 +32,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0010](0010-dashboard-patterns-round-6.md)        | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
 | [0011](0011-onboarding-and-new-tab.md)            | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
 | [0012](0012-popup-toasts-and-new-tab-controls.md) | Accepted   | Restyle the popup, toasts and new-tab controls                      |
+| [0013](0013-round-8-controls-and-motion.md)       | Accepted   | Use lilac switches, status steppers, a calmer popup and motion      |

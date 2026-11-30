@@ -5,7 +5,7 @@
 .slide {
   padding: 6px;
   box-sizing: border-box;
-  animation: 220ms var(--ease-standard) both;
+  animation: 220ms var(--ease-standard) backwards;
 }
 
 .fromRight {

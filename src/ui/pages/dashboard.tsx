@@ -142,24 +142,26 @@ function App(): ReactNode {
                 {/* Routes wait for the stage, so an early redirect cannot
                     send an onboarding or upgrade address to Wallet. */}
                 {stage === AppStages.INITIAL ? null : (
-                  <Routes>
-                    {(stage === AppStages.MIGRATING
-                      ? SidebarMigrationLinks
-                      : SidebarLinks
-                    ).map((link) => (
+                  <div key={location.pathname} className={"page-enter"}>
+                    <Routes>
+                      {(stage === AppStages.MIGRATING
+                        ? SidebarMigrationLinks
+                        : SidebarLinks
+                      ).map((link) => (
+                        <Route
+                          key={link.title}
+                          path={link.route}
+                          element={<link.component />}
+                        />
+                      ))}
                       <Route
-                        key={link.title}
-                        path={link.route}
-                        element={<link.component />}
+                        path={"*"}
+                        element={
+                          <Navigate to={DASHBOARD_PATHS.earnings} replace />
+                        }
                       />
-                    ))}
-                    <Route
-                      path={"*"}
-                      element={
-                        <Navigate to={DASHBOARD_PATHS.earnings} replace />
-                      }
-                    />
-                  </Routes>
+                    </Routes>
+                  </div>
                 )}
               </main>
             </div>

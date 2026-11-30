@@ -626,3 +626,53 @@
 [data-theme="dark"] .bg-orange {
   color: var(--color-darkest-grey);
 }
+
+/* Motion (round 8): content arrives with a short fade and rise. Cards on a
+   board follow one another; dialogs rise into place. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: rise-in 260ms var(--ease-standard) backwards;
+}
+
+.board > * {
+  animation: rise-in 360ms var(--ease-standard) backwards;
+}
+
+.board > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.board > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.board > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+
+.MuiDialog-paper {
+  animation: rise-in 240ms var(--ease-standard) backwards;
+}
+
+/* Reduced motion: no movement anywhere, state changes are instant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
