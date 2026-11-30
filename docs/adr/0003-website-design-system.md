@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-11-30
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0014](0014-off-white-dark-buttons.md), dark primary
+  action colour only
 
 ## Context
 

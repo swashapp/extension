@@ -285,6 +285,12 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         tiles in both themes; the name stays for screen readers. This
         replaces the letter badges from step 14.
 
+- [x] **16. Off-white main buttons in dark theme** (2026-12-01): the owner
+      asked why dark main buttons are mint and chose off-white (#f0f0f0,
+      black text) instead of the website's mint
+      ([ADR 0014](adr/0014-off-white-dark-buttons.md)). Mint stays on brand
+      cards. Light theme is unchanged.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page

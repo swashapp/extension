@@ -33,3 +33,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0011](0011-onboarding-and-new-tab.md)            | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
 | [0012](0012-popup-toasts-and-new-tab-controls.md) | Accepted   | Restyle the popup, toasts and new-tab controls                      |
 | [0013](0013-round-8-controls-and-motion.md)       | Accepted   | Use lilac switches, status steppers, a calmer popup and motion      |
+| [0014](0014-off-white-dark-buttons.md)            | Accepted   | Use off-white main buttons in the dark theme                        |

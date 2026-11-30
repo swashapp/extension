@@ -292,9 +292,9 @@ hr {
   --color-muted: #c7c7c7;
   --color-line: #474747;
   --color-focus: #d4aeed;
-  --color-action: var(--color-soft-green);
+  --color-action: #f0f0f0;
   --color-action-text: var(--color-jet-black);
-  --color-action-hover: #cef1df;
+  --color-action-hover: #d6d6d6;
   --color-control-line: #8f8f8f;
   --color-switch-on: #d4aeed;
   --color-switch-thumb: #22102e;

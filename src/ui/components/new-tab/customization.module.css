@@ -47,8 +47,9 @@
   --color-layer: #323232;
   --color-control-line: #8f8f8f;
   --color-select-line: #d4aeed;
-  --color-action: var(--color-soft-green);
+  --color-action: #f0f0f0;
   --color-action-text: var(--color-jet-black);
+  --color-action-hover: #d6d6d6;
 }
 
 .top {
