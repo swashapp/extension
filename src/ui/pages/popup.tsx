@@ -159,17 +159,18 @@ function App() {
       </section>
 
       <section className={clsx(styles.card, styles.status)}>
-        <label htmlFor={"popup-active"} className={"flex col"}>
-          <span className={"bold"}>
+        <label htmlFor={"popup-active"} className={styles.statusText}>
+          <span className={styles.statusTitle}>
             {active === false ? "Swash is off" : "Swash is on"}
           </span>
-          <span className={"small muted"}>
+          <span className={styles.statusNote}>
             {active === false
               ? "Turn on to start earning"
               : "Collecting as you browse"}
           </span>
         </label>
         <Switch
+          size={"small"}
           id={"popup-active"}
           checked={!!active}
           onChange={(e) => onActiveChange(e.target.checked)}

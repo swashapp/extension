@@ -1,8 +1,9 @@
 import { styled, Switch as MuiSwitch, SwitchProps } from "@mui/material";
 import { ReactNode } from "react";
 
-// Website switch (ADR 0003): a 48×28 track with a 3:1 control boundary, the
-// action pair when on, a focus ring, and a 44 px tall hit area.
+// Website switch (ADR 0003): a 48×28 track with a 3:1 control boundary, lilac
+// when on, a focus ring, and a 44 px tall hit area. `size="small"` gives a
+// 40×24 track for dense lists such as the popup and the new-tab panel.
 const CustomSwitch = styled((props: SwitchProps) => (
   <MuiSwitch disableRipple {...props} />
 ))(() => ({
@@ -18,11 +19,11 @@ const CustomSwitch = styled((props: SwitchProps) => (
     transition: "transform 160ms var(--ease-standard)",
     "&.Mui-checked": {
       transform: "translateX(20px)",
-      color: "var(--color-action-text)",
+      color: "var(--color-switch-thumb)",
       "& + .MuiSwitch-track": {
         opacity: 1,
-        backgroundColor: "var(--color-action)",
-        borderColor: "var(--color-action)",
+        backgroundColor: "var(--color-switch-on)",
+        borderColor: "var(--color-switch-on)",
       },
     },
     "&.Mui-focusVisible + .MuiSwitch-track": {
@@ -49,6 +50,18 @@ const CustomSwitch = styled((props: SwitchProps) => (
     backgroundColor: "var(--color-layer)",
     boxSizing: "border-box",
     transition: "background-color 160ms var(--ease-standard)",
+  },
+  // A 16 px thumb in a 24 px track: still 4 px on every side.
+  "&.MuiSwitch-sizeSmall": {
+    width: 40,
+    height: 24,
+    padding: 0,
+    "& .MuiSwitch-switchBase": {
+      padding: 4,
+      "&.Mui-checked": { transform: "translateX(16px)" },
+    },
+    "& .MuiSwitch-thumb": { width: 16, height: 16 },
+    "& .MuiSwitch-input": { top: -10 },
   },
   "@media (prefers-reduced-motion: reduce)": {
     "& .MuiSwitch-switchBase, & .MuiSwitch-track": {

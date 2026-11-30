@@ -243,8 +243,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         Multi-step forms now slide in only the active step, so onboarding,
         Withdraw and Donate lose the same glitch. `react-swipeable-views` is
         now unused but still listed in `package.json`.
-  - [ ] Switches in a brand colour instead of black and white; matching
+  - [x] Switches in a brand colour instead of black and white; matching
         label size beside switches in the Customize panel and the popup.
+        On is lilac (`--color-switch-on`); the panel and popup use a 40×24
+        `size="small"` switch beside 15 px labels.
   - [ ] Latest withdrawal stepper coloured by status, with unbroken lines.
   - [ ] Withdraw form fields at one consistent width.
   - [ ] Illustrations on Earn more > Ads.

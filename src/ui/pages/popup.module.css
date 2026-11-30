@@ -63,6 +63,25 @@
   gap: 1rem;
 }
 
+.statusText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  cursor: pointer;
+}
+
+.statusTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.statusNote {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
 .places {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

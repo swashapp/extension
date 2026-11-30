@@ -187,6 +187,7 @@ export function CustomizePanel({
         <div className={styles.toggle}>
           <label htmlFor={`${id}-h24`}>24-hour clock</label>
           <Switch
+            size={"small"}
             id={`${id}-h24`}
             checked={time.h24}
             onChange={(e) =>
@@ -197,6 +198,7 @@ export function CustomizePanel({
         <div className={styles.toggle}>
           <label htmlFor={`${id}-seconds`}>Show seconds</label>
           <Switch
+            size={"small"}
             id={`${id}-seconds`}
             checked={time.seconds}
             onChange={(e) =>
@@ -212,6 +214,7 @@ export function CustomizePanel({
           <div key={part.key} className={styles.toggle}>
             <label htmlFor={`${id}-${part.key}`}>{part.label}</label>
             <Switch
+              size={"small"}
               id={`${id}-${part.key}`}
               checked={show[part.key]}
               onChange={(e) =>

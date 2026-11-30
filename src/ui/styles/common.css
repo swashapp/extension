@@ -112,6 +112,8 @@
   --color-line: #1414142e;
   --color-control-line: #565e59;
   --color-focus: #684087;
+  --color-switch-on: #7a46a6;
+  --color-switch-thumb: var(--color-white);
   --color-action: var(--color-jet-black);
   --color-action-text: var(--color-white);
   --color-action-hover: #303a34;

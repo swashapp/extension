@@ -31,6 +31,9 @@
   --color-select: var(--color-purple);
   --color-select-ink: #22102e;
   --color-select-line: #7a46a6;
+  /* A switch that is on: lilac with a 3:1 boundary on the page. */
+  --color-switch-on: #7a46a6;
+  --color-switch-thumb: var(--color-white);
   --color-mint: var(--color-soft-green);
   --color-mint-ink: #142b1c;
   --color-focus: #684087;
@@ -293,6 +296,8 @@ hr {
   --color-action-text: var(--color-jet-black);
   --color-action-hover: #cef1df;
   --color-control-line: #8f8f8f;
+  --color-switch-on: #d4aeed;
+  --color-switch-thumb: #22102e;
   --shadow-float: 0 12px 32px #00000040;
   --color-danger-ink: #ffccc9;
 }
