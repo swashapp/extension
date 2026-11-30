@@ -18,16 +18,17 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 
 ## Index
 
-| ADR                                        | Status     | Decision                                                            |
-| ------------------------------------------ | ---------- | ------------------------------------------------------------------- |
-| [0001](0001-agent-governance.md)           | Accepted   | Establish repository agent governance                               |
-| [0002](0002-five-tab-dashboard.md)         | Accepted   | Reorganize the dashboard around five tabs                           |
-| [0003](0003-website-design-system.md)      | Accepted   | Follow the website design system in the dashboard                   |
-| [0004](0004-lighter-dark-theme.md)         | Superseded | Use a lighter dark theme in the dashboard                           |
-| [0005](0005-neutral-dark-theme.md)         | Superseded | Use neutral greys in the dashboard dark theme                       |
-| [0006](0006-neutral-dark-controls.md)      | Superseded | Use neutral greys and a neutral control outline in dark theme       |
-| [0007](0007-brand-colour-fields.md)        | Superseded | Use main's brand colours as card fields in both themes              |
-| [0008](0008-dark-glass-dock.md)            | Superseded | Use deeper charcoal and a glass dock in dark theme                  |
-| [0009](0009-glass-dock-both-themes.md)     | Accepted   | Use a glass dock in both themes                                     |
-| [0010](0010-dashboard-patterns-round-6.md) | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
-| [0011](0011-onboarding-and-new-tab.md)     | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
+| ADR                                               | Status     | Decision                                                            |
+| ------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
+| [0001](0001-agent-governance.md)                  | Accepted   | Establish repository agent governance                               |
+| [0002](0002-five-tab-dashboard.md)                | Accepted   | Reorganize the dashboard around five tabs                           |
+| [0003](0003-website-design-system.md)             | Accepted   | Follow the website design system in the dashboard                   |
+| [0004](0004-lighter-dark-theme.md)                | Superseded | Use a lighter dark theme in the dashboard                           |
+| [0005](0005-neutral-dark-theme.md)                | Superseded | Use neutral greys in the dashboard dark theme                       |
+| [0006](0006-neutral-dark-controls.md)             | Superseded | Use neutral greys and a neutral control outline in dark theme       |
+| [0007](0007-brand-colour-fields.md)               | Superseded | Use main's brand colours as card fields in both themes              |
+| [0008](0008-dark-glass-dock.md)                   | Superseded | Use deeper charcoal and a glass dock in dark theme                  |
+| [0009](0009-glass-dock-both-themes.md)            | Accepted   | Use a glass dock in both themes                                     |
+| [0010](0010-dashboard-patterns-round-6.md)        | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
+| [0011](0011-onboarding-and-new-tab.md)            | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
+| [0012](0012-popup-toasts-and-new-tab-controls.md) | Accepted   | Restyle the popup, toasts and new-tab controls                      |

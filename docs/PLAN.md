@@ -6,7 +6,8 @@
   [ADR 0003](adr/0003-website-design-system.md),
   [ADR 0009](adr/0009-glass-dock-both-themes.md),
   [ADR 0010](adr/0010-dashboard-patterns-round-6.md),
-  [ADR 0011](adr/0011-onboarding-and-new-tab.md)
+  [ADR 0011](adr/0011-onboarding-and-new-tab.md),
+  [ADR 0012](adr/0012-popup-toasts-and-new-tab-controls.md)
 
 ## Outcome
 
@@ -227,7 +228,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 
 - [ ] **13. Owner review, round 7** (2026-12-01). The owner still dislikes
       the new-tab Customize dialog and asked for the extension popup to be
-      redesigned. Mockups first for both, then build the chosen ones.
+      redesigned, then the toasts and the new-tab shortcut icons. Choices
+      (ADR 0012): Customize as a side panel, the popup as a mini
+      dashboard, toasts as top-right cards, shortcuts as app icons that
+      fill their square. One commit each.
 
 ## Current state
 
