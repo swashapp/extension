@@ -49,7 +49,15 @@ export const MultiPageView = forwardRef(function MultiPageView(
   }));
 
   return (
-    <SwipeableViews className={styles.container} index={active} disabled={true}>
+    // Each slide clips its content; the padding (taken back by the negative
+    // margin on the container) leaves room for 3 px focus rings with a 3 px
+    // offset, so they are not cut off at the edges.
+    <SwipeableViews
+      className={styles.container}
+      index={active}
+      disabled={true}
+      slideStyle={{ padding: 6, boxSizing: "border-box" }}
+    >
       {Children.map(children, (child, index: number) =>
         active === index ? child : <></>,
       )}
