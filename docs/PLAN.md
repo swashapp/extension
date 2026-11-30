@@ -291,7 +291,7 @@ accounts, production services, or the onboarding and upgrade flows end to end.
       ([ADR 0014](adr/0014-off-white-dark-buttons.md)). Mint stays on brand
       cards. Light theme is unchanged.
 
-- [ ] **17. Owner review, round 9** (2026-12-01), one commit per item:
+- [x] **17. Owner review, round 9** (2026-12-01), one commit per item:
 
   - [x] No light flash before the dark theme on first paint: the theme
         script is now a classic `<head>` script (`public/theme-init.js`),
@@ -324,7 +324,7 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         with a worked example for 10 SWASH. The bar is now a shared
         `SplitBar` component, also used by Invite friends.
 
-- [ ] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
+- [x] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
 
   - [x] Photo background thumbnail is still a gradient (done in step 17).
   - [x] Invite friends: bring back a picture of how a referral bonus is
@@ -333,7 +333,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         reward): three bars grow in turn with a coin dropping between them,
         and the last bar follows the default link's split, or the split
         being edited in the new-link form.
-  - [ ] Redraw the SVG icons in the new design system.
+  - [x] Redraw the SVG icons in the new design system: the 27 icons in use
+        now share one outline family (24 px grid, 2 px round strokes, colour
+        from `currentColor` rules), as DESIGN.md asks. The eye icons were
+        embedded PNGs and are now vectors. Unused icon files are unchanged.
   - [x] Fields: a better focus and hover state than the plain outline and
         glowing line. Hover tints the field; focus turns its own edge into
         a 2 px accent line (`--color-focus`) with a soft halo, and errors do
