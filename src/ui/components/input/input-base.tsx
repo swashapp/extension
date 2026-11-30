@@ -36,6 +36,11 @@ const StyledInput = styled(MuiInputBase)(() => ({
     fontFamily: "var(--font-body-name)",
     fontStyle: "normal",
   },
+  // The end adornment sits over the field, so text stops before it.
+  "&.MuiInputBase-adornedEnd .MuiInputBase-input": {
+    paddingRight: "4.5rem",
+    textOverflow: "ellipsis",
+  },
   "& .MuiInputBase-input::placeholder": {
     color: "var(--color-muted)",
     opacity: 1,

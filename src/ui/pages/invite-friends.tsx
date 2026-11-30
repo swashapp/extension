@@ -300,8 +300,7 @@ function AddReferralLink({
         }}
         label={<p>Make this my default link</p>}
       />
-      <div className={"flex justify-end wrap gap12"}>
-        <Button text={"Back"} color={ButtonColors.SECONDARY} onClick={onBack} />
+      <div className={"flex wrap gap12"}>
         <Button
           text={"Create link"}
           loading={loading}
@@ -310,6 +309,7 @@ function AddReferralLink({
             onSubmit(title, percentage, isDefault);
           }}
         />
+        <Button text={"Back"} color={ButtonColors.SECONDARY} onClick={onBack} />
       </div>
     </div>
   );

@@ -50,9 +50,10 @@
   border: 1px solid var(--color-line);
 }
 
+/* The new-link form: every part shares the 32rem field width. */
 .add {
   width: 100%;
-  max-width: 34rem;
+  max-width: 32rem;
 }
 
 /* Same role as a field label. */
