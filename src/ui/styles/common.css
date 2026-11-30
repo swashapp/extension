@@ -175,6 +175,11 @@
   color: var(--color-success-ink);
 }
 
+.chip.is-neutral {
+  background: var(--color-layer);
+  color: var(--color-ink);
+}
+
 .chip.is-failed {
   background: var(--color-danger-surface);
   color: var(--color-danger-ink-strong);

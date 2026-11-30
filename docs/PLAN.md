@@ -78,7 +78,7 @@ must keep working.
         on the existing calls. Phone verification opens from Wallet. The
         balance shows a loading or unavailable state instead of "NaN" (R10,
         R11). The promo card is removed, as in the design.
-  - [ ] **History.** One card with the five report tabs, a scope line, and
+  - [x] **History.** One card with the five report tabs, a scope line, and
         readable pagination.
   - [ ] **Earn more.** Four ways to earn as equal cards.
   - [ ] **Ads.** The three ad switches as labelled rows, and "Sites without
@@ -153,7 +153,10 @@ as help text until the reader types an amount (R11, R17). The balance shows
 "Loading…" or "Unavailable right now" instead of "NaN" (R10). Phone
 verification and the shared dialog parts moved to `components/`, and dialogs
 take an accessible name. The withdrawal stepper now meets the contrast rules
-and no longer breaks labels inside words (R25). Dialogs reuse the shared popup, which still lacks
+and no longer breaks labels inside words (R25). Step 4 History is committed: one card with the
+report tabs, a count line, readable status chips, keyboard-sortable columns,
+and "Rows per page" with Previous and Next. Wide tables scroll inside the card
+on phones (R14, R16 in part). Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

@@ -1,39 +1,27 @@
 .filter {
-  width: 243px;
+  width: 100%;
+  max-width: 16rem;
 }
 
 .empty {
-  padding: 100px 0;
+  padding: 4rem 0;
 }
 
-.status {
-  width: max-content;
-  padding: 6px 14px !important;
-  border-radius: 100px;
-
-  font-size: 14px !important;
-  color: var(--color-jet-black) !important;
+.linked,
+.linked:hover {
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
 }
 
-.pending {
-  background-color: var(--color-soft-yellow);
+.linked .chip {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.terminated,
-.screen_out {
-  background: var(--color-light-grey);
-}
-
-.failed,
-.error,
-.rejected {
-  background: var(--color-red);
-}
-
-.success,
-.paid,
-.completed {
-  background: var(--color-soft-green);
+.linked:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .cradle {

@@ -1,13 +1,11 @@
 import {
   CircularProgress,
-  Pagination,
   Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
 } from "@mui/material";
 import clsx from "clsx";
@@ -20,7 +18,8 @@ import {
   ReactNode,
 } from "react";
 
-import { Any } from "@/types/any.type";
+import { ButtonColors } from "@/enums/button.enum";
+import { Button } from "@/ui/components/button/button";
 
 import styles from "./dynamic-table.module.css";
 
@@ -58,6 +57,8 @@ export function DynamicTable({
     setSortColumn(column);
   };
 
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+
   const columns = useMemo(() => {
     if (data[0]) return Object.keys(data[0]);
     else return [""];
@@ -76,7 +77,7 @@ export function DynamicTable({
   }, [data, sortColumn, sortDirection]);
 
   const handlePageChange = useCallback(
-    (_event: Any, newPage: number) => {
+    (newPage: number) => {
       setPage(newPage);
       if (onPageChange) onPageChange(newPage, pageSize);
     },
@@ -84,7 +85,7 @@ export function DynamicTable({
   );
 
   const handlePageSizeChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
+    (event: ChangeEvent<HTMLSelectElement>) => {
       const newPageSize = parseInt(event.target.value, 10);
       setPageSize(newPageSize);
       setPage(1);
@@ -111,21 +112,32 @@ export function DynamicTable({
       ) : (
         <>
           <TableContainer component={Paper} className={styles.container}>
-            <Table size={"medium"} aria-label={"a dense table"}>
+            <Table size={"medium"}>
               <TableHead className={styles.header}>
                 <TableRow>
                   {columns.map((col) => (
                     <TableCell
                       key={col}
-                      onClick={() => handleSort(col)}
-                      style={{ textWrap: "nowrap", cursor: "pointer" }}
+                      aria-sort={
+                        sortColumn === col
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
                     >
-                      {col}{" "}
-                      {sortColumn === col
-                        ? sortDirection === "asc"
-                          ? "↑"
-                          : "↓"
-                        : ""}
+                      <button
+                        type={"button"}
+                        className={styles.sort}
+                        onClick={() => handleSort(col)}
+                      >
+                        {col}{" "}
+                        {sortColumn === col
+                          ? sortDirection === "asc"
+                            ? "↑"
+                            : "↓"
+                          : ""}
+                      </button>
                     </TableCell>
                   ))}
                 </TableRow>
@@ -150,30 +162,37 @@ export function DynamicTable({
           {hidePagination ? null : (
             <div
               className={clsx(
-                "flex row align-center justify-between",
+                "flex row wrap align-center justify-between",
                 styles.pagination,
               )}
             >
-              <TablePagination
-                className={styles.rows}
-                component={"div"}
-                count={total}
-                rowsPerPage={pageSize}
-                page={page - 1}
-                onPageChange={handlePageChange}
-                onRowsPerPageChange={handlePageSizeChange}
-                rowsPerPageOptions={[5, 10, 15, 25, 50]}
-                labelRowsPerPage={<span className={"small"}>Show rows</span>}
-                labelDisplayedRows={() => ``}
-                ActionsComponent={() => <div />}
-              />
-              <Pagination
-                className={styles.pages}
-                count={Math.ceil(total / pageSize)}
-                page={page}
-                onChange={handlePageChange}
-                shape={"rounded"}
-              />
+              <label className={clsx("flex align-center gap12", styles.rows)}>
+                <span className={"small"}>Rows per page</span>
+                <select value={pageSize} onChange={handlePageSizeChange}>
+                  {[5, 10, 15, 25, 50].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className={"flex align-center gap12 wrap"}>
+                <span className={"small"} aria-live={"polite"}>
+                  Page {page} of {pages}
+                </span>
+                <Button
+                  text={"Previous"}
+                  color={ButtonColors.SECONDARY}
+                  disabled={page <= 1}
+                  onClick={() => handlePageChange(page - 1)}
+                />
+                <Button
+                  text={"Next"}
+                  color={ButtonColors.SECONDARY}
+                  disabled={page >= pages}
+                  onClick={() => handlePageChange(page + 1)}
+                />
+              </div>
             </div>
           )}
         </>

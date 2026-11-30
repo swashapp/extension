@@ -20,7 +20,6 @@ import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
-import { PageHeader } from "@/ui/components/page-header/page-header";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
 
@@ -35,35 +34,60 @@ function getItems(obj: Any) {
 
 const earn = getItems(OfferStatus);
 
+const DONE = ["success", "paid", "completed"];
+const FAILED = ["failed", "error", "rejected"];
+const NEUTRAL = ["terminated", "screen_out"];
+
+// A status chip: green when done, red when failed, grey when closed, yellow
+// while it still waits.
+function statusChip(status: string) {
+  const key = status.toLowerCase();
+  return clsx("chip", {
+    "is-done": DONE.includes(key),
+    "is-failed": FAILED.includes(key),
+    "is-neutral": NEUTRAL.includes(key),
+  });
+}
+
+function statusText(status: string) {
+  const text = status.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+}
+
 // The five report types, each a tab kept in the address (`?tab=`).
 const REPORTS = [
   {
     slug: "earnings",
     label: "Earnings",
+    one: "earning",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.PAYMENT,
   },
   {
     slug: "withdrawals",
     label: "Withdrawals",
+    one: "withdrawal",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.WITHDRAW,
   },
   {
     slug: "referral-bonuses",
     label: "Referral bonuses",
+    one: "referral bonus",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.REFERRAL,
   },
   {
     slug: "donations",
     label: "Donations",
+    one: "donation",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.DONATE,
   },
   {
     slug: "offers",
     label: "Offers",
+    one: "offer",
     service: HistoryService.EARN,
     category: OfferStatus.ALL,
   },
@@ -154,24 +178,18 @@ export function History(): ReactNode {
                   }
                   newTab
                   external
-                  className={clsx(
-                    styles.status,
-                    styles[item.status.toLowerCase()],
-                  )}
+                  className={styles.linked}
                 >
-                  {item.status}
+                  <span className={statusChip(item.status)}>
+                    {statusText(item.status)}
+                  </span>
                 </Link>
               );
             } else {
               item.status = (
-                <p
-                  className={clsx(
-                    styles.status,
-                    styles[item.status.toLowerCase()],
-                  )}
-                >
-                  {item.status}
-                </p>
+                <span className={statusChip(item.status)}>
+                  {statusText(item.status)}
+                </span>
               );
             }
             delete item.txHash;
@@ -202,15 +220,23 @@ export function History(): ReactNode {
     () =>
       REPORTS.map((item) => ({
         label: <p className={"bold"}>{item.label}</p>,
-        content: <div className={"flex col gap32"}>{view}</div>,
+        content: (
+          <div className={"flex col gap16"}>
+            {total >= 0 ? (
+              <p className={"small muted"}>
+                {total} {total === 1 ? item.one : item.label.toLowerCase()}
+              </p>
+            ) : null}
+            {view}
+          </div>
+        ),
       })),
-    [view],
+    [view, total],
   );
 
   return (
     <>
-      <PageHeader />
-      <div className={"round no-overflow bg-white card28"}>
+      <section className={"surface-card"} aria-label={"History reports"}>
         <MultiTabView
           tabs={tabs}
           label={"Report type"}
@@ -231,7 +257,7 @@ export function History(): ReactNode {
             ) : undefined
           }
         />
-      </div>
+      </section>
     </>
   );
 }
