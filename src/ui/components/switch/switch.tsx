@@ -1,50 +1,58 @@
 import { styled, Switch as MuiSwitch, SwitchProps } from "@mui/material";
 import { ReactNode } from "react";
 
-const CustomSwitch = styled((props: SwitchProps) => {
-  return (
-    <MuiSwitch
-      focusVisibleClassName={".Mui-focusVisible"}
-      disableRipple
-      {...props}
-    />
-  );
-})(() => ({
-  width: 32,
-  height: 20,
+// Website switch (ADR 0003): a 48×28 track with a 3:1 control boundary, the
+// action pair when on, a focus ring, and a 44 px tall hit area.
+const CustomSwitch = styled((props: SwitchProps) => (
+  <MuiSwitch disableRipple {...props} />
+))(() => ({
+  width: 48,
+  height: 28,
   padding: 0,
   display: "flex",
-  "&:active": {
-    "& .MuiSwitch-thumb": {
-      width: 16,
-    },
-    "& .MuiSwitch-switchBase.Mui-checked": {
-      transform: "translateX(9px)",
-    },
-  },
+  overflow: "visible",
   "& .MuiSwitch-switchBase": {
-    padding: 2,
+    padding: 3,
+    color: "var(--color-control-line)",
+    transition: "transform 160ms var(--ease-standard)",
     "&.Mui-checked": {
-      transform: "translateX(12px)",
-      color: " var(--color-white)",
+      transform: "translateX(20px)",
+      color: "var(--color-action-text)",
       "& + .MuiSwitch-track": {
         opacity: 1,
-        backgroundColor: "var(--color-dark-purple)",
+        backgroundColor: "var(--color-action)",
+        borderColor: "var(--color-action)",
       },
     },
+    "&.Mui-focusVisible + .MuiSwitch-track": {
+      outline: "3px solid var(--color-focus)",
+      outlineOffset: 3,
+    },
+    "&.Mui-disabled + .MuiSwitch-track": {
+      opacity: 0.5,
+    },
+  },
+  "& .MuiSwitch-input": {
+    top: -8,
+    height: 44,
   },
   "& .MuiSwitch-thumb": {
-    boxShadow: "0 2px 4px 0 rgb(0 35 11 / 20%)",
-    width: 16,
-    height: 16,
-    borderRadius: 9,
-    transition: "width 200ms",
+    width: 20,
+    height: 20,
+    boxShadow: "none",
   },
   "& .MuiSwitch-track": {
-    borderRadius: 12,
+    borderRadius: 999,
     opacity: 1,
-    backgroundColor: "var(--color-grey)",
+    border: "1px solid var(--color-control-line)",
+    backgroundColor: "var(--color-layer)",
     boxSizing: "border-box",
+    transition: "background-color 160ms var(--ease-standard)",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    "& .MuiSwitch-switchBase, & .MuiSwitch-track": {
+      transition: "none",
+    },
   },
 }));
 

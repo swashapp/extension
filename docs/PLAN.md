@@ -50,7 +50,7 @@ must keep working.
         unused vouchers move into the Gift card tab.
   - [x] **2d. Invite friends.** The three campaign tabs and their banner become
         one "Ways to earn" card.
-- [ ] **3. Layout limits and shared controls.** One commit each:
+- [x] **3. Layout limits and shared controls.** One commit each:
 
   - [x] **3a. Layout limits.** Text measure near 65 characters, fields capped at
         32rem, full-width buttons capped at 20rem, fixed pixel blocks replaced
@@ -60,7 +60,7 @@ must keep working.
   - [x] **3c. Fields.** Input, select, numeric, and phone fields with a 3:1
         control boundary, labels linked to their fields, readable disabled
         and error text, and keyboard-operable end buttons.
-  - [ ] **3d. Switch, tabs, and dialog.** A 48×28 switch with a control
+  - [x] **3d. Switch, tabs, and dialog.** A 48×28 switch with a control
         boundary; a segmented tab group with 44 px targets and the ADR 0003
         selected state; dialogs that close with Escape, use a 24 px radius and
         the shared shadow.
@@ -115,7 +115,12 @@ than the 1344 px the handoff's step 3 check names. Step 3b is committed: all 36 
 pages pass text contrast, boundary contrast, and 44 px height in both themes. Step 3c is committed: 156 field and in-field button
 measurements pass, except two left for step 4 because they sit in page code:
 the History "Rows per page" control inside the table, and the Donations search
-field, which has no label. Dialogs reuse the shared popup, which still lacks
+field, which has no label. Step 3d is committed: tabs, switches, and dialogs pass
+the ADR 0003 checks in both themes, tabs move with the arrow keys and keep the
+address, and Escape closes any dismissible dialog but not the upgrade dialog.
+The numeric field's spin arrows are 44×24 px pointer shortcuts outside the tab
+order; the field itself takes ArrowUp and ArrowDown. The popup and the new-tab
+page render with the new shared styles. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -144,7 +149,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Build step 3 as commits 3a to 3d, then stop for owner review.
+1. Owner review of step 3, then start step 4.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper

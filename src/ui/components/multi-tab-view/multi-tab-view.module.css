@@ -1,75 +1,66 @@
 .container {
   width: auto;
   max-width: 100%;
-  padding: 8px;
+  padding: 4px;
 
-  border: 2px solid var(--color-purple);
-  border-radius: 100px;
+  border: 1px solid var(--color-control-line);
+  border-radius: 1.5rem;
+  background: var(--color-surface);
 }
 
-.container > div {
-  overflow: auto !important;
+.container .item {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
 
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-.container > div::-webkit-scrollbar {
-  display: none;
-}
-
-.item,
-.item.Mui-selected {
-  width: auto;
-  min-width: 170px;
-  padding: 12px;
-
-  color: var(--color-black);
-
-  opacity: 0.5;
-  border-radius: 100px;
-  text-transform: none;
-}
-
-.item:hover,
-.selected {
-  background: var(--color-purple);
+  color: var(--color-muted);
   opacity: 1;
+  text-transform: none;
+
+  transition:
+    background-color 160ms var(--ease-standard),
+    color 160ms var(--ease-standard);
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .item:not(:hover):not(.selected) {
-  color: var(--color-light-grey);
-  opacity: 0.7;
+.container .item p {
+  font-weight: 600;
+  color: inherit;
 }
 
-[data-theme="dark"] .item:not(:hover):not(.selected) svg path {
-  stroke: var(--color-light-grey);
+.container .item svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.container .item svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.container .item:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
+}
+
+.container .item.selected {
+  background: var(--color-select);
+  color: var(--color-select-ink);
+  box-shadow: inset 0 0 0 2px var(--color-select-line);
+}
+
+.container .item:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container .item {
+    transition: none;
+  }
 }
 
 /* Responsive */
 
-@media only screen and (max-width: 1023px) {
-  .container {
-    padding: unset;
-    border: unset;
-    border-radius: unset;
-  }
-
-  .item {
-    padding: 8px !important;
-
-    border: 2px solid var(--color-purple);
-    border-radius: 100px !important;
-  }
-
-  .item + .item {
-    margin-left: 12px;
-  }
-}
-
-@media only screen and (max-width: 767px) {
+@media only screen and (max-width: 47.99rem) {
   .header {
     flex-direction: column !important;
     align-items: flex-start !important;

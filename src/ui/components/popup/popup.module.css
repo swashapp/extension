@@ -9,14 +9,12 @@
   width: 50%;
   margin: auto;
 
-  border-radius: calc(var(--border-radius) * 2);
+  border-radius: 1.5rem;
   overflow-x: hidden;
 
-  background: var(--color-white);
-  box-shadow:
-    0 10px 20px rgba(44, 62, 62, 0.04),
-    0 2px 6px rgba(44, 62, 62, 0.04),
-    0 0 1px rgba(44, 62, 62, 0.04);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
 }
 
 .paper.custom {
@@ -37,11 +35,6 @@
 }
 
 /* Dark theme */
-
-[data-theme="dark"] .paper {
-  background: var(--color-darkest-grey);
-  color: var(--color-light-grey);
-}
 
 [data-theme="dark"] .paper hr {
   border-top: 1px solid var(--color-dark-grey);

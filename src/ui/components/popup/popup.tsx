@@ -39,9 +39,10 @@ function Modal({
   content,
   size = "custom",
   paperClassName,
+  closable,
   closeOnBackDropClick,
   id,
-}: Omit<PopupProps, "closable">) {
+}: PopupProps) {
   return (
     <>
       <CustomBackdrop
@@ -58,6 +59,13 @@ function Modal({
         open={true}
         onClose={(_event, reason) => {
           if (reason === "backdropClick" && closeOnBackDropClick) {
+            closePopup();
+          }
+          // Escape closes any dialog the reader may dismiss.
+          if (
+            reason === "escapeKeyDown" &&
+            (closable || closeOnBackDropClick)
+          ) {
             closePopup();
           }
         }}
@@ -98,6 +106,7 @@ export function Popup(): ReactNode {
         )
       }
       size={values.size}
+      closable={values.closable}
       paperClassName={values.paperClassName}
       closeOnBackDropClick={values.closeOnBackDropClick}
       id={values.id}

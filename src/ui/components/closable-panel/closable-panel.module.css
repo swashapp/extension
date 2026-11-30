@@ -8,14 +8,33 @@
 }
 
 .icon {
-  user-select: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  top: -0.75rem;
+  right: -0.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
 
-  top: 0;
-  right: 0;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  user-select: none;
+}
+
+.icon:hover {
+  background: var(--color-layer);
+}
+
+.icon:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
 }
 
 /* Dark theme */
-
-[data-theme="dark"] .icon path {
-  stroke: var(--color-light-grey);
-}
