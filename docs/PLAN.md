@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0008](adr/0008-dark-glass-dock.md)
+  [ADR 0009](adr/0009-glass-dock-both-themes.md)
 
 ## Outcome
 
@@ -172,6 +172,12 @@ must keep working.
       is 86% opaque so its labels keep 4.5:1 even over a bright card. Step
       10 is complete.
 
+- [x] **11. Owner feedback, round 5: glass dock** (2026-11-30). The owner
+      asked for a truly glassy dock in both themes; recorded in ADR 0009.
+      The backdrop is brightened (light) or dimmed (dark) so labels keep
+      4.5:1 over bright cards; the worst measured case is 5.56:1. Step 11 is
+      complete.
+
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.
@@ -304,7 +310,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 7 to 10 and the whole redesign on
+1. Owner review of steps 7 to 11 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.

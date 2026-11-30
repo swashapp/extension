@@ -9,11 +9,6 @@
   gap: 0.25rem;
   padding: 0.5rem;
   border-radius: 1.5rem;
-
-  background: var(--color-surface);
-  box-shadow:
-    var(--shadow-float),
-    0 0 0 1px var(--color-line);
 }
 
 .container .item {
@@ -85,32 +80,56 @@
   box-shadow: 0 0 0 2px var(--color-surface);
 }
 
-/* Dark theme: a lighter glass dock with a lilac edge, so it stands apart
-   from the cards (ADR 0008). */
+/* Glass dock in both themes (ADR 0009). The backdrop filter also brightens
+   (light) or dims (dark) whatever is behind, so labels stay readable over
+   bright cards. */
+.container {
+  background: #ffffff8c;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
+  backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
+  box-shadow:
+    0 16px 40px #1414141f,
+    inset 0 1px 0 #ffffffcc,
+    0 0 0 1px #8a55b54d;
+}
+
+.container .item:not(.active) {
+  color: #2b302d;
+}
+
+.container .item:not(.active):hover {
+  background: #ffffff8c;
+  color: var(--color-jet-black);
+}
+
 [data-theme="dark"] .container {
-  background: #4a4a4adb;
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: #2626267a;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
+  backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   box-shadow:
     0 16px 40px #00000099,
-    inset 0 1px 0 #ffffff1f,
+    inset 0 1px 0 #ffffff26,
     0 0 0 1px #d4aeed8c;
 }
 
 [data-theme="dark"] .container .item:not(.active) {
-  color: #e6e6e6;
+  color: #f0f0f0;
 }
 
 [data-theme="dark"] .container .item:not(.active):hover {
-  background: #ffffff14;
+  background: #ffffff1a;
   color: var(--color-white);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  [data-theme="dark"] .container {
-    background: #3d3d3d;
+  .container {
+    background: var(--color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  [data-theme="dark"] .container {
+    background: #3d3d3d;
   }
 }
 

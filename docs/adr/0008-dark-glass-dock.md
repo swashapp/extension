@@ -1,9 +1,9 @@
 # 0008: Use deeper charcoal and a glass dock in dark theme
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-11-30
 - **Supersedes:** [0007](0007-brand-colour-fields.md)
-- **Superseded by:** None
+- **Superseded by:** [0009](0009-glass-dock-both-themes.md)
 
 ## Context
 
