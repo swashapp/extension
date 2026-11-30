@@ -469,11 +469,11 @@
 /* Dark theme */
 
 [data-theme="dark"] .bg-white {
-  background-color: var(--color-darkest-grey);
+  background-color: var(--color-surface);
 }
 
 [data-theme="dark"] .bg-lightest-grey {
-  background-color: var(--color-jet-black) !important;
+  background-color: var(--color-canvas) !important;
 }
 
 [data-theme="dark"] .bg-soft-green,

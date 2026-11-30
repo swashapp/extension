@@ -3,7 +3,8 @@
 - **Status:** Dashboard redesign built; awaiting owner review
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
-  [ADR 0003](adr/0003-website-design-system.md)
+  [ADR 0003](adr/0003-website-design-system.md),
+  [ADR 0004](adr/0004-lighter-dark-theme.md)
 
 ## Outcome
 
@@ -115,7 +116,7 @@ must keep working.
         with a copy button, and on its own row on phones.
   - [x] Number fields: the spin arrows are gone (ArrowUp and ArrowDown still
         work), and Your data's delay has 44 px minus and plus buttons.
-  - [ ] Dark theme: option A (lighter charcoal page and cards) with option B's
+  - [x] Dark theme: option A (lighter charcoal page and cards) with option B's
         balance green; recorded in ADR 0004.
   - [ ] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
         shorter column instead of 250×250 at the page end.
