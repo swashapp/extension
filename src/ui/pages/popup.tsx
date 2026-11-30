@@ -34,44 +34,14 @@ declare global {
 }
 window.helper = helper;
 
-// The six places the popup opens (ADR 0012), each with a brand-tone icon.
+// The five places the popup opens (ADR 0012), named as in the tab bar on
+// phones. Help sits in the header.
 const PLACES = [
-  {
-    text: "Wallet",
-    path: INTERNAL_PATHS.earnings,
-    icon: <WalletIcon />,
-    tone: "mint",
-  },
-  {
-    text: "Earn more",
-    path: INTERNAL_PATHS.earnMore,
-    icon: <CoinsIcon />,
-    tone: "lilac",
-  },
-  {
-    text: "Donations",
-    path: INTERNAL_PATHS.donation,
-    icon: <DonateIcon />,
-    tone: "yellow",
-  },
-  {
-    text: "Your data",
-    path: INTERNAL_PATHS.data,
-    icon: <DataIcon />,
-    tone: "lime",
-  },
-  {
-    text: "Account",
-    path: INTERNAL_PATHS.settings,
-    icon: <AccountIcon />,
-    tone: "lilac",
-  },
-  {
-    text: "Help",
-    path: INTERNAL_PATHS.help,
-    icon: <QuestionIcon />,
-    tone: "mint",
-  },
+  { text: "Wallet", path: INTERNAL_PATHS.earnings, icon: <WalletIcon /> },
+  { text: "Earn", path: INTERNAL_PATHS.earnMore, icon: <CoinsIcon /> },
+  { text: "Donate", path: INTERNAL_PATHS.donation, icon: <DonateIcon /> },
+  { text: "Data", path: INTERNAL_PATHS.data, icon: <DataIcon /> },
+  { text: "Account", path: INTERNAL_PATHS.settings, icon: <AccountIcon /> },
 ] as const;
 
 function App() {
@@ -143,6 +113,14 @@ function App() {
     <div className={styles.container}>
       <header className={styles.head}>
         <SwashLogo className={styles.logo} />
+        <button
+          type={"button"}
+          className={styles.help}
+          aria-label={"Help"}
+          onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
+        >
+          <QuestionIcon aria-hidden={true} />
+        </button>
       </header>
 
       <section
@@ -156,28 +134,26 @@ function App() {
         {Number.isNaN(balanceInUSD) ? null : (
           <p className={"small"}>about ${balanceInUSD}</p>
         )}
+        <div className={styles.status}>
+          <label htmlFor={"popup-active"} className={styles.statusText}>
+            <span
+              className={clsx(styles.dot, { [styles.off]: active === false })}
+              aria-hidden={true}
+            />
+            <span className={styles.statusTitle}>
+              {active === false ? "Swash is off" : "Swash is on"}
+            </span>
+          </label>
+          <Switch
+            size={"small"}
+            id={"popup-active"}
+            checked={!!active}
+            onChange={(e) => onActiveChange(e.target.checked)}
+          />
+        </div>
       </section>
 
-      <section className={clsx(styles.card, styles.status)}>
-        <label htmlFor={"popup-active"} className={styles.statusText}>
-          <span className={styles.statusTitle}>
-            {active === false ? "Swash is off" : "Swash is on"}
-          </span>
-          <span className={styles.statusNote}>
-            {active === false
-              ? "Turn on to start earning"
-              : "Collecting as you browse"}
-          </span>
-        </label>
-        <Switch
-          size={"small"}
-          id={"popup-active"}
-          checked={!!active}
-          onChange={(e) => onActiveChange(e.target.checked)}
-        />
-      </section>
-
-      <nav aria-label={"Open Swash"}>
+      <nav aria-label={"Open Swash"} className={styles.card}>
         <ul className={styles.places}>
           {PLACES.map((place) => (
             <li key={place.text}>
@@ -186,10 +162,7 @@ function App() {
                 className={styles.place}
                 onClick={() => showPageOnTab(getExtensionURL(place.path))}
               >
-                <span
-                  className={clsx(styles.icon, styles[place.tone])}
-                  aria-hidden={true}
-                >
+                <span className={styles.icon} aria-hidden={true}>
                   {place.icon}
                 </span>
                 <span className={styles.name}>{place.text}</span>

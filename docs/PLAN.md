@@ -264,7 +264,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         hover or click. Customize gains a sliders icon (icon only on
         phones); colours show eleven swatches plus "More"; engines are
         tiles with a brand-coloured letter; shortcuts change shadow only.
-  - [ ] A calmer popup.
+  - [x] A calmer popup: Help is an icon in the header, on/off sits at the
+        foot of the balance card, and the six coloured tiles become one row
+        of five plain icons named as in the phone tab bar.
   - [ ] Purposeful motion across the app, respecting reduced motion.
 
 ## Current state
