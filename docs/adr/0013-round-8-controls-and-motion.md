@@ -4,7 +4,8 @@
 - **Date:** 2026-12-01
 - **Supersedes:** [0012](0012-popup-toasts-and-new-tab-controls.md), popup
   layout only
-- **Superseded by:** [0015](0015-popup-hero-tiles.md), popup layout only
+- **Superseded by:** [0015](0015-popup-hero-tiles.md) for the popup layout
+  and [0016](0016-round-9-fields-icons-and-pickers.md) for the pickers
 
 ## Context
 

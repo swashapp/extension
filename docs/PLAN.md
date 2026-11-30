@@ -324,7 +324,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         with a worked example for 10 SWASH. The bar is now a shared
         `SplitBar` component, also used by Invite friends.
 
-- [x] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
+- [x] **18. Owner review, round 9b** (2026-12-01), sent mid-round
+      ([ADR 0016](adr/0016-round-9-fields-icons-and-pickers.md)):
 
   - [x] Photo background thumbnail is still a gradient (done in step 17).
   - [x] Invite friends: bring back a picture of how a referral bonus is
@@ -469,8 +470,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 12 to 15 (step 14 is round 8, step 15 its
-   follow-ups). The owner will send a deeper review that may change these.
+1. Owner review of steps 12 to 18 (rounds 8 and 9). The owner will send a
+   deeper review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a

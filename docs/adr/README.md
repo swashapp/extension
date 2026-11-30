@@ -35,3 +35,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0013](0013-round-8-controls-and-motion.md)       | Accepted   | Use lilac switches, status steppers, a calmer popup and motion      |
 | [0014](0014-off-white-dark-buttons.md)            | Accepted   | Use off-white main buttons in the dark theme                        |
 | [0015](0015-popup-hero-tiles.md)                  | Accepted   | Lead the popup with Wallet and Earn more tiles                      |
+| [0016](0016-round-9-fields-icons-and-pickers.md)  | Accepted   | Use accent-edge fields, one icon family and round 9 pickers         |
