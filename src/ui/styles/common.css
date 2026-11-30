@@ -62,6 +62,11 @@
   color: var(--color-mint-ink);
 }
 
+.surface-card.is-select {
+  background: var(--color-select);
+  color: var(--color-select-ink);
+}
+
 .surface-card.is-attn {
   background: var(--color-warning-surface);
   color: var(--color-warning-ink);

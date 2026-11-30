@@ -68,7 +68,7 @@ must keep working.
     The owner chose on 2026-11-30 to apply these shared styles everywhere,
     so the new-tab page and the popup switch change too.
 
-- [ ] **4. Pages.** Bring each page in line with the approved design and ADR
+- [x] **4. Pages.** Bring each page in line with the approved design and ADR
       0003, one commit per page, in this order. Each page drops the old "Your
       UID" line; the wallet address stays on Account and Help. Shared page
       parts (a 12-column board, card colours, eyebrow and figure text) are
@@ -93,7 +93,7 @@ must keep working.
   - [x] **Account.** Two-column layout and dialog names.
   - [x] **Profile.** The seven questions in the new layout. Yellow unanswered
         fields and "Why Swash asks" belong to step 5.
-  - [ ] **Help.** Topic cards, contact with the wallet address, and guides.
+  - [x] **Help.** Topic cards, contact with the wallet address, and guides.
         Remove the unused `PageHeader` component after the last page.
 - [ ] **5. Profile collection.** The Wallet reminder, the Account dot and
       "N left", a skippable "About you" onboarding step, and landing on Wallet.
@@ -177,7 +177,16 @@ sign-in rows, and account details in the side column with a short wallet
 address and a copy button. Step 4 Profile is committed: "Seven questions about
 you" in a three-column grid with "Save profile". The old line saying members
 must verify their profile to withdraw is removed, because withdrawal depends
-on the phone, not the profile (research label mismatch 3). Dialogs reuse the shared popup, which still lacks
+on the phone, not the profile (research label mismatch 3). Step 4 Help is committed: six topic cards in three
+colours, a contact card with the wallet address and a copy button, a guides
+list, and the version with the privacy and terms links. The unused
+`PageHeader` component is removed.
+
+Copy that comes from the approved design rather than the app and needs owner
+review: the Account row lines and QR warning, the Your data card names and
+on/off wording, the "Swash is off" notice, the Earn more titles and action
+labels, the Ads row titles and lines, the Help topic lines, and "Review
+withdrawal". Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -206,7 +215,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Build step 4 one page per commit, then stop for owner review.
+1. Owner review of step 4, then start step 5.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
