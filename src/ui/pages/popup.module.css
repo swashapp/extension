@@ -1,21 +1,24 @@
+/* The popup as a mini dashboard (ADR 0012). */
 .container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
   width: 370px;
-  height: inherit;
-  margin: 0;
+  padding: 1rem;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .loading {
   height: 250px;
 }
 
-.menu {
-  height: inherit;
-  padding: 24px;
-  border-radius: 6px;
-  box-shadow:
-    0 16px 24px rgba(0, 0, 0, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.04),
-    0 0 1px rgba(0, 0, 0, 0.04);
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0;
 }
 
 .logo,
@@ -24,67 +27,129 @@
   height: 25px !important;
 }
 
-.numerics {
-  margin: 35px 0 16px 0;
+.card {
+  padding: 1rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
 }
 
-.numerics > div {
-  padding: 24px 14px;
-
-  border-radius: 14px;
-  border: 1px solid var(--color-light-grey);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+.balance {
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
 }
 
-.item {
-  padding: 16px;
-  opacity: 0.5;
-  cursor: pointer;
-  user-select: none;
-  mix-blend-mode: normal;
-  border-radius: 8px;
+.balance p {
+  color: inherit;
 }
 
-.item:hover {
-  opacity: 1;
-  background-color: var(--color-light-grey);
+.figure {
+  font-size: 2rem !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
-.item:last-of-type {
-  margin-bottom: 16px;
+.figure small {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-/* The ad sits in the middle of the space below the menu, with the menu's
-   24 px padding on every side. */
-.ad {
+.status {
   display: flex;
-  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  margin-top: 24px;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.875rem;
+  border: 0;
+  border-radius: 1.125rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-standard);
+}
+
+.place:hover {
+  background: var(--color-layer);
+}
+
+.place:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .icon {
-  width: 24px;
-  height: 24px;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  color: var(--color-jet-black);
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .item {
-  color: var(--color-light-grey);
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-[data-theme="dark"] .item svg path,
-[data-theme="dark"] .item svg circle {
-  stroke: var(--color-light-grey);
+.icon svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
 }
 
-[data-theme="dark"] .item:hover {
-  background-color: var(--color-jet-black);
+.icon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
 }
 
-[data-theme="dark"] .item:hover svg path,
-[data-theme="dark"] .item:hover svg circle {
-  stroke: var(--color-light-grey);
+.mint {
+  background: var(--color-mint);
+}
+
+.lilac {
+  background: var(--color-purple);
+}
+
+.yellow {
+  background: var(--color-yellow);
+}
+
+.lime {
+  background: var(--color-soft-yellow);
+}
+
+.name {
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  color: inherit;
+}
+
+.ad {
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .place {
+    transition: none;
+  }
 }

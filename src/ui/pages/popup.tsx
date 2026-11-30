@@ -1,6 +1,6 @@
 import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import browser from "webextension-polyfill";
 
@@ -10,13 +10,15 @@ import { Any } from "@/types/any.type";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
-import { Toggle } from "@/ui/components/toggle/toggle";
+import { Switch } from "@/ui/components/switch/switch";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { getExtensionURL } from "@/utils/browser.util";
 import CoinsIcon from "~/images/icons/coins.svg?react";
-import GearIcon from "~/images/icons/gear.svg?react";
+import DonateIcon from "~/images/icons/heart.svg?react";
+import AccountIcon from "~/images/icons/id.svg?react";
 import QuestionIcon from "~/images/icons/question.svg?react";
+import DataIcon from "~/images/icons/shield.svg?react";
 import WalletIcon from "~/images/icons/wallet.svg?react";
 
 import styles from "./popup.module.css";
@@ -32,28 +34,63 @@ declare global {
 }
 window.helper = helper;
 
-function MenuItem(props: {
-  onClick: () => void;
-  icon: ReactNode;
-  text: string;
-  badge?: ReactNode;
-}) {
-  return (
-    <div
-      onClick={props.onClick}
-      className={clsx("flex align-center gap16", styles.item)}
-    >
-      {props.icon}
-      <p className={"bold"}>{props.text}</p>
-      {props.badge ? props.badge : ""}
-    </div>
-  );
-}
+// The six places the popup opens (ADR 0012), each with a brand-tone icon.
+const PLACES = [
+  {
+    text: "Wallet",
+    path: INTERNAL_PATHS.earnings,
+    icon: <WalletIcon />,
+    tone: "mint",
+  },
+  {
+    text: "Earn more",
+    path: INTERNAL_PATHS.earnMore,
+    icon: <CoinsIcon />,
+    tone: "lilac",
+  },
+  {
+    text: "Donations",
+    path: INTERNAL_PATHS.donation,
+    icon: <DonateIcon />,
+    tone: "yellow",
+  },
+  {
+    text: "Your data",
+    path: INTERNAL_PATHS.data,
+    icon: <DataIcon />,
+    tone: "lime",
+  },
+  {
+    text: "Account",
+    path: INTERNAL_PATHS.settings,
+    icon: <AccountIcon />,
+    tone: "lilac",
+  },
+  {
+    text: "Help",
+    path: INTERNAL_PATHS.help,
+    icon: <QuestionIcon />,
+    tone: "mint",
+  },
+] as const;
 
 function App() {
   const { balance, balanceInUSD } = useAccountBalance();
 
   const [isReady, setIsReady] = useState<boolean>(false);
+  const [active, setActive] = useState<boolean>();
+
+  useEffect(() => {
+    if (!isReady) return;
+    helper("coordinator")
+      .get("isActive")
+      .then((value) => setActive(value as boolean));
+  }, [isReady]);
+
+  const onActiveChange = useCallback(async (checked: boolean) => {
+    await helper("coordinator").set("isActive", checked);
+    setActive(checked);
+  }, []);
 
   const showPageOnTab = useCallback(async (url: string) => {
     await browser.windows.getAll({
@@ -93,7 +130,7 @@ function App() {
     return (
       <div
         className={clsx(
-          "bg-white flex col center gap24",
+          "flex col center gap24",
           styles.container,
           styles.loading,
         )}
@@ -103,52 +140,66 @@ function App() {
       </div>
     );
   return (
-    <div className={clsx("bg-white", styles.container)}>
-      <div className={clsx("flex col", styles.menu)}>
-        <div className={"flex align-center justify-between"}>
-          <div className={"flex align-center"}>
-            <SwashLogo className={styles.logo} />
-          </div>
-          <Toggle />
-        </div>
-        <div className={clsx("flex gap16", styles.numerics)}>
-          <div className={"flex col col-10 border-box"}>
-            <p className={"small"}>Balance</p>
-            <p className={"large bold"}>
-              {balance} SWASH{" "}
-              <span className={"smaller"}>~ {balanceInUSD} USDT</span>
-            </p>
-          </div>
-        </div>
-        <MenuItem
-          text={"Earnings"}
-          icon={<WalletIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
-          }
+    <div className={styles.container}>
+      <header className={styles.head}>
+        <SwashLogo className={styles.logo} />
+      </header>
+
+      <section
+        className={clsx(styles.card, styles.balance)}
+        aria-label={"Balance"}
+      >
+        <p className={"small bold"}>Balance</p>
+        <p className={styles.figure}>
+          {Number.isNaN(balance) ? "–" : balance} <small>SWASH</small>
+        </p>
+        {Number.isNaN(balanceInUSD) ? null : (
+          <p className={"small"}>about ${balanceInUSD}</p>
+        )}
+      </section>
+
+      <section className={clsx(styles.card, styles.status)}>
+        <label htmlFor={"popup-active"} className={"flex col"}>
+          <span className={"bold"}>
+            {active === false ? "Swash is off" : "Swash is on"}
+          </span>
+          <span className={"small muted"}>
+            {active === false
+              ? "Turn on to start earning"
+              : "Collecting as you browse"}
+          </span>
+        </label>
+        <Switch
+          id={"popup-active"}
+          checked={!!active}
+          onChange={(e) => onActiveChange(e.target.checked)}
         />
-        <MenuItem
-          text={"Earn More"}
-          icon={<CoinsIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnMore))
-          }
-        />
-        <MenuItem
-          text={"Settings"}
-          icon={<GearIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.settings))
-          }
-        />
-        <MenuItem
-          text={"Help"}
-          icon={<QuestionIcon />}
-          onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
-        />
-        <div className={styles.ad}>
-          <DisplayAds width={320} height={100} />
-        </div>
+      </section>
+
+      <nav aria-label={"Open Swash"}>
+        <ul className={styles.places}>
+          {PLACES.map((place) => (
+            <li key={place.text}>
+              <button
+                type={"button"}
+                className={styles.place}
+                onClick={() => showPageOnTab(getExtensionURL(place.path))}
+              >
+                <span
+                  className={clsx(styles.icon, styles[place.tone])}
+                  aria-hidden={true}
+                >
+                  {place.icon}
+                </span>
+                <span className={styles.name}>{place.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className={styles.ad}>
+        <DisplayAds width={320} height={100} />
       </div>
     </div>
   );
