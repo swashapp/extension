@@ -28,7 +28,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.style.colorScheme = theme;
   }, [theme]);
 
   // The page cross-fades between themes where the browser supports view
@@ -38,7 +37,6 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     localStorage.setItem("theme", newTheme);
     const apply = () => {
       document.documentElement.setAttribute("data-theme", newTheme);
-      document.documentElement.style.colorScheme = newTheme;
       setTheme(newTheme);
     };
     const doc = document as Document & {
