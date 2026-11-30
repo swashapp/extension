@@ -16,13 +16,23 @@ import {
 import { helper } from "@/helper";
 import { Any } from "@/types/any.type";
 import { WithdrawInfoRes } from "@/types/api/withdraw.type";
+import {
+  ActivityItem,
+  ActivityList,
+  ActivityTone,
+} from "@/ui/components/activity-list/activity-list";
 import { SupportingArt } from "@/ui/components/art/supporting-art";
-import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
+import { purgeString } from "@/utils/string.util";
+import CoinsIcon from "~/images/icons/coins.svg?react";
+import FriendsIcon from "~/images/icons/friends.svg?react";
+import HeartIcon from "~/images/icons/heart.svg?react";
+import PageIcon from "~/images/icons/page.svg?react";
+import WalletIcon from "~/images/icons/wallet.svg?react";
 
 import styles from "./history.module.css";
 
@@ -55,6 +65,53 @@ function statusText(status: string) {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 }
 
+function capitalise(text: string) {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+// One history record as a row: what it was, its amount and, if any, status.
+function toItem(slug: string, row: Any, index: number, status: ReactNode) {
+  const swash = (sign: string) =>
+    row.amount !== undefined && row.amount !== ""
+      ? `${sign}${row.amount} SWASH`
+      : undefined;
+  const base = { key: `${row.date}-${index}`, date: String(row.date ?? "") };
+  switch (slug) {
+    case "earnings":
+      return { ...base, title: capitalise(row.module), amount: swash("+") };
+    case "withdrawals":
+      return {
+        ...base,
+        title: row.receiver
+          ? `Withdrawal to ${purgeString(row.receiver)}`
+          : "Withdrawal",
+        meta: [row.network, row.token].filter(Boolean).join(" · "),
+        amount:
+          row.amount !== undefined
+            ? `${row.amount} ${row.token || "SWASH"}`
+            : undefined,
+        status,
+      };
+    case "referral-bonuses":
+      return {
+        ...base,
+        title: "Referral bonus",
+        meta: row.referral,
+        amount: swash("+"),
+      };
+    case "donations":
+      return { ...base, title: row.charity, amount: swash("") };
+    default:
+      return {
+        ...base,
+        title: row.offer || row.provider || "Offer",
+        meta: row.offer ? row.provider : undefined,
+        amount: swash("+"),
+        status,
+      };
+  }
+}
+
 // The five report types, each a tab kept in the address (`?tab=`).
 const REPORTS = [
   {
@@ -63,6 +120,8 @@ const REPORTS = [
     one: "earning",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.PAYMENT,
+    icon: <CoinsIcon />,
+    tone: "mint" as ActivityTone,
   },
   {
     slug: "withdrawals",
@@ -70,6 +129,8 @@ const REPORTS = [
     one: "withdrawal",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.WITHDRAW,
+    icon: <WalletIcon />,
+    tone: "lilac" as ActivityTone,
   },
   {
     slug: "referral-bonuses",
@@ -77,6 +138,8 @@ const REPORTS = [
     one: "referral bonus",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.REFERRAL,
+    icon: <FriendsIcon />,
+    tone: "yellow" as ActivityTone,
   },
   {
     slug: "donations",
@@ -84,6 +147,8 @@ const REPORTS = [
     one: "donation",
     service: HistoryService.PAYMENT,
     category: PaymentHistory.DONATE,
+    icon: <HeartIcon />,
+    tone: "lilac" as ActivityTone,
   },
   {
     slug: "offers",
@@ -91,6 +156,8 @@ const REPORTS = [
     one: "offer",
     service: HistoryService.EARN,
     category: OfferStatus.ALL,
+    icon: <PageIcon />,
+    tone: "lime" as ActivityTone,
   },
 ] as const;
 
@@ -157,61 +224,57 @@ export function History(): ReactNode {
     [category, safeRun, service],
   );
 
-  const onPageSizeChange = useCallback(
-    async (pageSize: number) => {
-      await onPageChange(1, pageSize);
-    },
-    [onPageChange],
+  const items: ActivityItem[] = useMemo(
+    () =>
+      data.map((row, index) => {
+        let status: ReactNode = undefined;
+        if (row.status && typeof row.status === "string") {
+          const chip = (
+            <span className={statusChip(row.status)}>
+              {statusText(row.status)}
+            </span>
+          );
+          const explorer = info?.networks.find(
+            (network) => network.name === row.network,
+          )?.explorer;
+          status =
+            row.txHash && explorer ? (
+              <Link
+                url={explorer + row.txHash}
+                newTab
+                external
+                className={styles.linked}
+              >
+                {chip}
+              </Link>
+            ) : (
+              chip
+            );
+        }
+        return toItem(report.slug, row, index, status);
+      }),
+    [data, info, report.slug],
   );
 
-  const view = useMemo(() => {
-    return (
-      <DynamicTable
-        data={data.map((item) => {
-          if (item.status && typeof item.status === "string") {
-            if (item.txHash && item.network && info) {
-              item.status = (
-                <Link
-                  url={
-                    info?.networks.find(
-                      (network) => network.name === item.network,
-                    )?.explorer + item.txHash
-                  }
-                  newTab
-                  external
-                  className={styles.linked}
-                >
-                  <span className={statusChip(item.status)}>
-                    {statusText(item.status)}
-                  </span>
-                </Link>
-              );
-            } else {
-              item.status = (
-                <span className={statusChip(item.status)}>
-                  {statusText(item.status)}
-                </span>
-              );
-            }
-            delete item.txHash;
-          }
-          return item;
-        })}
-        loading={loading}
-        total={total}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-        onEmptyDataDisplay={
-          <div className={clsx("flex col center gap32", styles.empty)}>
-            <SupportingArt scene={"empty"} className={styles.cradle} />
-            <p className={"text-center"}>
-              Your {report.label.toLowerCase()} will appear here.
-            </p>
-          </div>
-        }
-      />
-    );
-  }, [data, loading, total, onPageChange, onPageSizeChange, report, info]);
+  const view = (
+    <ActivityList
+      items={items}
+      total={total}
+      loading={loading}
+      icon={report.icon}
+      tone={report.tone}
+      load={onPageChange}
+      empty={
+        <div className={clsx("flex col center gap16", styles.empty)}>
+          <SupportingArt scene={"empty"} className={styles.cradle} />
+          <p className={"card-title"}>No {report.label.toLowerCase()} yet</p>
+          <p className={"muted text-center"}>
+            Your {report.label.toLowerCase()} will appear here.
+          </p>
+        </div>
+      }
+    />
+  );
 
   const tabs = useMemo(
     () =>
@@ -219,7 +282,7 @@ export function History(): ReactNode {
         label: <p className={"bold"}>{item.label}</p>,
         content: (
           <div className={"flex col gap16"}>
-            {total >= 0 ? (
+            {total > 0 ? (
               <p className={"small muted"}>
                 {total} {total === 1 ? item.one : item.label.toLowerCase()}
               </p>
@@ -228,7 +291,8 @@ export function History(): ReactNode {
           </div>
         ),
       })),
-    [view, total],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, loading, total, report],
   );
 
   return (
