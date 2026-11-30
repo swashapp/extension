@@ -2,6 +2,12 @@
   width: 583px;
 }
 
+/* Inside the onboarding card, full-width buttons match the fields (32rem). */
+.container :global(.full-width-button),
+.container :global(.full-width-button > a) {
+  max-width: 32rem;
+}
+
 /* Responsive */
 
 @media only screen and (max-width: 767px) {
