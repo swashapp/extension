@@ -256,9 +256,25 @@
   opacity: 0.75;
 }
 
-.search:focus-within {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+/* Focus turns the edge into an accent line with a soft halo, like the
+   dashboard fields (ADR 0016). */
+.search {
+  transition: box-shadow 160ms var(--ease-standard);
+}
+
+.page .search.glass:focus-within {
+  box-shadow:
+    0 16px 40px #1414141f,
+    inset 0 0 0 2px #684087,
+    0 0 0 5px #68408738;
+}
+
+.page:not(.scene) .search.glass:focus-within,
+.scene[data-ink="light"] .search.glass:focus-within {
+  box-shadow:
+    0 16px 40px #00000099,
+    inset 0 0 0 2px #d4aeed,
+    0 0 0 5px #d4aeed40;
 }
 
 /* ---------- Shortcut dock ---------- */

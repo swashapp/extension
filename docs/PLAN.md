@@ -330,8 +330,11 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Invite friends: bring back a picture of how a referral bonus is
         shared, as motion or an illustration.
   - [ ] Redraw the SVG icons in the new design system.
-  - [ ] Fields: a better focus and hover state than the plain outline and
-        glowing line.
+  - [x] Fields: a better focus and hover state than the plain outline and
+        glowing line. Hover tints the field; focus turns its own edge into
+        a 2 px accent line (`--color-focus`) with a soft halo, and errors do
+        the same in red. Applies to text, number, select, phone and the
+        new-tab search.
   - [x] Help button turns lilac on hover.
   - [x] New tab: white instead of lilac edges on the dock, panel and other
         glass parts (selection rings stay lilac).

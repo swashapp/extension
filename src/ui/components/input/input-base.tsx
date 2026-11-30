@@ -2,8 +2,9 @@ import { InputBase as MuiInputBase, InputBaseProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { ReactNode, useEffect, useRef } from "react";
 
-// One field style for both themes (ADR 0003): a 3:1 control boundary, a
-// focus ring, and readable disabled and error states.
+// One field style for both themes (ADR 0003): a 3:1 control boundary and
+// readable disabled and error states. Hover tints the field; focus turns
+// its own edge into a 2 px accent line with a soft halo (ADR 0016).
 const StyledInput = styled(MuiInputBase)(() => ({
   width: "100%",
   // Fields do not grow with the window.
@@ -13,13 +14,15 @@ const StyledInput = styled(MuiInputBase)(() => ({
   border: "1px solid var(--color-control-line)",
   backgroundColor: "var(--color-surface)",
   color: "var(--color-ink)",
-  transition: "border-color 160ms var(--ease-standard)",
-  "&:hover": {
-    borderColor: "var(--color-ink)",
+  transition:
+    "border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard), background-color 160ms var(--ease-standard)",
+  "&:hover:not(.Mui-disabled):not(.Mui-focused)": {
+    backgroundColor: "var(--color-layer)",
   },
   "&.Mui-focused": {
-    outline: "3px solid var(--color-focus)",
-    outlineOffset: 3,
+    borderColor: "var(--color-focus)",
+    boxShadow:
+      "inset 0 0 0 1px var(--color-focus), 0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent)",
   },
   "&.Mui-disabled": {
     backgroundColor: "var(--color-layer)",
@@ -27,6 +30,10 @@ const StyledInput = styled(MuiInputBase)(() => ({
   },
   "&.Mui-error": {
     borderColor: "var(--color-danger-ink)",
+  },
+  "&.Mui-error.Mui-focused": {
+    boxShadow:
+      "inset 0 0 0 1px var(--color-danger-ink), 0 0 0 4px color-mix(in srgb, var(--color-danger-ink) 22%, transparent)",
   },
   "& .MuiInputBase-input": {
     height: "1.5rem",

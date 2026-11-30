@@ -4,6 +4,9 @@
 }
 
 .react-tel-input .form-control {
+  transition:
+    background-color 160ms var(--ease-standard),
+    box-shadow 160ms var(--ease-standard);
   width: 100% !important;
   height: 48px !important;
   min-width: 0 !important;
@@ -15,15 +18,18 @@
   color: var(--color-ink) !important;
 }
 
-.react-tel-input .form-control:hover {
-  border-color: var(--color-ink) !important;
+/* Same hover and focus as the other fields (ADR 0016). */
+.react-tel-input .form-control:hover:not(:focus) {
+  background-color: var(--color-layer) !important;
   box-shadow: unset !important;
 }
 
 .react-tel-input .form-control:focus {
-  outline: 3px solid var(--color-focus) !important;
-  outline-offset: 3px !important;
-  box-shadow: unset !important;
+  outline: none !important;
+  border-color: var(--color-focus) !important;
+  box-shadow:
+    inset 0 0 0 1px var(--color-focus),
+    0 0 0 4px color-mix(in srgb, var(--color-focus) 22%, transparent) !important;
 }
 
 .react-tel-input .form-control:focus + div:before {
