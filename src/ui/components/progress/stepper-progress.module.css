@@ -118,10 +118,41 @@
   font-weight: 600;
 }
 
-/* Step names are smaller on phones, where four share a narrow row. */
-@media only screen and (max-width: 39.99rem) {
+/* The stepper responds to its own width: smaller names in a narrow card,
+   and a vertical list when four names cannot share a row. */
+.frame {
+  container-type: inline-size;
+}
+
+@container (max-width: 22rem) {
   .text {
     font-size: 0.8125rem;
+  }
+}
+
+@container (max-width: 17.5rem) {
+  .steps {
+    grid-auto-flow: row;
+    gap: 0.75rem;
+  }
+
+  .step {
+    flex-direction: row;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  /* The line runs down from the previous marker's centre to this one's. */
+  .step + .step::before {
+    top: -1.625rem;
+    right: auto;
+    left: 13px;
+    width: 2px;
+    height: 2.5rem;
+  }
+
+  .text {
+    font-size: 0.9375rem;
   }
 }
 

@@ -65,6 +65,12 @@ function statusText(status: string) {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 }
 
+// "12.5000" reads as "12.5", like balances elsewhere; whole numbers stay.
+function trimZeros(amount: string | number) {
+  const text = String(amount);
+  return text.includes(".") ? text.replace(/\.?0+$/, "") : text;
+}
+
 function capitalise(text: string) {
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
 }
@@ -73,12 +79,16 @@ function capitalise(text: string) {
 function toItem(slug: string, row: Any, index: number, status: ReactNode) {
   const swash = (sign: string) =>
     row.amount !== undefined && row.amount !== ""
-      ? `${sign}${row.amount} SWASH`
+      ? `${sign}${trimZeros(row.amount)} SWASH`
       : undefined;
   const base = { key: `${row.date}-${index}`, date: String(row.date ?? "") };
   switch (slug) {
     case "earnings":
-      return { ...base, title: capitalise(row.module), amount: swash("+") };
+      return {
+        ...base,
+        title: capitalise(row.module) || "Earning",
+        amount: swash("+"),
+      };
     case "withdrawals":
       return {
         ...base,
@@ -88,7 +98,7 @@ function toItem(slug: string, row: Any, index: number, status: ReactNode) {
         meta: [row.network, row.token].filter(Boolean).join(" · "),
         amount:
           row.amount !== undefined
-            ? `${row.amount} ${row.token || "SWASH"}`
+            ? `${trimZeros(row.amount)} ${row.token || "SWASH"}`
             : undefined,
         status,
       };
@@ -100,7 +110,7 @@ function toItem(slug: string, row: Any, index: number, status: ReactNode) {
         amount: swash("+"),
       };
     case "donations":
-      return { ...base, title: row.charity, amount: swash("") };
+      return { ...base, title: row.charity || "Donation", amount: swash("") };
     default:
       return {
         ...base,

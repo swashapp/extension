@@ -4,10 +4,11 @@ import { ReactNode, useState } from "react";
 
 import styles from "./multi-tab-view.module.css";
 
+// One row; on narrow screens it scrolls sideways instead of wrapping into a
+// tall pill, and keeps the chosen tab in view.
 const SegmentedTabs = styled(MuiTabs)({
   minHeight: 0,
   "& .MuiTabs-flexContainer": {
-    flexWrap: "wrap",
     gap: 4,
   },
   "& .MuiTabs-indicator": {
@@ -59,6 +60,8 @@ export function MultiTabView({
       <div className={clsx("flex align-center justify-between", styles.header)}>
         <SegmentedTabs
           className={styles.container}
+          variant={"scrollable"}
+          scrollButtons={false}
           value={active}
           aria-label={label}
           onChange={(_event, index: number) => {

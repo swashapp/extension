@@ -48,25 +48,27 @@ export function StepperProgress({
   activeStep: number;
 }): ReactNode {
   return (
-    <ol className={styles.steps}>
-      {steps.map(({ text }, index) => {
-        const state = stateOf(index, activeStep, status);
-        return (
-          <li
-            key={text}
-            className={clsx(styles.step, styles[state])}
-            aria-current={index === activeStep ? "step" : undefined}
-          >
-            <span className={styles.marker}>
-              <Marker state={state} />
-            </span>
-            <span className={styles.text}>
-              {text}
-              <span className={"sr-only"}>, {STATE_TEXT[state]}</span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    <div className={styles.frame}>
+      <ol className={styles.steps}>
+        {steps.map(({ text }, index) => {
+          const state = stateOf(index, activeStep, status);
+          return (
+            <li
+              key={text}
+              className={clsx(styles.step, styles[state])}
+              aria-current={index === activeStep ? "step" : undefined}
+            >
+              <span className={styles.marker}>
+                <Marker state={state} />
+              </span>
+              <span className={styles.text}>
+                {text}
+                <span className={"sr-only"}>, {STATE_TEXT[state]}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }

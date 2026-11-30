@@ -312,11 +312,16 @@ function WithdrawCrypto({
         stepper
         onMax={() => setAmount(balance)}
         maxDisabled={balance === 0}
-        inputProps={{
-          min: Math.min(balance, token?.min || Number.MAX_SAFE_INTEGER),
-          max: balance,
-          step: 10,
-        }}
+        // The balance is NaN until it loads; leave the limits off until then.
+        inputProps={
+          Number.isFinite(balance)
+            ? {
+                min: Math.min(balance, token?.min || Number.MAX_SAFE_INTEGER),
+                max: balance,
+                step: 10,
+              }
+            : { step: 10 }
+        }
         autoFocus={true}
         setValue={(value) => {
           if (value >= 0 && value <= balance) setAmount(value);
@@ -722,7 +727,10 @@ export function Earnings(): ReactNode {
             {vouchers.length > 0 ? (
               <div className={"flex col gap16"}>
                 <div className={"flex row gap4 align-center"}>
-                  <VoucherIcon aria-hidden={true} />
+                  <VoucherIcon
+                    className={styles.voucherIcon}
+                    aria-hidden={true}
+                  />
                   <h3 className={styles.vouchers}>Unused vouchers</h3>
                 </div>
                 <WithdrawVouchers
@@ -1046,7 +1054,7 @@ export function Earnings(): ReactNode {
               </p>
               <Button
                 color={ButtonColors.SECONDARY}
-                text={"Open Gift Card page"}
+                text={"Open gift card page"}
                 onClick={() => {
                   setLink("");
                   ref.current?.back(3);

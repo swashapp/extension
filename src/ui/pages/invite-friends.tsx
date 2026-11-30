@@ -166,7 +166,7 @@ function ReferralLinksTable({
                   <p>{row.registrations}</p>
                 </div>
               </div>
-              <div className={"flex gap12 center"}>
+              <div className={"flex gap12 center wrap"}>
                 <Button
                   text={"Set as default"}
                   color={ButtonColors.TERTIARY}

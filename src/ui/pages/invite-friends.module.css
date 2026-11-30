@@ -202,7 +202,8 @@
 
 /* Responsive */
 
-@media only screen and (max-width: 63.99rem) {
+/* The table needs about 700 px; narrower cards replace it. */
+@media only screen and (max-width: 71.99rem) {
   .links {
     display: none;
   }
