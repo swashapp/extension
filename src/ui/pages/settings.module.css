@@ -1,25 +1,11 @@
-.muted {
-  color: var(--color-muted);
+.phoneText {
+  flex: 1 1 20rem;
 }
 
-/* Status chip: yellow means it needs you, green means done. */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0 0.75rem;
-  border-radius: 999px;
-
-  background: var(--color-warning-surface);
-  color: var(--color-warning-ink);
-
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.chip.done {
-  background: var(--color-success-surface);
-  color: var(--color-success-ink);
+/* The status chip sits on a coloured card: give it the surface. */
+.phoneText .onCard {
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .rows {
@@ -52,10 +38,22 @@
 }
 
 .details {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.75rem 1.5rem;
   margin: 0;
+}
+
+.details > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.details > div:last-child {
+  border-bottom: 0;
 }
 
 .details dt {
@@ -65,6 +63,7 @@
 .details dd {
   margin: 0;
   min-width: 0;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 

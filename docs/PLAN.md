@@ -90,7 +90,7 @@ must keep working.
   - [x] **Your data.** The Swash on/off switch (the same setting as the
         popup), the waiting list, hidden words, and excluded sites. While
         Swash is off, a notice on every page links to Your data.
-  - [ ] **Account.** Two-column layout and dialog names.
+  - [x] **Account.** Two-column layout and dialog names.
   - [ ] **Profile.** The seven questions in the new layout. Yellow unanswered
         fields and "Why Swash asks" belong to step 5.
   - [ ] **Help.** Topic cards, contact with the wallet address, and guides.
@@ -171,7 +171,10 @@ named favourite button that now follows the loaded favourites. Step 4 Your
 data is committed: the waiting list beside a Swash on/off card (mint when on,
 yellow when off), hidden words, and excluded sites. The switch uses the same
 setting as the popup, and while Swash is off a notice on every other page
-links to Your data. The notice and card wording come from the design. Dialogs reuse the shared popup, which still lacks
+links to Your data. The notice and card wording come from the design. Step 4
+Account is committed: phone verification as a yellow or mint card beside the
+sign-in rows, and account details in the side column with a short wallet
+address and a copy button. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

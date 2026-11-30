@@ -31,7 +31,6 @@ import {
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Input } from "@/ui/components/input/input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
-import { PageHeader } from "@/ui/components/page-header/page-header";
 import {
   PHONE_DIALOG_TITLE,
   PhoneDialog,
@@ -46,6 +45,7 @@ import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { getLegacyWallet } from "@/utils/backup.util";
 import { getAppVersion } from "@/utils/browser.util";
+import { purgeString } from "@/utils/string.util";
 import { isValidPassword } from "@/utils/validator.util";
 import CopyIcon from "~/images/icons/copy.svg?react";
 import DragNDropIcon from "~/images/icons/drag-n-drop.svg?react";
@@ -566,7 +566,7 @@ function AccountRow({
     <li className={clsx("flex align-center gap16", styles.row)}>
       <div className={clsx("flex col gap4", styles.rowText)}>
         <h3 className={styles.rowTitle}>{title}</h3>
-        <p className={styles.muted}>{text}</p>
+        <p className={"muted"}>{text}</p>
       </div>
       <Button text={action} color={ButtonColors.SECONDARY} onClick={onClick} />
     </li>
@@ -607,42 +607,40 @@ export function Settings(): ReactNode {
     );
 
   return (
-    <>
-      <PageHeader />
-      <div className={"flex col gap24"}>
+    <div className={"board"}>
+      <div className={"stack span-8"}>
         <section
-          className={"surface-card flex col gap16"}
+          className={clsx("surface-card flex align-center gap16 wrap", {
+            "is-mint": account.is_verified,
+            "is-attn": !account.is_verified,
+          })}
           aria-labelledby={"account-phone"}
         >
-          <div className={"flex align-center gap12 wrap"}>
-            <h2 id={"account-phone"} className={"card-title"}>
-              Phone verification
-            </h2>
-            <span
-              className={clsx(styles.chip, {
-                [styles.done]: account.is_verified,
-              })}
-            >
-              {account.is_verified ? "Verified" : "Not verified"}
-            </span>
+          <div className={clsx("flex col gap8", styles.phoneText)}>
+            <div className={"flex align-center gap12 wrap"}>
+              <h2 id={"account-phone"} className={"card-title"}>
+                Phone verification
+              </h2>
+              <span className={clsx("chip", styles.onCard)}>
+                {account.is_verified ? "Verified" : "Not verified"}
+              </span>
+            </div>
+            <p>
+              {account.is_verified
+                ? "You can withdraw to crypto."
+                : "You need a verified phone to withdraw to crypto."}
+              {account.phone ? ` ${account.phone}` : ""}
+            </p>
           </div>
-          <p className={styles.muted}>
-            {account.is_verified
-              ? "You can withdraw to crypto."
-              : "You need a verified phone to withdraw to crypto."}
-          </p>
-          <div className={"flex align-center gap16 wrap"}>
-            {account.phone ? <p>{account.phone}</p> : null}
-            <Button
-              text={account.is_verified ? "Change number" : "Verify phone"}
-              color={
-                account.is_verified
-                  ? ButtonColors.SECONDARY
-                  : ButtonColors.PRIMARY
-              }
-              onClick={openPhone}
-            />
-          </div>
+          <Button
+            text={account.is_verified ? "Change number" : "Verify phone"}
+            color={
+              account.is_verified
+                ? ButtonColors.SECONDARY
+                : ButtonColors.PRIMARY
+            }
+            onClick={openPhone}
+          />
         </section>
 
         <section
@@ -690,20 +688,26 @@ export function Settings(): ReactNode {
             />
           </ul>
         </section>
+      </div>
 
-        <section
-          className={"surface-card flex col gap16"}
-          aria-labelledby={"account-details"}
-        >
-          <h2 id={"account-details"} className={"card-title"}>
-            Account details
-          </h2>
-          <dl className={styles.details}>
+      <section
+        className={"surface-card span-4 flex col gap16"}
+        aria-labelledby={"account-details"}
+      >
+        <h2 id={"account-details"} className={"card-title"}>
+          Account details
+        </h2>
+        <dl className={styles.details}>
+          <div>
             <dt>Email</dt>
             <dd>{account.email}</dd>
+          </div>
+          <div>
             <dt>Wallet address</dt>
-            <dd className={"flex align-center gap8"}>
-              <span className={styles.wallet}>{account.wallet}</span>
+            <dd className={"flex align-center gap4"}>
+              <span className={styles.wallet} title={account.wallet}>
+                {purgeString(account.wallet)}
+              </span>
               <CopyToClipboard text={account.wallet}>
                 <button
                   type={"button"}
@@ -720,16 +724,18 @@ export function Settings(): ReactNode {
                 </button>
               </CopyToClipboard>
             </dd>
+          </div>
+          <div>
             <dt>Device ID</dt>
             <dd>{deviceId}</dd>
+          </div>
+          <div>
             <dt>Swash version</dt>
             <dd>{getAppVersion()}</dd>
-          </dl>
-          <p className={clsx("small", styles.muted)}>
-            These cannot be changed.
-          </p>
-        </section>
-      </div>
-    </>
+          </div>
+        </dl>
+        <p className={"small muted"}>These cannot be changed.</p>
+      </section>
+    </div>
   );
 }
