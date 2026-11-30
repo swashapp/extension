@@ -35,7 +35,6 @@ import {
   openDialog,
 } from "@/ui/components/dialog/dialog";
 import { SearchEndAdornment } from "@/ui/components/input/end-adornments/search-end-adornment";
-import { TextEndAdornment } from "@/ui/components/input/end-adornments/text-end-adornment";
 import { Input } from "@/ui/components/input/input";
 import { NumericInput } from "@/ui/components/input/numeric-input";
 import { Select } from "@/ui/components/input/select";
@@ -304,9 +303,13 @@ function WithdrawCrypto({
         label={"Amount to withdraw"}
         value={amount}
         unit={"SWASH"}
+        stepper
+        onMax={() => setAmount(balance)}
+        maxDisabled={balance === 0}
         inputProps={{
           min: Math.min(balance, token?.min || Number.MAX_SAFE_INTEGER),
           max: balance,
+          step: 10,
         }}
         autoFocus={true}
         setValue={(value) => {
@@ -322,15 +325,6 @@ function WithdrawCrypto({
             : amount > balance
               ? `Your balance is ${balance} SWASH`
               : undefined
-        }
-        endAdornment={
-          <TextEndAdornment
-            text={"MAX"}
-            disabled={balance === 0}
-            onClick={() => {
-              setAmount(balance);
-            }}
-          />
         }
       />
       {amount === 0 && token ? (

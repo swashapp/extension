@@ -19,7 +19,7 @@ export const DONATE_DIALOG_TITLE = "dlg-donate-title";
 
 const PERCENTS = [25, 50, 75, 100];
 
-// A row of radio buttons drawn as the website's segmented choice.
+// A group of radio buttons drawn as cards or pills.
 function Choice<T extends string | number>({
   legend,
   name,
@@ -105,18 +105,41 @@ export function Donate({
   return (
     <MultiPageView ref={ref}>
       <DialogBody key={"form"}>
-        <h2 id={DONATE_DIALOG_TITLE} className={"card-title"}>
-          Donate to {charity.name}
-        </h2>
+        <div className={"flex align-center gap16"}>
+          <img className={styles.headLogo} src={charity.logo} alt={""} />
+          <h2 id={DONATE_DIALOG_TITLE} className={"card-title"}>
+            Donate to {charity.name}
+          </h2>
+        </div>
         <Choice
           legend={"Donation type"}
           name={`${name}-type`}
-          className={styles.segmented}
+          className={styles.cards}
           value={isOngoing ? "ongoing" : "once"}
           onChange={(value) => setIsOngoing(value === "ongoing")}
           options={[
-            { value: "once", label: "One-off" },
-            { value: "ongoing", label: "Ongoing" },
+            {
+              value: "once",
+              label: (
+                <>
+                  <span className={styles.cardTitle}>One-off</span>
+                  <span className={styles.cardText}>
+                    Give an amount once, from your balance.
+                  </span>
+                </>
+              ),
+            },
+            {
+              value: "ongoing",
+              label: (
+                <>
+                  <span className={styles.cardTitle}>Ongoing</span>
+                  <span className={styles.cardText}>
+                    Give a share of what you earn each day.
+                  </span>
+                </>
+              ),
+            },
           ]}
         />
         <p>
@@ -138,6 +161,9 @@ export function Donate({
             name={"amount"}
             value={amount}
             unit={"SWASH"}
+            stepper
+            onMax={() => setAmount(balance)}
+            maxDisabled={!(balance > 0)}
             inputProps={{
               step: 0.25,
               min: 1,

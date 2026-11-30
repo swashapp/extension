@@ -1,4 +1,5 @@
 import { InputProps } from "@mui/material";
+import clsx from "clsx";
 import { KeyboardEvent, ReactNode, useCallback, useId } from "react";
 
 import { Label } from "@/ui/components/label/label";
@@ -11,6 +12,8 @@ export function NumericInput({
   setValue,
   unit,
   stepper,
+  onMax,
+  maxDisabled,
   ...inputProps
 }: InputProps & {
   label: string;
@@ -20,6 +23,9 @@ export function NumericInput({
   // Show minus and plus buttons beside the field. Without them the field
   // still takes ArrowUp and ArrowDown.
   stepper?: boolean;
+  // With `stepper`, a Max button after the plus button (ADR 0010).
+  onMax?: () => void;
+  maxDisabled?: boolean;
 }): ReactNode {
   const autoId = useId();
   const id = inputProps.id ?? autoId;
@@ -88,7 +94,7 @@ export function NumericInput({
   return (
     <Label id={id} text={label}>
       {stepper ? (
-        <div className={styles.stepper}>
+        <div className={clsx(styles.stepper, { [styles.wide]: !!onMax })}>
           <button
             type={"button"}
             className={styles.step}
@@ -108,6 +114,17 @@ export function NumericInput({
           >
             +
           </button>
+          {onMax ? (
+            <button
+              type={"button"}
+              className={clsx(styles.step, styles.max)}
+              aria-controls={id}
+              disabled={maxDisabled}
+              onClick={onMax}
+            >
+              Max
+            </button>
+          ) : null}
         </div>
       ) : (
         field

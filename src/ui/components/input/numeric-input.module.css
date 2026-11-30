@@ -1,9 +1,20 @@
 /* Minus, field, plus: the field stays short, the buttons are 44 px targets. */
 .stepper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   max-width: 20rem;
+}
+
+/* The field takes the free width; help or errors sit under it. */
+.stepper > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Amounts with a Max button use the full field width. */
+.wide {
+  max-width: 32rem;
 }
 
 .step {
@@ -20,11 +31,23 @@
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1;
+  margin-top: 0.125rem;
   cursor: pointer;
   transition: background-color 160ms var(--ease-standard);
 }
 
-.step:hover {
+.max {
+  width: auto;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+
+.step:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.step:hover:not(:disabled) {
   background: var(--color-layer);
 }
 

@@ -15,14 +15,48 @@
   color: var(--color-muted);
 }
 
-/* One-off or every day: the website's segmented choice. */
-.segmented {
-  display: inline-flex;
-  max-width: 100%;
-  padding: 4px;
+/* Donation type: two large radio cards (ADR 0010). */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.cards .option {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  padding: 1rem 1.125rem;
   border: 1px solid var(--color-control-line);
-  border-radius: 1.5rem;
-  background: var(--color-surface);
+  border-radius: 1rem;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.cards .option.selected {
+  border-color: var(--color-select-line);
+}
+
+.cardTitle {
+  font-weight: 600 !important;
+  color: inherit;
+}
+
+.cardText {
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  color: inherit;
+}
+
+.headLogo {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  object-fit: contain;
+  background: var(--color-white);
 }
 
 /* Percentages: four equal choices, two per row on phones. */
@@ -95,6 +129,10 @@
 /* Responsive */
 
 @media only screen and (max-width: 39.99rem) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .percents {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
