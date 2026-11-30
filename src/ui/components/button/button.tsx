@@ -23,6 +23,47 @@ interface StyledButtonProps {
   variantStyle: ButtonVariant;
 }
 
+// Website button roles (ADR 0003): one primary action, secondary actions on
+// the surface with a control boundary, and a readable disabled state.
+const base = {
+  minHeight: 48,
+  padding: "0 24px",
+  gap: 8,
+  borderRadius: 999,
+  border: "1px solid transparent",
+  boxShadow: "none",
+  textTransform: "none" as const,
+  transition:
+    "background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), border-color 160ms var(--ease-standard)",
+  "& p": {
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: 1.25,
+    color: "inherit",
+  },
+  "&:focus-visible": {
+    outline: "3px solid var(--color-focus)",
+    outlineOffset: 3,
+  },
+  "& .MuiButton-startIcon, & .MuiButton-endIcon": {
+    margin: 0,
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transition: "none",
+  },
+};
+
+const secondary = {
+  background: "var(--color-surface)",
+  color: "var(--color-ink)",
+  borderColor: "var(--color-control-line)",
+  "&:hover": {
+    background: "var(--color-layer)",
+    color: "var(--color-ink)",
+    borderColor: "var(--color-control-line)",
+  },
+};
+
 const StyledButton = styled(MuiButton, {
   shouldForwardProp: (prop) => prop !== "variantStyle",
 })<StyledButtonProps>(({ variantStyle }) => {
@@ -31,75 +72,43 @@ const StyledButton = styled(MuiButton, {
   switch (variantStyle) {
     case "primary":
       variantStyles = {
-        background: "var(--color-black)",
-        color: "var(--color-white)",
-        border: "1px solid var(--color-black)",
-        borderRadius: 100,
-        textTransform: "none",
+        background: "var(--color-action)",
+        color: "var(--color-action-text)",
         "&:hover": {
-          background: "var(--color-white)",
-          color: "var(--color-black)",
-          border: "1px solid var(--color-black)",
+          background: "var(--color-action-hover)",
+          color: "var(--color-action-text)",
         },
-        "&:hover img": { filter: "invert(100%) !important" },
       };
       break;
     case "secondary":
-      variantStyles = {
-        background: "var(--color-white)",
-        color: "var(--color-black)",
-        border: "1px solid var(--color-black)",
-        borderRadius: 100,
-        textTransform: "none",
-        "&:hover": {
-          background: "var(--color-black)",
-          color: "var(--color-white)",
-          border: "1px solid var(--color-black)",
-        },
-        "&:hover img": { filter: "invert(100%) !important" },
-      };
-      break;
     case "tertiary":
-      variantStyles = {
-        background: "transparent",
-        color: "inherit",
-        border: "2px solid var(--color-light-grey)",
-        borderRadius: 16,
-        textTransform: "none",
-        "&:hover": {
-          background: "var(--color-black)",
-          color: "var(--color-white)",
-          border: "2px solid var(--color-black)",
-        },
-        "&:hover img": { filter: "invert(100%) !important" },
-      };
+      variantStyles = secondary;
       break;
     case "transparent":
       variantStyles = {
         background: "transparent",
-        color: "var(--color-darkest-grey)",
-        textTransform: "none",
+        color: "var(--color-ink)",
+        textDecoration: "underline",
+        textUnderlineOffset: "0.2em",
         "&:hover": {
-          background: "transparent",
-          color: "var(--color-black)",
+          background: "var(--color-layer)",
+          color: "var(--color-ink)",
+          textDecoration: "underline",
         },
-        "&:hover img": { filter: "invert(100%) !important" },
       };
       break;
     case "disabled":
       variantStyles = {
-        background: "var(--color-lightest-grey)",
-        color: "var(--color-black)",
-        borderRadius: 100,
-        textTransform: "none",
+        "&.Mui-disabled": {
+          background: "var(--color-layer)",
+          color: "var(--color-muted)",
+          borderColor: "var(--color-line)",
+        },
       };
       break;
   }
 
-  return {
-    borderRadius: 8,
-    ...variantStyles,
-  };
+  return { ...base, ...variantStyles };
 });
 
 function getButton(
@@ -113,6 +122,7 @@ function getButton(
 ): ReactNode {
   return (
     <StyledButton
+      disableRipple
       {...muiProps}
       variantStyle={variantStyle}
       className={clsx(extraClassName)}

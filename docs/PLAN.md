@@ -55,7 +55,7 @@ must keep working.
   - [x] **3a. Layout limits.** Text measure near 65 characters, fields capped at
         32rem, full-width buttons capped at 20rem, fixed pixel blocks replaced
         with maximum widths, and a 112.5% root font size from 137.5rem.
-  - [ ] **3b. Buttons.** Website action, secondary, text, and disabled states,
+  - [x] **3b. Buttons.** Website action, secondary, text, and disabled states,
         48 px tall with 24 px padding, focus ring, and 160 ms motion.
   - [ ] **3c. Fields.** Input, select, numeric, and phone fields with a 3:1
         control boundary, labels linked to their fields, readable disabled
@@ -111,7 +111,8 @@ Step 3a is committed. At 1440, 1920, and 2560 px no field is wider than 32rem,
 no full-width button is wider than 20rem, and no paragraph runs past about 85
 characters a line. From 137.5rem (2200 px) the root font size is 112.5%, as in
 the approved design, so the 84rem content limit is 1512 px at 2560 px rather
-than the 1344 px the handoff's step 3 check names. Dialogs reuse the shared popup, which still lacks
+than the 1344 px the handoff's step 3 check names. Step 3b is committed: all 36 buttons on the ten
+pages pass text contrast, boundary contrast, and 44 px height in both themes. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
