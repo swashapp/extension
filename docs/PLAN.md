@@ -182,12 +182,12 @@ must keep working.
 - [ ] **12. Owner review, round 6** (2026-11-30). Nineteen points in three
       groups, in this order:
 
-  - [ ] **12A. Direct fixes**, one commit each where they are separate:
+  - [x] **12A. Direct fixes**, one commit each where they are separate:
         Wallet "View details" dialog layout and type; full-width login
         button; History rows-per-page control and pagination; Invite friends
         share buttons and new-link form; dark search icon on Donations; the
         header UID; larger Account details text with the wallet copy button
-        on the left.
+        on the left. Done; shared `CopyButton` and `.detail-list` added.
   - [ ] **12B. Mockups first, then build the chosen ones:** History table
         with and without data; more colour and variety in main cards
         (Invite friends, "Swash is on", Profile and other near-black
