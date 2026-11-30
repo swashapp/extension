@@ -10,35 +10,13 @@ import { Button } from "@/ui/components/button/button";
 import { DialogBody, DialogFooter } from "@/ui/components/dialog/dialog";
 import { NumericInput } from "@/ui/components/input/numeric-input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { SplitBar } from "@/ui/components/split-bar/split-bar";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
 import styles from "./donate.module.css";
 
 export const DONATE_DIALOG_TITLE = "dlg-donate-title";
-
-const PERCENTS = [
-  { value: 25, words: "A quarter" },
-  { value: 50, words: "Half" },
-  { value: 75, words: "Three quarters" },
-  { value: 100, words: "All of it" },
-];
-
-// A ring with the share filled in, drawn in the tile's text colour.
-function ShareRing({ value }: { value: number }): ReactNode {
-  return (
-    <svg className={styles.ring} viewBox={"0 0 36 36"} aria-hidden={true}>
-      <circle cx={18} cy={18} r={15.9155} className={styles.ringTrack} />
-      <circle
-        cx={18}
-        cy={18}
-        r={15.9155}
-        className={styles.ringShare}
-        strokeDasharray={`${value} ${100 - value}`}
-      />
-    </svg>
-  );
-}
 
 // A group of radio buttons drawn as cards or pills.
 function Choice<T extends string | number>({
@@ -168,23 +146,28 @@ export function Donate({
           <span className={"bold"}>{balance} SWASH</span>
         </p>
         {isOngoing ? (
-          <Choice
-            legend={"Share of your daily earnings"}
-            name={`${name}-percent`}
-            className={styles.percents}
-            value={percent}
-            onChange={setPercent}
-            options={PERCENTS.map(({ value, words }) => ({
-              value,
-              label: (
+          <div className={"flex col gap12"}>
+            <p id={`${name}-share`} className={styles.legend}>
+              Share of your daily earnings
+            </p>
+            <SplitBar
+              value={100 - percent}
+              onChange={(keep) => setPercent(100 - keep)}
+              step={25}
+              highest={75}
+              labelledBy={`${name}-share`}
+              valueText={(keep) =>
+                `${charity.name} gets ${100 - keep}%, you keep ${keep}%`
+              }
+              left={`You · ${100 - percent}%`}
+              right={
                 <>
-                  <ShareRing value={value} />
-                  <span className={styles.shareValue}>{value}%</span>
-                  <span className={styles.shareWords}>{words}</span>
+                  Charity · {percent}%
+                  <img className={styles.barLogo} src={charity.logo} alt={""} />
                 </>
-              ),
-            }))}
-          />
+              }
+            />
+          </div>
         ) : (
           <NumericInput
             label={"Donation amount"}
@@ -209,10 +192,18 @@ export function Donate({
           />
         )}
         {isOngoing ? (
-          <p className={"small muted"} aria-live={"polite"}>
-            {percent === 100
-              ? `Each day, all you earn goes to ${charity.name}.`
-              : `Each day, ${percent}% of what you earn goes to ${charity.name} and you keep ${100 - percent}%.`}{" "}
+          <p className={styles.example} aria-live={"polite"}>
+            If you earn <b>10 SWASH</b> today,{" "}
+            {percent === 100 ? (
+              <>
+                all <b>10 SWASH</b> go to {charity.name}.
+              </>
+            ) : (
+              <>
+                <b>{percent / 10} SWASH</b> goes to {charity.name} and you keep{" "}
+                <b>{10 - percent / 10}</b>.
+              </>
+            )}{" "}
             You can stop it at any time on the Donations page.
           </p>
         ) : null}

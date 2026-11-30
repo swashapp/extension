@@ -62,29 +62,6 @@
 }
 
 /* The bonus split bar with both shares written inside it. */
-.splitBar {
-  position: relative;
-  padding: 0 4px;
-}
-
-.splitLabel {
-  position: absolute;
-  top: 50%;
-  z-index: 1;
-  font-weight: 600 !important;
-  color: var(--color-jet-black) !important;
-  pointer-events: none;
-  transform: translateY(-50%);
-}
-
-.left {
-  left: 1.25rem;
-}
-
-.right {
-  right: 1.25rem;
-}
-
 /* Share buttons: labelled pills like secondary buttons. */
 .share {
   display: inline-flex;
@@ -224,29 +201,6 @@
 /* Dark theme */
 
 /* Responsive */
-
-/* Phone: the bar is too short for labels inside it, so they sit below. */
-@media only screen and (max-width: 47.99rem) {
-  .splitBar {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: space-between;
-    row-gap: 0.25rem;
-  }
-
-  .splitBar > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .splitLabel {
-    position: static;
-    transform: none;
-  }
-
-  .right {
-    text-align: right;
-  }
-}
 
 @media only screen and (max-width: 63.99rem) {
   .links {

@@ -1,0 +1,54 @@
+.bar {
+  position: relative;
+  padding: 0 4px;
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600 !important;
+  color: var(--color-jet-black) !important;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.label :global(span),
+.label :global(p) {
+  color: inherit !important;
+  font-weight: inherit !important;
+}
+
+.left {
+  left: 1.25rem;
+}
+
+.right {
+  right: 1.25rem;
+}
+
+/* Phone: the bar is too short for labels inside it, so they sit below. */
+@media only screen and (max-width: 47.99rem) {
+  .bar {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    row-gap: 0.25rem;
+  }
+
+  .bar > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .label {
+    position: static;
+    transform: none;
+  }
+
+  .right {
+    justify-content: flex-end;
+  }
+}

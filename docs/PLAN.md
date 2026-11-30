@@ -318,9 +318,23 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Popup ([ADR 0015](adr/0015-popup-hero-tiles.md)): owner chose mockup C, two hero tiles (Wallet with the
         balance, Earn more), three small tiles (Donations, Your data,
         Account), on/off as a slim bar, Help in the header, the ad below.
-  - [ ] Ongoing daily share: owner chose mockup A, one split bar like
+  - [x] Ongoing daily share: owner chose mockup A, one split bar like
         Invite friends (you and the charity), 25% steps from 25% to 100%,
-        with a worked example for 10 SWASH.
+        with a worked example for 10 SWASH. The bar is now a shared
+        `SplitBar` component, also used by Invite friends.
+
+- [ ] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
+
+  - [ ] Photo background thumbnail is still a gradient (same as step 17).
+  - [ ] Invite friends: bring back a picture of how a referral bonus is
+        shared, as motion or an illustration.
+  - [ ] Redraw the SVG icons in the new design system.
+  - [ ] Fields: a better focus and hover state than the plain outline and
+        glowing line.
+  - [ ] Help button turns lilac on hover.
+  - [ ] New tab: white instead of lilac edges on the dock, panel and other
+        glass parts.
+  - [ ] Theme button: black on hover in light theme, white in dark.
 
 ## Current state
 

@@ -1,5 +1,3 @@
-import { Slider } from "@mui/material";
-import { styled } from "@mui/material/styles";
 import clsx from "clsx";
 import {
   ReactNode,
@@ -30,6 +28,7 @@ import { CopyEndAdornment } from "@/ui/components/input/end-adornments/copy-end-
 import { Input } from "@/ui/components/input/input";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { SplitBar } from "@/ui/components/split-bar/split-bar";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { BalanceInitValue, purgeNumber } from "@/utils/string.util";
@@ -40,39 +39,6 @@ const referralMessage = "Use my referral link to earn as you surf with Swash:";
 
 // The bonus split as one bar: mint is your share, lilac your friend's, and
 // the white handle sits on the boundary (ADR 0012 follow-up).
-const CustomSlider = styled(Slider)(() => ({
-  height: 56,
-  padding: "0 !important",
-  borderRadius: 999,
-  "& .MuiSlider-rail": {
-    backgroundColor: "var(--color-purple)",
-    opacity: 1,
-    borderRadius: 999,
-  },
-  "& .MuiSlider-track": {
-    border: 0,
-    backgroundColor: "var(--color-mint)",
-    borderRadius: "999px 0 0 999px",
-  },
-  "& .MuiSlider-thumb": {
-    width: 40,
-    height: 40,
-    backgroundColor: "var(--color-white)",
-    border: "2px solid var(--color-jet-black)",
-    boxShadow: "0 4px 12px #14141433",
-    zIndex: 2,
-    "&::before": { boxShadow: "none" },
-    "&:hover, &.Mui-active": {
-      boxShadow: "0 0 0 8px rgba(20, 20, 20, 0.12)",
-    },
-    "&.Mui-focusVisible": {
-      boxShadow: "none",
-      outline: "3px solid var(--color-focus)",
-      outlineOffset: 3,
-    },
-  },
-}));
-
 function ReferralLinksTable({
   links,
   onAddClick,
@@ -267,34 +233,18 @@ function AddReferralLink({
         <p className={styles.legend} id={"share-label"}>
           Bonus split
         </p>
-        <div className={styles.splitBar}>
-          <CustomSlider
-            value={percentage}
-            onChange={(_, value) => {
-              const v = Array.isArray(value) ? value[0] : value;
-              setPercentage(Math.max(20, v));
-            }}
-            step={10}
-            min={0}
-            max={100}
-            slotProps={{ input: { "aria-labelledby": "share-label" } }}
-            getAriaValueText={(value) =>
-              `You get ${value}%, your friend gets ${100 - value}%`
-            }
-          />
-          <span
-            className={clsx(styles.splitLabel, styles.left)}
-            aria-hidden={true}
-          >
-            You · {percentage}%
-          </span>
-          <span
-            className={clsx(styles.splitLabel, styles.right)}
-            aria-hidden={true}
-          >
-            Your friend · {100 - percentage}%
-          </span>
-        </div>
+        <SplitBar
+          value={percentage}
+          onChange={setPercentage}
+          step={10}
+          lowest={20}
+          labelledBy={"share-label"}
+          valueText={(value) =>
+            `You get ${value}%, your friend gets ${100 - value}%`
+          }
+          left={`You · ${percentage}%`}
+          right={`Your friend · ${100 - percentage}%`}
+        />
         <p className={"small muted"}>
           Drag to change the split. You keep at least 20%.
         </p>
