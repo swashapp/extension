@@ -22,9 +22,9 @@ one branch, `feat/dashboard-redesign`, with one commit per step or page. The
 owner asked for these commits to be made by the agent on this branch. Stop
 for owner review after each step.
 
-Out of scope: the popup, `src/core`, API calls, and business logic. The
-owner added onboarding and the new-tab page on 2026-11-30, after the
-dashboard review in step 12. Links from the popup, new-tab page, and background into the dashboard
+Out of scope: `src/core`, API calls, and business logic. The owner added
+onboarding and the new-tab page on 2026-11-30, after the dashboard review in
+step 12, and the popup on 2026-12-01 (step 13). Links from the popup, new-tab page, and background into the dashboard
 must keep working.
 
 ## Deliverables
@@ -225,6 +225,10 @@ must keep working.
 The harness uses synthetic data. It does not prove behavior against real
 accounts, production services, or the onboarding and upgrade flows end to end.
 
+- [ ] **13. Owner review, round 7** (2026-12-01). The owner still dislikes
+      the new-tab Customize dialog and asked for the extension popup to be
+      redesigned. Mockups first for both, then build the chosen ones.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -346,7 +350,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 12 (12A, 12B and 12C are built). The owner will send a deeper
+1. Step 13: mockups for new-tab Customize and the popup, then build.
+   Owner review of step 12 (12A, 12B and 12C are built). The owner will send a deeper
    review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including

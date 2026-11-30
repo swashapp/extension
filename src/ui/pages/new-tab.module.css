@@ -7,6 +7,8 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   background-color: #242424;
   background-position: center;
   background-size: cover;
@@ -201,9 +203,10 @@
 
 .time {
   font-size: clamp(4rem, 9vw, 6.5rem) !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   line-height: 1 !important;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: inherit;
 }
 
