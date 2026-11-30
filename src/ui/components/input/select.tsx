@@ -4,7 +4,7 @@ import {
   SelectChangeEvent,
 } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useId, useState } from "react";
 
 import { SelectItem } from "@/types/ui.type";
 import { Label } from "@/ui/components/label/label";
@@ -28,6 +28,7 @@ export function Select({
   onChange?: (event: SelectChangeEvent<string>) => void;
   disabled?: boolean;
 }): ReactNode {
+  const id = useId();
   const [value, setValue] = useState(initialValue);
   const [open, setOpen] = useState(false);
 
@@ -45,7 +46,7 @@ export function Select({
   };
 
   return (
-    <Label id={`customized-select-${value}`} text={label}>
+    <Label id={id} text={label}>
       <MuiSelect
         displayEmpty={true}
         IconComponent={() => (
@@ -56,7 +57,8 @@ export function Select({
           />
         )}
         className={`flex center ${styles.container}`}
-        id={`customized-select-${value}`}
+        id={id}
+        labelId={`${id}-label`}
         value={value}
         onChange={handleChange}
         onOpen={handleOpen}

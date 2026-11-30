@@ -1,10 +1,75 @@
 .container {
   height: auto;
-  right: 18px;
+  right: 2px;
 }
 
-/* Dark theme */
+/* A button inside a field: 44 px target, focus ring, readable when disabled. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
 
-[data-theme="dark"] .container svg path {
-  stroke: var(--color-light-grey);
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: background-color 160ms var(--ease-standard);
+}
+
+.action:hover:not(:disabled) {
+  background: var(--color-layer);
+}
+
+.action:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.action:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.action [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.action [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+/* Spin buttons: the field also takes ArrowUp and ArrowDown. */
+.spin {
+  display: grid;
+  width: 2.75rem;
+}
+
+.spin .action {
+  min-height: 1.4375rem;
+  padding: 0;
+}
+
+/* A decorative icon at the end of a field. */
+.icon {
+  display: inline-flex;
+  margin-right: 1rem;
+  color: var(--color-ink);
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
 }

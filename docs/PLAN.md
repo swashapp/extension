@@ -57,7 +57,7 @@ must keep working.
         with maximum widths, and a 112.5% root font size from 137.5rem.
   - [x] **3b. Buttons.** Website action, secondary, text, and disabled states,
         48 px tall with 24 px padding, focus ring, and 160 ms motion.
-  - [ ] **3c. Fields.** Input, select, numeric, and phone fields with a 3:1
+  - [x] **3c. Fields.** Input, select, numeric, and phone fields with a 3:1
         control boundary, labels linked to their fields, readable disabled
         and error text, and keyboard-operable end buttons.
   - [ ] **3d. Switch, tabs, and dialog.** A 48×28 switch with a control
@@ -112,7 +112,10 @@ no full-width button is wider than 20rem, and no paragraph runs past about 85
 characters a line. From 137.5rem (2200 px) the root font size is 112.5%, as in
 the approved design, so the 84rem content limit is 1512 px at 2560 px rather
 than the 1344 px the handoff's step 3 check names. Step 3b is committed: all 36 buttons on the ten
-pages pass text contrast, boundary contrast, and 44 px height in both themes. Dialogs reuse the shared popup, which still lacks
+pages pass text contrast, boundary contrast, and 44 px height in both themes. Step 3c is committed: 156 field and in-field button
+measurements pass, except two left for step 4 because they sit in page code:
+the History "Rows per page" control inside the table, and the Donations search
+field, which has no label. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

@@ -6,6 +6,8 @@ import { EndAdornment } from "@/ui/components/input/end-adornments/end-adornment
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import CopyIcon from "~/images/icons/copy.svg?react";
 
+import styles from "./end-adornment.module.css";
+
 export function CopyEndAdornment({
   value,
   toast = SystemMessage.SUCCESSFULLY_COPIED,
@@ -18,10 +20,14 @@ export function CopyEndAdornment({
   return (
     <EndAdornment className={className}>
       <CopyToClipboard text={value}>
-        <CopyIcon
-          className={"pointer"}
+        <button
+          type={"button"}
+          className={styles.action}
+          aria-label={"Copy"}
           onClick={() => toastMessage("success", toast)}
-        />
+        >
+          <CopyIcon aria-hidden={true} />
+        </button>
       </CopyToClipboard>
     </EndAdornment>
   );

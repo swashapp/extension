@@ -1,5 +1,5 @@
 import { InputProps } from "@mui/material";
-import { KeyboardEvent, ReactNode, useCallback } from "react";
+import { KeyboardEvent, ReactNode, useCallback, useId } from "react";
 
 import { Label } from "@/ui/components/label/label";
 
@@ -17,7 +17,8 @@ export function NumericInput({
   unit?: string;
   errorMessage?: string;
 }): ReactNode {
-  const id = `input-${inputProps.name}`;
+  const autoId = useId();
+  const id = inputProps.id ?? autoId;
   const stepValue = inputProps.inputProps?.step
     ? parseFloat(inputProps.inputProps.step.toString())
     : 1;

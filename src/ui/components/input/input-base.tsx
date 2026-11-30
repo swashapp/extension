@@ -2,63 +2,56 @@ import { InputBase as MuiInputBase, InputBaseProps } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import { ReactNode, useEffect, useRef } from "react";
 
-import { useTheme } from "@/ui/context/theme.context";
-
-const LightInput = styled(MuiInputBase)(() => ({
+// One field style for both themes (ADR 0003): a 3:1 control boundary, a
+// focus ring, and readable disabled and error states.
+const StyledInput = styled(MuiInputBase)(() => ({
   width: "100%",
   // Fields do not grow with the window.
   maxWidth: "32rem",
-  borderRadius: 100,
-  backgroundColor: "var(--color-lightest-grey)",
-  transition: "border-color 0.3s ease",
-  "&:focus-within": {
-    borderColor: "var(--color-grey)",
+  minHeight: 48,
+  borderRadius: 999,
+  border: "1px solid var(--color-control-line)",
+  backgroundColor: "var(--color-surface)",
+  color: "var(--color-ink)",
+  transition: "border-color 160ms var(--ease-standard)",
+  "&:hover": {
+    borderColor: "var(--color-ink)",
+  },
+  "&.Mui-focused": {
+    outline: "3px solid var(--color-focus)",
+    outlineOffset: 3,
+  },
+  "&.Mui-disabled": {
+    backgroundColor: "var(--color-layer)",
+    borderColor: "var(--color-line)",
+  },
+  "&.Mui-error": {
+    borderColor: "var(--color-danger-ink)",
   },
   "& .MuiInputBase-input": {
-    height: 30,
+    height: 24,
     position: "relative",
-    padding: "8px 16px",
+    padding: "11px 20px",
     fontSize: 16,
     fontFamily: "var(--font-body-name)",
     fontStyle: "normal",
   },
-  "& .MuiInputBase-input:disabled": {
-    color: "var(--color-black)",
-    WebkitTextFillColor: "var(--color-black) !important",
-  },
-}));
-
-const DarkInput = styled(MuiInputBase)(() => ({
-  width: "100%",
-  // Fields do not grow with the window.
-  maxWidth: "32rem",
-  borderRadius: 100,
-  color: "var(--color-light-grey)",
-  backgroundColor: "var(--color-jet-black)",
-  transition: "border-color 0.3s ease",
-  "&:focus-within": {
-    borderColor: "var(--color-jet-black)",
-  },
-  "& .MuiInputBase-input": {
-    height: 30,
-    position: "relative",
-    padding: "8px 16px",
-    fontSize: 16,
-    fontFamily: "var(--font-body-name)",
-    fontStyle: "normal",
+  "& .MuiInputBase-input::placeholder": {
+    color: "var(--color-muted)",
+    opacity: 1,
   },
   "& .MuiInputBase-input:disabled": {
-    color: "var(--color-light-grey)",
-    WebkitTextFillColor: "var(--color-light-grey) !important",
+    color: "var(--color-ink)",
+    WebkitTextFillColor: "var(--color-ink) !important",
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transition: "none",
   },
 }));
 
 export function InputBase(
   props: InputBaseProps & { errorMessage?: string },
 ): ReactNode {
-  const { theme } = useTheme();
-  const isDark = theme === "dark";
-
   const { autoFocus, ...restProps } = props;
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -70,16 +63,12 @@ export function InputBase(
 
   return (
     <div className={"flex col gap8"}>
-      {isDark ? (
-        <DarkInput {...restProps} inputRef={inputRef} />
-      ) : (
-        <LightInput {...restProps} inputRef={inputRef} />
-      )}
+      <StyledInput {...restProps} inputRef={inputRef} />
       {props.error ? (
-        <p className="smaller" style={{ color: "var(--color-red)" }}>
+        <p className="small" style={{ color: "var(--color-danger-ink)" }}>
           {props.errorMessage ?? (
             <>
-              <span className="smaller" style={{ textTransform: "capitalize" }}>
+              <span className="small" style={{ textTransform: "capitalize" }}>
                 {props.name}
               </span>{" "}
               is invalid

@@ -5,18 +5,24 @@
 
 .react-tel-input .form-control {
   width: 100% !important;
-  height: 46px !important;
-  min-width: 300px !important;
+  height: 48px !important;
+  min-width: 0 !important;
   font-size: 16px !important;
   padding: 8px 16px 8px 64px !important;
-  border: unset !important;
+  border: 1px solid var(--color-control-line) !important;
   border-radius: 100px !important;
-  background-color: var(--color-lightest-grey) !important;
+  background-color: var(--color-surface) !important;
+  color: var(--color-ink) !important;
 }
 
-.react-tel-input .form-control:hover,
+.react-tel-input .form-control:hover {
+  border-color: var(--color-ink) !important;
+  box-shadow: unset !important;
+}
+
 .react-tel-input .form-control:focus {
-  border-color: unset !important;
+  outline: 3px solid var(--color-focus) !important;
+  outline-offset: 3px !important;
   box-shadow: unset !important;
 }
 
@@ -69,7 +75,6 @@
 
 /* Dark theme */
 
-[data-theme="dark"] .react-tel-input .form-control,
 [data-theme="dark"] .react-tel-input .country-list,
 [data-theme="dark"] .react-tel-input .country-list .search,
 [data-theme="dark"] .react-tel-input .country-list .search-box {

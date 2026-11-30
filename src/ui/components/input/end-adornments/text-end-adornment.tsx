@@ -1,9 +1,8 @@
-import clsx from "clsx";
 import { ReactNode } from "react";
 
 import { EndAdornment } from "@/ui/components/input/end-adornments/end-adornment";
 
-import styles from "./text-end-adornment.module.css";
+import styles from "./end-adornment.module.css";
 
 export function TextEndAdornment({
   text,
@@ -18,12 +17,14 @@ export function TextEndAdornment({
 }): ReactNode {
   return (
     <EndAdornment className={className}>
-      <p
-        className={clsx("pointer", styles.text, { [styles.active]: !disabled })}
+      <button
+        type={"button"}
+        className={styles.action}
+        disabled={disabled}
         onClick={onClick}
       >
         {text}
-      </p>
+      </button>
     </EndAdornment>
   );
 }
