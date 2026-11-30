@@ -15,6 +15,8 @@
 /* Sun and moon: round discs whose position comes from the time of day. */
 .orbit {
   position: absolute;
+  top: var(--y);
+  left: var(--x);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 0 1.5rem #f6eafd55);
   transition:
@@ -74,6 +76,18 @@
 }
 
 @media only screen and (max-width: 47.99rem) {
+  /* Phones: the clock and search fill the top, so the arc spans the open
+     sky between the search and the hills. */
+  .orbit {
+    top: calc(47% + var(--y) * 0.28);
+    left: calc(var(--x) * 1.458 - 55%);
+  }
+
+  /* The stretched drawing turns clouds into blobs on a tall screen. */
+  .clouds {
+    display: none;
+  }
+
   .sun {
     width: 5rem;
     height: 5rem;

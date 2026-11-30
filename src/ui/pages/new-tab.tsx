@@ -114,11 +114,12 @@ function greeting(date: Date): string {
 
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
+  // Start with the default (24-hour, no seconds) so the clock does not
+  // change shape when the saved setting arrives.
   const [timeFormat, setTimeFormat] = useState<Intl.DateTimeFormatOptions>({
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   });
 
   useEffect(() => {
@@ -424,7 +425,13 @@ function App(): ReactNode {
                   aria-hidden={true}
                 />
                 {active ? "On" : "Off"}
-                {Number.isNaN(balance) ? null : <> · {balance} SWASH</>}
+                {Number.isNaN(balance) ? null : (
+                  <>
+                    {" "}
+                    · {balance}
+                    <span className={styles.unit}> SWASH</span>
+                  </>
+                )}
               </span>
             ) : null}
           </button>

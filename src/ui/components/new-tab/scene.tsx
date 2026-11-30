@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 
 import styles from "./scene.module.css";
 
@@ -139,7 +139,12 @@ export function Scene({ now, dark }: { now: Date; dark: boolean }): ReactNode {
 
       <span
         className={styles.orbit}
-        style={{ left: `${body.x}%`, top: `${body.y}%` }}
+        style={
+          {
+            "--x": `${body.x}%`,
+            "--y": `${body.y}%`,
+          } as CSSProperties
+        }
       >
         <span
           className={day ? styles.sun : styles.moon}
