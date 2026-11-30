@@ -189,7 +189,7 @@ must keep working.
         share buttons and new-link form; dark search icon on Donations; the
         header UID; larger Account details text with the wallet copy button
         on the left. Done; shared `CopyButton` and `.detail-list` added.
-  - [ ] **12B. Mockups first, then build the chosen ones** (owner chose
+  - [x] **12B. Mockups first, then build the chosen ones** (owner chose
         option A for cards, History and the data flow, and option B for the
         donate dialog with steppers for amounts; ADR 0010): History table
         with and without data; more colour and variety in main cards
@@ -197,6 +197,9 @@ must keep working.
         pages); the donate dialog; other inputs styled like Your data's
         delay control; a small "how your data is collected and sent" flow
         above "Waiting to be sent".
+        Built. The History summary tiles from the mockup are left out:
+        the API returns one page at a time, so monthly totals would be
+        wrong. The data-flow wording is a draft for owner review.
   - [ ] **12C. Onboarding and the new-tab page**, redesigned to match, with
         mockups first.
 
@@ -332,7 +335,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 12A, then mockups for 12B, then 12C. The owner will send a deeper
+1. Step 12C: mockups for onboarding and the new-tab page, then build.
+   Steps 12A and 12B are done. The owner will send a deeper
    review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
