@@ -83,7 +83,7 @@ must keep working.
   - [x] **Earn more.** Four ways to earn as equal cards.
   - [x] **Ads.** The three ad switches as labelled rows, and "Sites without
         ads".
-  - [ ] **Invite friends.** Referral link and sharing, the links list,
+  - [x] **Invite friends.** Referral link and sharing, the links list,
         referral bonus, and "Ways to earn".
   - [ ] **Donations.** Ongoing donation and the charity list with a labelled
         search.
@@ -161,7 +161,10 @@ with a title, one line, one action, and the existing artwork in a mint frame.
 The card titles and action labels follow the approved design. Step 4 Ads is committed: "Ad types" lists the three
 switches as rows with a title, one line, and On or Off, and each switch is
 named by its title. The new-tab promotion text and image are gone, as in the
-design. Dialogs reuse the shared popup, which still lacks
+design. Step 4 Invite friends is committed: the referral link
+and sharing card, and "Your links" on the page instead of in a dialog, with
+"Set as default" and "Copy link" as real buttons; the referral bonus and
+"Ways to earn" sit beside them. The old sharing-percentage bar is gone. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

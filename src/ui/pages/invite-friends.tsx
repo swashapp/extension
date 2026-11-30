@@ -20,7 +20,7 @@ import {
 import { ButtonColors } from "@/enums/button.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
-import { SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
+import { DASHBOARD_PATHS, SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
 import { ReferralLinkRes, ReferralSummaryRes } from "@/types/api/referral.type";
 import { MultiPageRef } from "@/types/ui.type";
 import { Button } from "@/ui/components/button/button";
@@ -31,13 +31,9 @@ import { Input } from "@/ui/components/input/input";
 import { Label } from "@/ui/components/label/label";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
-import { NumericSection } from "@/ui/components/numeric-section/numeric-section";
-import { PageHeader } from "@/ui/components/page-header/page-header";
-import { showPopup } from "@/ui/components/popup/popup";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { BalanceInitValue, purgeNumber } from "@/utils/string.util";
-import NextIcon from "~/images/icons/arrow-1.svg?react";
 
 import styles from "./invite-friends.module.css";
 
@@ -91,16 +87,24 @@ function ReferralLinksTable({
 }) {
   return (
     <div key={`link-list`} className={clsx("flex col gap24", styles.referrals)}>
-      <h6>Select referral</h6>
+      <div className={"card-head"}>
+        <h2 id={"invite-links"} className={"card-title"}>
+          Your links
+        </h2>
+        <Button
+          text={"New link"}
+          color={ButtonColors.SECONDARY}
+          onClick={onAddClick}
+        />
+      </div>
       <div className={"flex col gap40"}>
         <div
           className={clsx("flex align-center justify-between", styles.header)}
         >
-          <p>
+          <p className={"small muted"}>
             Remaining number of promotional links to be created:{" "}
             <span className={"bold"}>{5 - links.length}</span>
           </p>
-          <Button text={"Add new referral"} onClick={onAddClick} />
         </div>
         <table className={styles.links}>
           <thead>
@@ -137,31 +141,38 @@ function ReferralLinksTable({
                 <td>
                   <p>{row.code}</p>
                 </td>
-                <td className={"flex gap24 justify-end"}>
-                  <p
-                    hidden={row.is_default}
-                    className={"bold pointer"}
-                    onClick={() => {
-                      onDefaultChange(row);
-                    }}
-                  >
-                    Set as default
-                  </p>
-                  <CopyToClipboard
-                    text={`${WEBSITE_URLs.download}?referral_code=${row.code}`}
-                  >
-                    <p
-                      className={"bold pointer"}
-                      onClick={() =>
-                        toastMessage(
-                          "success",
-                          SystemMessage.SUCCESSFULLY_COPIED,
-                        )
-                      }
+                <td>
+                  <div className={"flex align-center gap16 justify-end"}>
+                    {row.is_default ? (
+                      <span className={"chip is-done"}>Default</span>
+                    ) : (
+                      <button
+                        type={"button"}
+                        className={"text-link"}
+                        onClick={() => {
+                          onDefaultChange(row);
+                        }}
+                      >
+                        Set as default
+                      </button>
+                    )}
+                    <CopyToClipboard
+                      text={`${WEBSITE_URLs.download}?referral_code=${row.code}`}
                     >
-                      Copy link
-                    </p>
-                  </CopyToClipboard>
+                      <button
+                        type={"button"}
+                        className={"text-link"}
+                        onClick={() =>
+                          toastMessage(
+                            "success",
+                            SystemMessage.SUCCESSFULLY_COPIED,
+                          )
+                        }
+                      >
+                        Copy link
+                      </button>
+                    </CopyToClipboard>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -238,7 +249,7 @@ function AddReferralLink({
   return (
     <div key={"add-referral"} className={clsx("flex col gap40", styles.add)}>
       <div className={"flex col gap24"}>
-        <h6>Add new referral</h6>
+        <h2 className={"card-title"}>Add new referral</h2>
         <p>
           Your referral percentage:{" "}
           <span className={"bold"}>{percentage}%</span>
@@ -384,14 +395,6 @@ function ReferralLinks({ onDefaultChange }: { onDefaultChange: () => void }) {
   );
 }
 
-function ReferralShare(props: { progress: number }) {
-  return (
-    <div className={styles.progress}>
-      <div className={styles.bar} style={{ width: `${props.progress}%` }}></div>
-    </div>
-  );
-}
-
 // The three referral campaigns, shown together instead of behind tabs.
 const WAYS_TO_EARN = [
   {
@@ -443,158 +446,53 @@ export function InviteFriends(): ReactNode {
     [summary.default_link?.code],
   );
 
-  const sharing = useMemo(
-    () => (
-      <div className={"flex col gap16"}>
-        <div className={"flex col gap32"}>
-          <div className={"flex justify-between"}>
-            <p>Selected sharing percentage:</p>
-            <div
-              className={"flex align-center gap4 pointer"}
-              onClick={() => {
-                showPopup({
-                  closable: false,
-                  closeOnBackDropClick: true,
-                  size: "custom",
-                  content: <ReferralLinks onDefaultChange={updateSummary} />,
-                });
-              }}
-            >
-              {summary.default_link ? (
-                <>
-                  <p className={clsx("bold")}>Choose another percentage pair</p>
-                  <NextIcon className={clsx("rotate90", styles.next)} />
-                </>
-              ) : (
-                <>
-                  <p className={clsx("bold", styles.create)}>
-                    Create or set your referral link
-                  </p>
-                  <NextIcon
-                    className={clsx("rotate90", styles.next, styles.first)}
-                  />
-                </>
-              )}
-            </div>
-          </div>
-          <ReferralShare progress={summary.default_link?.referral_share || 0} />
-        </div>
-        <div className={"flex justify-between"}>
-          <p>
-            You:{" "}
-            <span className={"bold"}>
-              {summary.default_link?.referral_share || 0}
-            </span>
-          </p>
-          <p>
-            Your referee:{" "}
-            <span className={"bold"}>
-              {summary.default_link?.referral_share
-                ? 100 - summary.default_link?.referral_share
-                : 0}
-            </span>
-          </p>
-        </div>
-      </div>
-    ),
-    [summary.default_link, updateSummary],
-  );
-
   return (
-    <>
-      <PageHeader />
-      <div className={"flex col gap32"}>
-        <div className={clsx("flex row gap32", styles.balances)}>
-          <NumericSection
-            className={"col-10"}
-            title={"SWASH referral bonus"}
-            tooltip={
-              "Swash has anti-fraud measures to combat fake users. Only genuine referrals will be reflected here."
-            }
-            value={purgeNumber(`${rewards}`)}
-            image={{
-              url: "/images/icons/diamond.svg",
-              background: "bg-yellow",
-            }}
-          />
-          <NumericSection
-            className={"col-10"}
-            title={"Invited friends"}
-            tooltip={
-              "You will not receive referral rewards for friends that are flagged as fake by Swash’s anti-fraud measures."
-            }
-            value={summary.registrations}
-            image={{
-              url: "/images/icons/friends.svg",
-              background: "bg-purple",
-            }}
-          />
-        </div>
-        <div
-          className={clsx(
-            "round no-overflow flex nowrap gap32 bg-white card28",
-            styles.main,
-          )}
+    <div className={"board"}>
+      <div className={"stack span-8"}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"invite-link"}
         >
-          <div className={"flex col col-21 gap32"}>
-            <div className={"flex col gap24"}>
-              <div className={"flex col gap12"}>
-                <h6>Earn more by inviting your friends</h6>
-                <p>
-                  Share your referral link to bring your friends to Swash. Set
-                  your % and earn endlessly when your friends earn!
-                </p>
-              </div>
-              {sharing}
-            </div>
-            <Input
-              name={"referral"}
-              label={"Your referral link"}
-              value={
-                defaultLink
-                  ? defaultLink
-                  : "You should set a default referral link"
-              }
-              disabled={true}
-              endAdornment={<CopyEndAdornment value={defaultLink} />}
-            />
-            <div className={"flex align-center relative"}>
-              <hr className={"col-10"} />
-              <p className={`absolute bg-white ${styles.share}`}>Or Share</p>
-            </div>
-            <div className={"flex nowrap gap16"}>
-              <TwitterShareButton
-                className={"col-10"}
-                url={defaultLink}
-                title={referralMessage}
-              >
+          <h2 id={"invite-link"} className={"card-title"}>
+            Your referral link
+          </h2>
+          <p>
+            Share your referral link to bring your friends to Swash. Set your %
+            and earn endlessly when your friends earn!
+          </p>
+          <Input
+            name={"referral"}
+            label={"Your referral link"}
+            value={
+              defaultLink
+                ? defaultLink
+                : "You should set a default referral link"
+            }
+            disabled={true}
+            endAdornment={<CopyEndAdornment value={defaultLink} />}
+          />
+          <div className={"flex col gap8"}>
+            <p className={"small bold"}>Share on</p>
+            <div className={clsx("flex wrap gap12", styles.shares)}>
+              <TwitterShareButton url={defaultLink} title={referralMessage}>
                 <IconButton
                   classname={styles.icon}
                   image={"/images/logos/x.png"}
                 />
               </TwitterShareButton>
-              <FacebookShareButton
-                className={"col-10"}
-                url={defaultLink}
-                title={referralMessage}
-              >
+              <FacebookShareButton url={defaultLink} title={referralMessage}>
                 <IconButton
                   classname={styles.icon}
                   image={"/images/logos/facebook.png"}
                 />
               </FacebookShareButton>
-              <LinkedinShareButton
-                className={"col-10"}
-                url={defaultLink}
-                summary={referralMessage}
-              >
+              <LinkedinShareButton url={defaultLink} summary={referralMessage}>
                 <IconButton
                   classname={styles.icon}
                   image={"/images/logos/linkedin.png"}
                 />
               </LinkedinShareButton>
               <EmailShareButton
-                className={"col-10"}
                 url={defaultLink}
                 subject={"My Referral Link"}
                 body={referralMessage}
@@ -606,7 +504,43 @@ export function InviteFriends(): ReactNode {
               </EmailShareButton>
             </div>
           </div>
-        </div>
+        </section>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"invite-links"}
+        >
+          <ReferralLinks onDefaultChange={updateSummary} />
+        </section>
+      </div>
+      <div className={"stack span-4"}>
+        <section
+          className={"surface-card is-mint flex col gap8"}
+          aria-labelledby={"invite-bonus"}
+        >
+          <h2 id={"invite-bonus"} className={"eyebrow"}>
+            Referral bonus
+          </h2>
+          <p className={"figure"}>
+            {rewards === BalanceInitValue ? (
+              <span className={styles.loading}>{rewards}</span>
+            ) : (
+              <>
+                {purgeNumber(`${rewards}`)} <small>SWASH</small>
+              </>
+            )}
+          </p>
+          <p>Invited friends: {summary.registrations}</p>
+          <p className={"small"}>
+            Swash has anti-fraud measures to combat fake users. Only genuine
+            referrals will be reflected here.
+          </p>
+          <Link
+            url={`${DASHBOARD_PATHS.history}?tab=referral-bonuses`}
+            className={"text-link"}
+          >
+            See each bonus
+          </Link>
+        </section>
         <section
           className={"surface-card flex col gap16"}
           aria-labelledby={"invite-ways"}
@@ -633,6 +567,6 @@ export function InviteFriends(): ReactNode {
           </ul>
         </section>
       </div>
-    </>
+    </div>
   );
 }
