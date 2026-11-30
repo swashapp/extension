@@ -34,7 +34,17 @@ const base = {
   boxShadow: "none",
   textTransform: "none" as const,
   transition:
-    "background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), border-color 160ms var(--ease-standard)",
+    "background-color 160ms var(--ease-standard), color 160ms var(--ease-standard), border-color 160ms var(--ease-standard), transform 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard)",
+  // Hover lifts the button a little; pressing pushes it back in.
+  "&:hover:not(.Mui-disabled)": {
+    transform: "translateY(-1px)",
+    boxShadow: "0 6px 14px #14141420",
+  },
+  "&:active:not(.Mui-disabled)": {
+    transform: "translateY(0) scale(0.97)",
+    boxShadow: "none",
+    transitionDuration: "80ms",
+  },
   "& p": {
     fontSize: "1rem",
     fontWeight: 600,
@@ -50,6 +60,9 @@ const base = {
   },
   "@media (prefers-reduced-motion: reduce)": {
     transition: "none",
+    "&:hover:not(.Mui-disabled), &:active:not(.Mui-disabled)": {
+      transform: "none",
+    },
   },
 };
 
@@ -94,6 +107,11 @@ const StyledButton = styled(MuiButton, {
           background: "var(--color-layer)",
           color: "var(--color-ink)",
           textDecoration: "underline",
+        },
+        // A text-style button gets the tint, not the lift.
+        "&:hover:not(.Mui-disabled)": {
+          transform: "none",
+          boxShadow: "none",
         },
       };
       break;

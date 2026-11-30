@@ -55,6 +55,7 @@ import {
 } from "@/ui/components/verification/verified-users-only";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useCountUp } from "@/ui/hooks/use-count-up";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
 import { formatDate, isTimeAfter } from "@/utils/date.util";
@@ -69,6 +70,11 @@ import VoucherBodyIcon from "~/images/icons/voucher-body.svg?react";
 import VoucherIcon from "~/images/icons/voucher.svg?react";
 
 import styles from "./earnings.module.css";
+
+// The balance counts up to its value when it arrives.
+function CountUp({ value }: { value: number }): ReactNode {
+  return <>{useCountUp(value)}</>;
+}
 
 function AvailableToVerifiedUser(onVerify: () => void) {
   openDialog(
@@ -841,7 +847,7 @@ export function Earnings(): ReactNode {
           {status === "ready" ? (
             <>
               <p className={"figure"}>
-                {balance} <small>SWASH</small>
+                <CountUp value={balance} /> <small>SWASH</small>
               </p>
               <p>about ${balanceInUSD}</p>
             </>

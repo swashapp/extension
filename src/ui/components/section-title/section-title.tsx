@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { DASHBOARD_PATHS } from "@/paths";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { findNavSection } from "@/ui/data/sidebar-links";
+import { useSlidingIndicator } from "@/ui/hooks/use-sliding-indicator";
 
 import styles from "./section-title.module.css";
 
@@ -12,6 +13,7 @@ export function SectionTitle(): ReactNode {
   const { pathname } = useLocation();
   const section = findNavSection(pathname);
   const { profileLeft } = useContext(DashboardContext);
+  const ref = useSlidingIndicator<HTMLElement>(pathname);
 
   if (!section) return null;
 
@@ -20,6 +22,8 @@ export function SectionTitle(): ReactNode {
       <h1 className={styles.title}>{section.title}</h1>
       {section.pages.length > 1 ? (
         <nav
+          key={section.title}
+          ref={ref}
           className={clsx("flex row nowrap", styles.switch)}
           aria-label={`${section.title} pages`}
         >

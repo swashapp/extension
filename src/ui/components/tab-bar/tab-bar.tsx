@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { DASHBOARD_PATHS } from "@/paths";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { findNavSection, NavSections } from "@/ui/data/sidebar-links";
+import { useSlidingIndicator } from "@/ui/hooks/use-sliding-indicator";
 
 import styles from "./tab-bar.module.css";
 
@@ -16,9 +17,11 @@ export function TabBar(): ReactNode {
   // Yellow dot: the phone is not verified or the profile is incomplete.
   const accountNeedsYou =
     (!!account.wallet && !account.is_verified) || (profileLeft ?? 0) > 0;
+  const ref = useSlidingIndicator<HTMLElement>(current?.title ?? "");
 
   return (
     <nav
+      ref={ref}
       className={clsx("flex row nowrap", styles.container)}
       aria-label={"Swash"}
     >

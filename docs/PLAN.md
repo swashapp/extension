@@ -304,8 +304,14 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] "Add a website" dialog restyled: a live dock-tile preview (icon
         requested once typing pauses), address first with the name filled
         in from it, addresses without `https://` accepted, Enter submits.
-  - [ ] More motion: hover lift, press, and state transitions on shared
-        controls, respecting reduced motion.
+  - [x] More motion, all off under reduced motion: one lit pill slides
+        between tabs in the dock and the page switch
+        (`useSlidingIndicator`), the chosen tab icon pops, buttons lift on
+        hover and press in, Wallet and popup balances count up
+        (`useCountUp`), history rows arrive in turn, copy buttons turn into
+        a drawn check, the theme cross-fades (view transitions) with the
+        icon turning in, and the profile reminder and popup icons respond
+        to hover.
   - [ ] Popup menu and ongoing daily share: owner picks from mockups first.
 
 ## Current state

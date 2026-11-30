@@ -13,6 +13,7 @@ import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { Switch } from "@/ui/components/switch/switch";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useCountUp } from "@/ui/hooks/use-count-up";
 import { getExtensionURL } from "@/utils/browser.util";
 import CoinsIcon from "~/images/icons/coins.svg?react";
 import DonateIcon from "~/images/icons/heart.svg?react";
@@ -46,6 +47,7 @@ const PLACES = [
 
 function App() {
   const { balance, balanceInUSD } = useAccountBalance();
+  const shownBalance = useCountUp(balance);
 
   const [isReady, setIsReady] = useState<boolean>(false);
   const [active, setActive] = useState<boolean>();
@@ -129,7 +131,7 @@ function App() {
       >
         <p className={"small bold"}>Balance</p>
         <p className={styles.figure}>
-          {Number.isNaN(balance) ? "–" : balance} <small>SWASH</small>
+          {Number.isNaN(balance) ? "–" : shownBalance} <small>SWASH</small>
         </p>
         {Number.isNaN(balanceInUSD) ? null : (
           <p className={"small"}>about ${balanceInUSD}</p>

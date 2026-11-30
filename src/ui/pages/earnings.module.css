@@ -186,6 +186,27 @@
   text-underline-offset: 0.2em;
 }
 
+/* The card lifts and its arrow nudges toward the profile. */
+.reminder {
+  transition:
+    transform 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
+}
+
+.reminder:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px #14141418;
+}
+
+.reminder .arrow {
+  transition: transform 180ms var(--ease-standard);
+}
+
+/* The arrow is turned 90° by .rotate90; keep that while nudging it. */
+.reminder:hover .arrow {
+  transform: translateX(4px) rotate(90deg);
+}
+
 .reminder:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import CopyToClipboard from "react-copy-to-clipboard";
 
 import { SystemMessage } from "@/enums/message.enum";
@@ -8,7 +8,8 @@ import CopyIcon from "~/images/icons/copy.svg?react";
 
 import styles from "./copy-button.module.css";
 
-// A 44 px icon button that copies `text` and confirms with a toast.
+// A 44 px icon button that copies `text`, turns into a check for a moment,
+// and confirms with a toast.
 export function CopyButton({
   text,
   label,
@@ -20,15 +21,36 @@ export function CopyButton({
   message?: string;
   className?: string;
 }): ReactNode {
+  const [copied, setCopied] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   return (
     <CopyToClipboard text={text}>
       <button
         type={"button"}
-        className={clsx(styles.copy, className)}
+        className={clsx(styles.copy, { [styles.copied]: copied }, className)}
         aria-label={label}
-        onClick={() => toastMessage("success", message)}
+        onClick={() => {
+          setCopied(true);
+          toastMessage("success", message);
+        }}
       >
-        <CopyIcon className={styles.icon} aria-hidden={true} />
+        {copied ? (
+          <svg
+            className={styles.check}
+            viewBox={"0 0 24 24"}
+            aria-hidden={true}
+          >
+            <path d={"M5 12.5l4.5 4.5L19 7.5"} />
+          </svg>
+        ) : (
+          <CopyIcon className={styles.icon} aria-hidden={true} />
+        )}
       </button>
     </CopyToClipboard>
   );

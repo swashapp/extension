@@ -31,10 +31,25 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     document.documentElement.style.colorScheme = theme;
   }, [theme]);
 
+  // The page cross-fades between themes where the browser supports view
+  // transitions and motion is not reduced; elsewhere it switches at once.
   const toggleTheme = () => {
     const newTheme: "light" | "dark" = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
     localStorage.setItem("theme", newTheme);
+    const apply = () => {
+      document.documentElement.setAttribute("data-theme", newTheme);
+      document.documentElement.style.colorScheme = newTheme;
+      setTheme(newTheme);
+    };
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => unknown;
+    };
+    if (
+      doc.startViewTransition &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      doc.startViewTransition(apply);
+    else apply();
   };
 
   return (

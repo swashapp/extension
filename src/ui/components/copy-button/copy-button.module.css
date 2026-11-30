@@ -37,6 +37,30 @@
   fill: currentColor;
 }
 
+.copy.copied,
+.copy.copied:hover {
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+}
+
+.check {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  animation: draw 320ms var(--ease-standard) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .copy {
     transition: none;

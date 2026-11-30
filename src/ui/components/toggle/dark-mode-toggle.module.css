@@ -31,6 +31,15 @@
 .icon {
   width: 1.5rem;
   height: 1.5rem;
+  animation: turn 420ms var(--ease-standard) backwards;
+}
+
+/* The new icon turns in when the theme changes. */
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
 }
 
 .icon [stroke]:not([stroke="none"]) {
