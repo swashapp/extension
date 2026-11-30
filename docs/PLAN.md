@@ -85,7 +85,7 @@ must keep working.
         ads".
   - [x] **Invite friends.** Referral link and sharing, the links list,
         referral bonus, and "Ways to earn".
-  - [ ] **Donations.** Ongoing donation and the charity list with a labelled
+  - [x] **Donations.** Ongoing donation and the charity list with a labelled
         search.
   - [ ] **Your data.** The Swash on/off switch (the same setting as the
         popup), the waiting list, hidden words, and excluded sites. While
@@ -164,7 +164,10 @@ named by its title. The new-tab promotion text and image are gone, as in the
 design. Step 4 Invite friends is committed: the referral link
 and sharing card, and "Your links" on the page instead of in a dialog, with
 "Set as default" and "Copy link" as real buttons; the referral bonus and
-"Ways to earn" sit beside them. The old sharing-percentage bar is gone. Dialogs reuse the shared popup, which still lacks
+"Ways to earn" sit beside them. The old sharing-percentage bar is gone. Step 4
+Donations is committed: ongoing donations as mint cards, "Choose a charity"
+with a labelled search, and charity cards in a three-column board with a
+named favourite button that now follows the loaded favourites. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

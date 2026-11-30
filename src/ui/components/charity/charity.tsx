@@ -7,9 +7,10 @@ import { GetCharityInfoRes } from "@/types/api/charity.type";
 import { OngoingDonationRes } from "@/types/api/donation.type";
 import { Button } from "@/ui/components/button/button";
 import { FavButton } from "@/ui/components/button/fav";
+import { openDialog } from "@/ui/components/dialog/dialog";
 import { Donate } from "@/ui/components/donate/donate";
 import { StopDonation } from "@/ui/components/donate/stop-donation";
-import { showPopup } from "@/ui/components/popup/popup";
+import { Link } from "@/ui/components/link/link";
 
 import styles from "./charity.module.css";
 
@@ -29,85 +30,21 @@ export function Charity({
   onStop?: () => void;
 }): ReactNode {
   return (
-    <div
-      className={clsx(
-        "round no-overflow bg-lightest-grey",
-        styles.container,
-        className,
-      )}
+    <article
+      className={clsx("surface-card flex col gap16", styles.card, className)}
+      aria-labelledby={`charity-${charity.id}`}
     >
       <div className={clsx("relative", styles.banner)}>
-        <img
-          src={charity.banner}
-          alt={""}
-          style={{
-            objectFit: "cover",
-            width: "inherit",
-            height: "inherit",
-          }}
-        />
+        <img src={charity.banner} alt={""} className={styles.cover} />
         <img
           src={charity.logo}
-          alt={charity.name}
-          className={clsx("flex center no-overflow absolute", styles.logo)}
+          alt={""}
+          className={clsx("absolute", styles.logo)}
         />
-      </div>
-      <div
-        className={clsx(
-          "flex col justify-between border-box gap20",
-          styles.body,
-        )}
-      >
-        <div>
-          <p className={"larger bold"}>{charity.name}</p>
-          <p className={"small"}>{charity.location}</p>
-        </div>
-        <p>{charity.description}</p>
-        <div className={clsx("flex align-center justify-between", styles.cta)}>
-          <div className={clsx("flex align-center gap4", styles.actions)}>
-            {ongoing ? (
-              <Button
-                text={"Stop Donating"}
-                className={styles.action}
-                color={ButtonColors.SECONDARY}
-                onClick={() => {
-                  showPopup({
-                    closable: false,
-                    closeOnBackDropClick: true,
-                    size: "custom",
-                    content: (
-                      <StopDonation
-                        charity={charity}
-                        ongoing={ongoing}
-                        onStop={onStop}
-                      />
-                    ),
-                  });
-                }}
-              />
-            ) : (
-              <Button
-                text={"Donate"}
-                className={styles.action}
-                onClick={() => {
-                  showPopup({
-                    closable: false,
-                    closeOnBackDropClick: true,
-                    size: "custom",
-                    content: <Donate charity={charity} onDonate={onDonate} />,
-                  });
-                }}
-              />
-            )}
-            <Button
-              text={"Website"}
-              className={styles.action}
-              color={ButtonColors.SECONDARY}
-              link={{ url: charity.website, newTab: true, external: true }}
-            />
-          </div>
+        <div className={clsx("absolute", styles.fav)}>
           <FavButton
             enable={favorite}
+            label={`Favourite ${charity.name}`}
             onClick={async (status: boolean) => {
               if (status)
                 await helper("preferences").addCharityToFavorite(charity.id);
@@ -116,7 +53,52 @@ export function Charity({
             }}
           />
         </div>
+        {ongoing ? (
+          <span className={clsx("chip is-done absolute", styles.ongoing)}>
+            Ongoing · {ongoing.portion}% per day
+          </span>
+        ) : null}
       </div>
-    </div>
+      <div className={"flex col gap4"}>
+        <h3 id={`charity-${charity.id}`} className={"card-title"}>
+          {charity.name}
+        </h3>
+        <p className={"small muted"}>{charity.location}</p>
+      </div>
+      <p>{charity.description}</p>
+      <div className={clsx("flex align-center gap16 wrap", styles.actions)}>
+        {ongoing ? (
+          <Button
+            text={"Stop Donating"}
+            color={ButtonColors.SECONDARY}
+            onClick={() =>
+              openDialog(
+                <StopDonation
+                  charity={charity}
+                  ongoing={ongoing}
+                  onStop={onStop}
+                />,
+              )
+            }
+          />
+        ) : (
+          <Button
+            text={"Donate"}
+            onClick={() =>
+              openDialog(<Donate charity={charity} onDonate={onDonate} />)
+            }
+          />
+        )}
+        <Link
+          url={charity.website}
+          external
+          newTab
+          className={"text-link"}
+          ariaLabel={`Website of ${charity.name}`}
+        >
+          Website
+        </Link>
+      </div>
+    </article>
   );
 }

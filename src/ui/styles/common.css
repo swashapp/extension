@@ -208,6 +208,21 @@
   outline-offset: 3px;
 }
 
+/* A link inside running text keeps the line height. */
+.inline-link,
+.inline-link:hover {
+  display: inline;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.inline-link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 .card28 {
   padding: 28px;
 }

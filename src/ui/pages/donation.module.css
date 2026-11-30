@@ -1,43 +1,20 @@
 .ongoing {
-  border-radius: 12px;
-  padding: 24px;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
 }
 
 .logo {
-  width: 80px;
-  height: 80px;
-
-  box-shadow: 0 7px 11px rgba(86, 86, 86, 0.02);
-  border-radius: 12px;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--color-white);
 }
 
-.action {
-  width: 150px;
-  height: 48px;
+.stop {
+  margin-left: auto;
 }
 
-.charity {
-  width: calc(50% - 12px);
-}
-
-/* Responsive */
-
-@media only screen and (max-width: 767px) {
-  .ongoing {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-  }
-
-  .ongoing > div {
-    width: 100%;
-    padding: 12px 0;
-  }
-
-  .ongoing > div + div {
-    border-top: 1px solid var(--color-darkest-grey);
-  }
-
-  .charity {
-    width: 100%;
-  }
+.search {
+  width: 100%;
+  max-width: 20rem;
 }
