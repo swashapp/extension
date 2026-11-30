@@ -257,8 +257,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         buttons are 48 px to match field height.
   - [ ] Illustrations on Earn more > Ads.
   - [ ] Donations: a clearer way to choose the ongoing share.
-  - [ ] Your data: "Ask Swash not to share my data" beside "Waiting to be
-        sent".
+  - [x] Your data: "Ask Swash not to share my data" beside "Waiting to be
+        sent", in that card's heading row.
   - [ ] New tab: a better Customize button, a compact colour choice, a
         cleaner search engine choice, and shortcuts that do not move on
         hover or click.

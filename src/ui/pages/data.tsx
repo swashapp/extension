@@ -149,9 +149,19 @@ export function Data(): ReactNode {
             aria-labelledby={"data-waiting"}
           >
             <DataFlow delay={delay} />
-            <h2 id={"data-waiting"} className={"card-title"}>
-              Waiting to be sent
-            </h2>
+            <div className={"card-head"}>
+              <h2 id={"data-waiting"} className={"card-title"}>
+                Waiting to be sent
+              </h2>
+              <Link
+                url={WEBSITE_URLs.request}
+                external
+                newTab
+                className={styles.link}
+              >
+                Ask Swash not to share my data
+              </Link>
+            </div>
             <p className={styles.text}>
               The data collected as you browse is shown here before being added
               to the Swash dataset. If you want time to check the data before it
@@ -294,17 +304,6 @@ export function Data(): ReactNode {
           </section>
         </div>
       </div>
-
-      <p>
-        <Link
-          url={WEBSITE_URLs.request}
-          external
-          newTab
-          className={styles.link}
-        >
-          Ask Swash not to share my data
-        </Link>
-      </p>
     </div>
   );
 }
