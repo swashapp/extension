@@ -28,6 +28,7 @@ import { CopyEndAdornment } from "@/ui/components/input/end-adornments/copy-end-
 import { Input } from "@/ui/components/input/input";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { ShareFlow } from "@/ui/components/share-flow/share-flow";
 import { SplitBar } from "@/ui/components/split-bar/split-bar";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -200,14 +201,22 @@ function AddReferralLink({
   loading,
   onBack,
   onSubmit,
+  onPreview,
 }: {
   loading: boolean;
   onBack: () => void;
   onSubmit: (title: string, percentage: number, isDefault: boolean) => void;
+  onPreview: (percentage?: number) => void;
 }) {
   const [title, setTitle] = useState("");
   const [percentage, setPercentage] = useState(20);
   const [isDefault, setIsDefault] = useState(false);
+
+  useEffect(() => {
+    onPreview(percentage);
+  }, [onPreview, percentage]);
+
+  useEffect(() => () => onPreview(undefined), [onPreview]);
 
   return (
     <div
@@ -271,7 +280,13 @@ function AddReferralLink({
   );
 }
 
-function ReferralLinks({ onDefaultChange }: { onDefaultChange: () => void }) {
+function ReferralLinks({
+  onDefaultChange,
+  onPreview,
+}: {
+  onDefaultChange: () => void;
+  onPreview: (percentage?: number) => void;
+}) {
   const ref = useRef<MultiPageRef>();
   const { safeRun } = useErrorHandler();
 
@@ -326,6 +341,7 @@ function ReferralLinks({ onDefaultChange }: { onDefaultChange: () => void }) {
       />
       <AddReferralLink
         loading={loading}
+        onPreview={onPreview}
         onBack={() => {
           ref.current?.back();
         }}
@@ -382,6 +398,8 @@ const WAYS_TO_EARN = [
 ];
 
 export function InviteFriends(): ReactNode {
+  // The split being edited in the new-link form, if it is open.
+  const [preview, setPreview] = useState<number>();
   const { safeRun } = useErrorHandler();
 
   const [rewards, setRewards] = useState<string>(BalanceInitValue);
@@ -484,7 +502,21 @@ export function InviteFriends(): ReactNode {
           className={"surface-card flex col gap16"}
           aria-labelledby={"invite-links"}
         >
-          <ReferralLinks onDefaultChange={updateSummary} />
+          <ReferralLinks
+            onDefaultChange={updateSummary}
+            onPreview={setPreview}
+          />
+        </section>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"invite-flow"}
+        >
+          <h2 id={"invite-flow"} className={"card-title"}>
+            How the bonus is shared
+          </h2>
+          <ShareFlow
+            share={preview ?? summary.default_link?.referral_share ?? 50}
+          />
         </section>
       </div>
       <div className={"stack span-4"}>

@@ -327,8 +327,12 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 - [ ] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
 
   - [x] Photo background thumbnail is still a gradient (done in step 17).
-  - [ ] Invite friends: bring back a picture of how a referral bonus is
-        shared, as motion or an illustration.
+  - [x] Invite friends: bring back a picture of how a referral bonus is
+        shared, as motion or an illustration. A "How the bonus is shared"
+        card uses the website's worked example ($375, $75 to Swash, $18.75
+        reward): three bars grow in turn with a coin dropping between them,
+        and the last bar follows the default link's split, or the split
+        being edited in the new-link form.
   - [ ] Redraw the SVG icons in the new design system.
   - [x] Fields: a better focus and hover state than the plain outline and
         glowing line. Hover tints the field; focus turns its own edge into

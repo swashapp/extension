@@ -1,0 +1,159 @@
+/* How a referral bonus is shared (ADR 0016): three bars that grow one
+   after another, joined by a coin that drops between them. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.caption {
+  font-size: 0.9375rem;
+}
+
+.caption b {
+  font-weight: 700;
+  color: inherit;
+}
+
+.bar {
+  display: flex;
+  gap: 4px;
+  height: 3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  animation: grow 700ms var(--ease-standard) backwards;
+}
+
+.step:nth-child(2) .bar {
+  animation-delay: 450ms;
+}
+
+.step:nth-child(3) .bar {
+  animation-delay: 900ms;
+}
+
+.bar > span {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  min-width: max-content;
+  padding: 0 1rem;
+  overflow: hidden;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  color: var(--color-jet-black) !important;
+  transition: flex-grow 320ms var(--ease-standard);
+}
+
+.bar > span:last-child {
+  justify-content: flex-end;
+}
+
+.bar > .friendKeeps {
+  background: var(--color-layer);
+  color: var(--color-ink) !important;
+}
+
+.swash {
+  background: var(--color-yellow);
+}
+
+.reward {
+  flex-grow: 1;
+  justify-content: center !important;
+  background: var(--color-soft-yellow);
+}
+
+.you {
+  background: var(--color-mint);
+}
+
+.friend {
+  background: var(--color-purple);
+}
+
+/* The link between two bars, with a coin dropping down it. */
+.link {
+  position: relative;
+  align-self: flex-end;
+  width: 2px;
+  height: 1.5rem;
+  margin-right: 2.5rem;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-control-line) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.link i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  box-shadow: 0 0 0 2px var(--color-jet-black);
+  transform: translateX(-50%);
+  animation: drop 2.4s var(--ease-standard) infinite;
+}
+
+.step:nth-child(3) .link i {
+  animation-delay: 1.2s;
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+
+@keyframes drop {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    top: calc(100% - 0.625rem);
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 0.625rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .link i {
+    animation: none;
+  }
+
+  .bar > span {
+    transition: none;
+  }
+}
