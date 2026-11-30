@@ -281,14 +281,13 @@ hr {
 [data-theme="dark"] {
   --data-accordion-color: var(--color-layer);
 
-  /* Neutral charcoal, lighter than the website's dark theme. Brand colours
-     keep their light values (ADR 0007). */
-  --color-canvas: #1f1f1f;
-  --color-surface: #2a2a2a;
-  --color-layer: #343434;
+  /* Neutral charcoal. Brand colours keep their light values (ADR 0008). */
+  --color-canvas: #1a1a1a;
+  --color-surface: #272727;
+  --color-layer: #323232;
   --color-ink: var(--color-off-white);
   --color-muted: #c7c7c7;
-  --color-line: #4a4a4a;
+  --color-line: #474747;
   --color-focus: #d4aeed;
   --color-action: var(--color-soft-green);
   --color-action-text: var(--color-jet-black);

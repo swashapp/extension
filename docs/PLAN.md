@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0007](adr/0007-brand-colour-fields.md)
+  [ADR 0008](adr/0008-dark-glass-dock.md)
 
 ## Outcome
 
@@ -165,6 +165,13 @@ must keep working.
       The selection outline darkens to #7a46a6 so it keeps 3:1 against the
       brighter lilac. Step 9 is complete.
 
+- [x] **10. Owner feedback, round 4: dark dock** (2026-11-30). The dark dock
+      blended into the cards. The owner chose neutral charcoal (#1a1a1a page,
+      #272727 cards) and a grey glass dock with a lilac edge over tinted
+      pages and coloured docks; recorded in ADR 0008. One commit. The dock
+      is 86% opaque so its labels keep 4.5:1 even over a bright card. Step
+      10 is complete.
+
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.
@@ -297,7 +304,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 7 to 9 and the whole redesign on
+1. Owner review of steps 7 to 10 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.

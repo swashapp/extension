@@ -85,6 +85,35 @@
   box-shadow: 0 0 0 2px var(--color-surface);
 }
 
+/* Dark theme: a lighter glass dock with a lilac edge, so it stands apart
+   from the cards (ADR 0008). */
+[data-theme="dark"] .container {
+  background: #4a4a4adb;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 16px 40px #00000099,
+    inset 0 1px 0 #ffffff1f,
+    0 0 0 1px #d4aeed8c;
+}
+
+[data-theme="dark"] .container .item:not(.active) {
+  color: #e6e6e6;
+}
+
+[data-theme="dark"] .container .item:not(.active):hover {
+  background: #ffffff14;
+  color: var(--color-white);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="dark"] .container {
+    background: #3d3d3d;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .container .item {
     transition: none;

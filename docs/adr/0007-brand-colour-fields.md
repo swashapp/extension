@@ -1,9 +1,9 @@
 # 0007: Use main's brand colours as card fields in both themes
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-11-30
 - **Supersedes:** [0006](0006-neutral-dark-controls.md)
-- **Superseded by:** None
+- **Superseded by:** [0008](0008-dark-glass-dock.md)
 
 ## Context
 
