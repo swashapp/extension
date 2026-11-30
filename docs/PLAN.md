@@ -291,6 +291,19 @@ accounts, production services, or the onboarding and upgrade flows end to end.
       ([ADR 0014](adr/0014-off-white-dark-buttons.md)). Mint stays on brand
       cards. Light theme is unchanged.
 
+- [ ] **17. Owner review, round 9** (2026-12-01), one commit per item:
+
+  - [x] No light flash before the dark theme on first paint: the theme
+        script is now a classic `<head>` script (`public/theme-init.js`)
+        that also sets `color-scheme`, and the theme context starts from it.
+  - [ ] Customize: the Photo choice shows a photo, not a gradient.
+  - [ ] Customize: search engines as square favicon-style logos in one row,
+        with the name on hover.
+  - [ ] "Add a website" dialog restyled to match the redesign.
+  - [ ] More motion: hover lift, press, and state transitions on shared
+        controls, respecting reduced motion.
+  - [ ] Popup menu and ongoing daily share: owner picks from mockups first.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
