@@ -1,9 +1,23 @@
+/* A text button that goes back a step: ink colour, 44 px tall. */
 .container {
   width: max-content;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
 }
 
-.container:hover .icon * {
-  stroke: var(--color-jet-black);
+.container:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.container:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .icon {
@@ -11,13 +25,6 @@
   height: 16px;
 }
 
-.icon * {
-  stroke: var(--color-green);
-  transition: all 0.25s ease-in-out;
-}
-
-/* Dark theme */
-
-[data-theme="dark"] .container:hover .icon * {
-  stroke: var(--color-light-grey);
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
 }

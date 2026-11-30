@@ -5,7 +5,8 @@
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
   [ADR 0009](adr/0009-glass-dock-both-themes.md),
-  [ADR 0010](adr/0010-dashboard-patterns-round-6.md)
+  [ADR 0010](adr/0010-dashboard-patterns-round-6.md),
+  [ADR 0011](adr/0011-onboarding-and-new-tab.md)
 
 ## Outcome
 
@@ -204,7 +205,9 @@ must keep working.
         mockups first.
         Onboarding: the owner chose option A, a split screen with a
         brand-colour panel (illustration and step list) beside the form. New
-        tab: the owner asked for more detail before choosing.
+        tab: after more mockups the owner chose an illustrated scene that
+        follows the time of day (ADR 0011). Onboarding is built; the new tab
+        is next.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked

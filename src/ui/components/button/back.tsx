@@ -13,12 +13,13 @@ export function BackButton({
   onClick: (e: SyntheticEvent) => void;
 }): ReactNode {
   return (
-    <a
+    <button
+      type={"button"}
       className={clsx("flex align-center gap8", styles.container)}
       onClick={onClick}
     >
-      <BackIcon className={clsx("rotate270", styles.icon)} />
-      {text ? <p className={"bold"}>{text}</p> : null}
-    </a>
+      <BackIcon className={clsx("rotate270", styles.icon)} aria-hidden={true} />
+      {text ? <span className={"bold"}>{text}</span> : null}
+    </button>
   );
 }

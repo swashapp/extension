@@ -1,4 +1,3 @@
-import { MobileStepper } from "@mui/material";
 import clsx from "clsx";
 import {
   ReactNode,
@@ -17,6 +16,10 @@ import { helper } from "@/helper";
 import { WEBSITE_URLs } from "@/paths";
 import { AccountInfoRes } from "@/types/api/account.type";
 import { MultiPageRef } from "@/types/ui.type";
+import {
+  SupportingArt,
+  SupportingScene,
+} from "@/ui/components/art/supporting-art";
 import { GrantPermissionAlert } from "@/ui/components/grant-permission/grant-permission-alert";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { OnboardingAboutYou } from "@/ui/components/onboarding/onboarding-about-you";
@@ -35,10 +38,8 @@ import { OnboardingVerifyCode } from "@/ui/components/onboarding/onboarding-veri
 import { OnboardingWaitForDone } from "@/ui/components/onboarding/onboarding-wait-for-done";
 import { OnboardingWelcome } from "@/ui/components/onboarding/onboarding-welcome";
 import { showPopup } from "@/ui/components/popup/popup";
-import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
-import { padWithZero } from "@/utils/string.util";
 
 import styles from "./onboarding.module.css";
 
@@ -54,6 +55,48 @@ const RegisterBaseFlow = [
   OnboardingPages.ABOUT_YOU,
   OnboardingPages.COMPLETED,
 ];
+
+// The brand panel beside each step (ADR 0011): a tone, an illustration and,
+// in sign-up, the step it belongs to.
+type Tone = "mint" | "lilac" | "yellow" | "lime";
+const SIGN_UP_STEPS = [
+  "Create account",
+  "Verify email",
+  "About you",
+  "Start earning",
+];
+const PANEL: Record<
+  OnboardingPages,
+  { tone: Tone; scene: SupportingScene; step?: number }
+> = {
+  [OnboardingPages.WELCOME]: { tone: "mint", scene: "human" },
+  [OnboardingPages.PRIVACY_POLICY]: {
+    tone: "lilac",
+    scene: "browser",
+    step: 0,
+  },
+  [OnboardingPages.CHECK_EMAIL]: { tone: "lilac", scene: "message", step: 0 },
+  [OnboardingPages.SET_PASSWORD]: { tone: "lilac", scene: "human", step: 0 },
+  [OnboardingPages.RECAPTCHA]: { tone: "yellow", scene: "browser", step: 1 },
+  [OnboardingPages.SEND_EMAIL]: { tone: "yellow", scene: "message", step: 1 },
+  [OnboardingPages.REFERRAL_CODE]: {
+    tone: "yellow",
+    scene: "friends",
+    step: 1,
+  },
+  [OnboardingPages.VERIFY_CODE]: { tone: "yellow", scene: "mobile", step: 1 },
+  [OnboardingPages.REGISTER]: { tone: "yellow", scene: "mobile", step: 1 },
+  [OnboardingPages.ABOUT_YOU]: { tone: "lime", scene: "human", step: 2 },
+  [OnboardingPages.COMPLETED]: { tone: "mint", scene: "earn", step: 3 },
+  [OnboardingPages.LOGIN_WITH_USER_PASS]: { tone: "mint", scene: "human" },
+  [OnboardingPages.LOGIN_WITH_WALLET]: { tone: "mint", scene: "human" },
+  [OnboardingPages.RESTORE_OPTIONS]: { tone: "lilac", scene: "support" },
+  [OnboardingPages.RESTORE_BACKUP]: { tone: "lilac", scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_NOTICE]: { tone: "yellow", scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_EMAIL]: { tone: "yellow", scene: "message" },
+  [OnboardingPages.RESET_PASSWORD]: { tone: "yellow", scene: "mobile" },
+  [OnboardingPages.SETUP_ACCOUNT_NOTICE]: { tone: "lilac", scene: "support" },
+};
 
 export function Onboarding(): ReactNode {
   const ref = useRef<MultiPageRef>();
@@ -261,6 +304,10 @@ export function Onboarding(): ReactNode {
     }
   }, [flow]);
 
+  const current = pages[page] ?? OnboardingPages.WELCOME;
+  const panel = PANEL[current];
+  const signUp = flow === OnboardingFlows.REGISTER;
+
   return (
     <OnboardingContext.Provider
       value={{
@@ -292,58 +339,68 @@ export function Onboarding(): ReactNode {
         back: (page = 1) => ref.current?.back(page),
       }}
     >
-      <div className={clsx("no-overflow", styles.container)}>
-        <div className={clsx("flex col", styles.stepper)}>
-          <div
-            className={clsx("flex justify-between border-box", styles.boxing)}
-          >
-            <SwashLogo />
-            <div className={clsx("flex align-center", styles.progress)}>
-              <p className={"smaller bold"}>{padWithZero(page)}</p>
-              <MobileStepper
-                className={clsx("border-box", styles.bar)}
-                variant={"progress"}
-                steps={pages.length}
-                position={"static"}
-                activeStep={page}
-                nextButton={null}
-                backButton={null}
-                LinearProgressProps={{
-                  className: styles.line,
-                }}
-              />
-              <p className={"smaller bold"}>{padWithZero(pages.length)}</p>
-            </div>
+      <div className={styles.layout}>
+        <aside className={clsx(styles.panel, styles[panel.tone])}>
+          <img
+            className={styles.logo}
+            src={"/images/logos/swash-dark.svg"}
+            alt={"Swash"}
+          />
+          <p className={styles.claim}>
+            {flow === OnboardingFlows.REGISTER &&
+            current !== OnboardingPages.WELCOME
+              ? "Your data, your share."
+              : "Earn from the data you already create."}
+          </p>
+          <div className={styles.art} aria-hidden={true}>
+            <SupportingArt scene={panel.scene} />
           </div>
-          <div className={clsx("flex col center", styles.swiper)}>
-            <MultiPageView ref={ref} onChange={setPage}>
-              {pages.map((page: OnboardingPages, index: number) => (
-                <div key={`page-${index}`} className={styles.card}>
-                  <OnboardingStep key={page} page={page} />
-                </div>
-              ))}
-            </MultiPageView>
-          </div>
-          <div
-            className={clsx("flex justify-center border-box", styles.boxing)}
-          >
-            <p className={clsx("text-center", styles.footer)}>
-              This site is protected by reCAPTCHA and the{" "}
-              <a
-                href={WEBSITE_URLs.privacy}
-                target={"_blank"}
-                rel={"noreferrer"}
-              >
-                Swash Privacy Policy
-              </a>{" "}
-              and{" "}
-              <a href={WEBSITE_URLs.terms} target={"_blank"} rel={"noreferrer"}>
-                Terms of Use
-              </a>{" "}
-              apply.
-            </p>
-          </div>
-        </div>
+          {signUp && panel.step !== undefined ? (
+            <>
+              <ol className={styles.steps} aria-label={"Sign-up steps"}>
+                {SIGN_UP_STEPS.map((step, index) => (
+                  <li
+                    key={step}
+                    className={clsx(styles.step, {
+                      [styles.done]: index < (panel.step ?? 0),
+                      [styles.now]: index === panel.step,
+                    })}
+                    aria-current={index === panel.step ? "step" : undefined}
+                  >
+                    <span className={styles.dot} aria-hidden={true}>
+                      {index < (panel.step ?? 0) ? "✓" : index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <p className={clsx("small bold", styles.stepLine)}>
+                Step {panel.step + 1} of {SIGN_UP_STEPS.length} ·{" "}
+                {SIGN_UP_STEPS[panel.step]}
+              </p>
+            </>
+          ) : null}
+        </aside>
+        <main className={styles.main}>
+          <MultiPageView ref={ref} onChange={setPage}>
+            {pages.map((page: OnboardingPages, index: number) => (
+              <div key={`page-${index}`} className={styles.card}>
+                <OnboardingStep key={page} page={page} />
+              </div>
+            ))}
+          </MultiPageView>
+          <p className={clsx("small muted", styles.footer)}>
+            This site is protected by reCAPTCHA and the{" "}
+            <a href={WEBSITE_URLs.privacy} target={"_blank"} rel={"noreferrer"}>
+              Swash Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href={WEBSITE_URLs.terms} target={"_blank"} rel={"noreferrer"}>
+              Terms of Use
+            </a>{" "}
+            apply.
+          </p>
+        </main>
       </div>
     </OnboardingContext.Provider>
   );

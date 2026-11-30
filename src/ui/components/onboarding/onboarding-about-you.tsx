@@ -12,12 +12,13 @@ export function OnboardingAboutYou(): ReactNode {
   const { next } = useContext(OnboardingContext);
 
   return (
-    <OnboardingPage title={"About you"}>
-      <p>
-        Seven quick questions help Swash describe your data to buyers as part of
-        a group, never as you. You can skip them now and answer later in Account
-        › Profile.
-      </p>
+    <OnboardingPage
+      wide
+      title={"About you"}
+      intro={
+        "Seven quick questions help Swash describe your data to buyers as part of a group, never as you. You can skip them now and answer later in Account › Profile."
+      }
+    >
       <ProfileQuestions
         footer={({ save, saving, complete }) => (
           <div className={"flex row align-center justify-between gap12 wrap"}>

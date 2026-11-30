@@ -59,9 +59,7 @@ export function OnboardingRestoreBackup(): ReactNode {
           with one of the options below:
         </p>
       </div>
-      <div
-        className={clsx("bg-pink flex gap8 align-center round", styles.error)}
-      >
+      <div className={clsx("flex gap8 align-center", styles.error)}>
         <InfoIcon />
         <p className={"small"}>
           If you had an account before February 13, 2025, please register and

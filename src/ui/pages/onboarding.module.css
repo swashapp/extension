@@ -1,92 +1,200 @@
-.container {
-  width: 1440px !important;
-  margin: 0 auto;
+/* Split screen (ADR 0011): a brand panel with the illustration and sign-up
+   steps on the left, the step itself on the right. */
+.layout {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  min-height: 100vh;
 }
 
-.stepper {
+.panel {
+  position: sticky;
+  top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: calc(100vh - 3rem);
+  margin: 1.5rem;
+  padding: 2.5rem;
+  border-radius: 2rem;
+  color: var(--color-jet-black);
+  box-sizing: border-box;
+}
+
+.mint {
+  background: var(--color-mint);
+}
+
+.lilac {
+  background: var(--color-purple);
+}
+
+.yellow {
+  background: var(--color-yellow);
+}
+
+.lime {
+  background: var(--color-soft-yellow);
+}
+
+.logo {
+  align-self: flex-start;
+  height: 28px;
+}
+
+.claim {
+  max-width: 22rem;
+  font-size: 2.25rem !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+.art {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 9rem;
+  max-height: 18rem;
+  border-radius: 1.5rem;
+  background: #ffffff73;
+  overflow: hidden;
+}
+
+.art svg {
+  display: block;
+  width: 100%;
   height: 100%;
 }
 
-.boxing {
-  height: 98px;
-  padding: 16px 80px;
-
-  flex: 0 1 auto;
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.footer {
-  color: var(--color-dark-grey);
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.progress {
-  width: 193px;
+.dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #ffffff99;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.progress > p {
-  width: max-content;
-  word-break: keep-all;
+.done .dot {
+  background: var(--color-jet-black);
+  color: var(--color-white);
 }
 
-.bar,
-.line {
-  width: 100%;
+.now {
+  font-weight: 600;
 }
 
-.bar {
-  background-color: transparent !important;
+.now .dot {
+  background: var(--color-white);
+  box-shadow: 0 0 0 2px var(--color-jet-black);
 }
 
-.line {
-  height: 4px;
-  background-color: var(--color-white) !important;
+.stepLine {
+  display: none;
+  color: inherit;
 }
 
-.line div {
-  height: 4px !important;
-  background-color: var(--color-green) !important;
+.main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  min-width: 0;
+  padding: 3rem 3rem 2rem;
 }
 
-.swiper {
-  min-height: max-content;
-  flex: 1 1 auto;
-}
-
+/* Each step sits in the middle of the right column. */
 .card {
+  display: flex;
+  justify-content: center;
   width: 100%;
   margin: 0 !important;
 }
 
-/* Responsive */
-
-@media only screen and (max-width: 1439px) {
-  .container {
-    width: 1200px !important;
-  }
+/* Shared step parts (verify code, reCAPTCHA, waiting) keep their markup; here
+   their heading takes the onboarding title size and their card falls away. */
+.main :global(h6) {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: none;
 }
 
-@media only screen and (max-width: 1199px) {
-  .container {
-    width: 1024px !important;
-  }
+/* Step actions: Back, then the main action filling the row. */
+.main :global(.navigation-buttons) {
+  justify-content: flex-start;
+  gap: 0.75rem;
 }
 
-@media only screen and (max-width: 1023px) {
-  .container {
-    width: 768px !important;
-  }
+.main :global(.navigation-buttons) > :last-child {
+  flex: 1;
 }
 
-@media only screen and (max-width: 767px) {
-  .container {
-    width: 100% !important;
+.footer {
+  align-self: center;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Phone: the panel becomes a coloured band above the step. */
+@media only screen and (max-width: 47.99rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .boxing {
-    height: 120px;
-    padding: 16px 36px;
+  .panel {
+    position: static;
+    height: auto;
+    margin: 0;
+    padding: 1.25rem 1.25rem 1.5rem;
+    border-radius: 0 0 2rem 2rem;
   }
 
-  .progress {
-    width: max(120px, 25vw);
+  .claim,
+  .steps {
+    display: none;
+  }
+
+  .art {
+    flex: none;
+    height: 8rem;
+  }
+
+  .stepLine {
+    display: block;
+  }
+
+  .main {
+    justify-content: flex-start;
+    padding: 1.5rem 1rem 2rem;
   }
 }

@@ -1,7 +1,8 @@
-import { ReactNode, useContext, useMemo, useState } from "react";
+import { ReactNode, useContext, useId, useMemo, useState } from "react";
 
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { InputBase } from "@/ui/components/input/input-base";
+import { Label } from "@/ui/components/label/label";
 import { NavigationButtons } from "@/ui/components/navigation-buttons/navigation-buttons";
 import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
@@ -20,6 +21,7 @@ export function OnboardingCheckEmail(): ReactNode {
   const [acceptChange, setAcceptChange] = useState<boolean>(false);
   const [acceptProfile, setAcceptProfile] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
+  const emailId = useId();
 
   const isOptionChecked = useMemo(
     () => acceptAccess && acceptChange && acceptProfile,
@@ -27,32 +29,34 @@ export function OnboardingCheckEmail(): ReactNode {
   );
 
   return (
-    <OnboardingPage title={"Email verification"}>
-      <InputBase
-        type={"email"}
-        name={"email"}
-        placeholder={"example@email.com"}
-        value={email}
-        error={error}
-        autoFocus={true}
-        onBlur={() => {
-          setError(!isValidEmail(email));
-        }}
-        onChange={(e) => {
-          setEmail(e.target.value);
-        }}
-      />
+    <OnboardingPage
+      title={"Your email"}
+      intro={"You sign in with this email, and it cannot be changed later."}
+    >
+      <Label id={emailId} text={"Email"}>
+        <InputBase
+          id={emailId}
+          type={"email"}
+          name={"email"}
+          placeholder={"example@email.com"}
+          value={email}
+          error={error}
+          autoFocus={true}
+          onBlur={() => {
+            setError(email !== "" && !isValidEmail(email));
+          }}
+          onChange={(e) => {
+            setEmail(e.target.value);
+          }}
+        />
+      </Label>
       <div className={"flex col gap12"}>
         <Checkbox
           checked={acceptAccess}
           onChange={() => {
             setAcceptAccess(!acceptAccess);
           }}
-          label={
-            <p className={"small"}>
-              I confirm that I can access this email address.
-            </p>
-          }
+          label={<p>I can access this email address.</p>}
         />
         <Checkbox
           checked={acceptChange}
@@ -60,9 +64,7 @@ export function OnboardingCheckEmail(): ReactNode {
             setAcceptChange(!acceptChange);
           }}
           label={
-            <p className={"small"}>
-              I confirm that I understand I cannot change my email later.
-            </p>
+            <p>I confirm that I understand I cannot change my email later.</p>
           }
         />
         <Checkbox
@@ -71,7 +73,7 @@ export function OnboardingCheckEmail(): ReactNode {
             setAcceptProfile(!acceptProfile);
           }}
           label={
-            <p className={"small"}>
+            <p>
               I confirm that I understand that I cannot access my profile
               without it.
             </p>
@@ -82,10 +84,10 @@ export function OnboardingCheckEmail(): ReactNode {
         onBack={() => back()}
         onNext={async () => {
           contextSetEmail(email);
-          isOptionChecked ? next() : undefined;
+          if (isValidEmail(email) && isOptionChecked) next();
         }}
         nextButtonText={"Confirm"}
-        disableNext={error || !isOptionChecked}
+        disableNext={!isValidEmail(email) || !isOptionChecked}
       />
     </OnboardingPage>
   );

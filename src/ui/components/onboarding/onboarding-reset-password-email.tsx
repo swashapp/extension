@@ -1,10 +1,11 @@
-import { ReactNode, useCallback, useContext, useState } from "react";
+import { ReactNode, useCallback, useContext, useId, useState } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
 import { SUPPORT_URLS } from "@/paths";
 import { BackButton } from "@/ui/components/button/back";
 import { Button } from "@/ui/components/button/button";
 import { InputBase } from "@/ui/components/input/input-base";
+import { Label } from "@/ui/components/label/label";
 import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
 import { isValidEmail } from "@/utils/validator.util";
@@ -18,6 +19,7 @@ export function OnboardingResetPasswordEmail(): ReactNode {
   } = useContext(OnboardingContext);
   const [email, setEmail] = useState<string>(contextEmail);
   const [acceptEmail, setAcceptEmail] = useState<boolean | undefined>();
+  const emailId = useId();
 
   const isEmailValid = useCallback(() => {
     setAcceptEmail(isValidEmail(email));
@@ -33,21 +35,21 @@ export function OnboardingResetPasswordEmail(): ReactNode {
         />
       }
     >
-      <div className={"flex col gap16"}>
-        <p>Enter your email address:</p>
-      </div>
-      <InputBase
-        type={"email"}
-        name={"email"}
-        placeholder={"example@email.com"}
-        value={email}
-        error={acceptEmail === false}
-        onBlur={isEmailValid}
-        autoFocus={true}
-        onChange={(e) => {
-          setEmail(e.target.value);
-        }}
-      />
+      <Label id={emailId} text={"Email"}>
+        <InputBase
+          id={emailId}
+          type={"email"}
+          name={"email"}
+          placeholder={"example@email.com"}
+          value={email}
+          error={acceptEmail === false}
+          onBlur={isEmailValid}
+          autoFocus={true}
+          onChange={(e) => {
+            setEmail(e.target.value);
+          }}
+        />
+      </Label>
       <div className={"flex col gap16"}>
         <Button
           text={"Reset password"}

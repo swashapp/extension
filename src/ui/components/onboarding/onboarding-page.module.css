@@ -1,17 +1,24 @@
 .container {
-  width: 583px;
+  width: 100%;
+  max-width: 28rem;
 }
 
-/* Inside the onboarding card, full-width buttons match the fields (32rem). */
+/* Steps with a grid of questions get more room. */
+.wide {
+  max-width: 44rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* Inside onboarding, full-width buttons match the fields. */
 .container :global(.full-width-button),
 .container :global(.full-width-button > a) {
-  max-width: 32rem;
-}
-
-/* Responsive */
-
-@media only screen and (max-width: 767px) {
-  .container {
-    width: min(583px, calc(100vw - 36px));
-  }
+  max-width: none;
 }

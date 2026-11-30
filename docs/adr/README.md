@@ -30,3 +30,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0008](0008-dark-glass-dock.md)            | Superseded | Use deeper charcoal and a glass dock in dark theme                  |
 | [0009](0009-glass-dock-both-themes.md)     | Accepted   | Use a glass dock in both themes                                     |
 | [0010](0010-dashboard-patterns-round-6.md) | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
+| [0011](0011-onboarding-and-new-tab.md)     | Accepted   | Use a split-screen onboarding and an illustrated new tab            |

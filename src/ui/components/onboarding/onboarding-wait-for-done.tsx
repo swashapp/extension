@@ -33,11 +33,5 @@ export function OnboardingWaitForDone({
     back();
   }, [back, setRequestId]);
 
-  return (
-    <WaitForDone
-      className={"round bg-white card32"}
-      onLoad={onLoad}
-      onBack={onBack}
-    />
-  );
+  return <WaitForDone className={""} onLoad={onLoad} onBack={onBack} />;
 }
