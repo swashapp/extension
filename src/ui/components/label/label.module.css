@@ -1,5 +1,6 @@
 .container {
   width: 100%;
+  max-width: 32rem;
 }
 
 /* Visible field label: muted role, 4.5:1 on cards and canvas in both themes. */

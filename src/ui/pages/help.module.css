@@ -1,6 +1,6 @@
 .container {
-  width: 748px;
-  margin: auto;
+  width: 100%;
+  max-width: 46.75rem;
 }
 
 .option {
@@ -39,8 +39,7 @@
 
 @media only screen and (max-width: 1023px) {
   .container {
-    width: 634px;
-    margin: auto;
+    max-width: 39.625rem;
   }
 
   .option {

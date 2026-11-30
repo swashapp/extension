@@ -50,9 +50,24 @@ must keep working.
         unused vouchers move into the Gift card tab.
   - [x] **2d. Invite friends.** The three campaign tabs and their banner become
         one "Ways to earn" card.
-- [ ] **3. Layout limits and shared controls.** Content width, field and
-      button widths, column limits, and fixed pixel blocks. Bring the shared
-      button, input, select, switch, dialog, and tab components to ADR 0003.
+- [ ] **3. Layout limits and shared controls.** One commit each:
+
+  - [x] **3a. Layout limits.** Text measure near 65 characters, fields capped at
+        32rem, full-width buttons capped at 20rem, fixed pixel blocks replaced
+        with maximum widths, and a 112.5% root font size from 137.5rem.
+  - [ ] **3b. Buttons.** Website action, secondary, text, and disabled states,
+        48 px tall with 24 px padding, focus ring, and 160 ms motion.
+  - [ ] **3c. Fields.** Input, select, numeric, and phone fields with a 3:1
+        control boundary, labels linked to their fields, readable disabled
+        and error text, and keyboard-operable end buttons.
+  - [ ] **3d. Switch, tabs, and dialog.** A 48×28 switch with a control
+        boundary; a segmented tab group with 44 px targets and the ADR 0003
+        selected state; dialogs that close with Escape, use a 24 px radius and
+        the shared shadow.
+
+    The owner chose on 2026-11-30 to apply these shared styles everywhere,
+    so the new-tab page and the popup switch change too.
+
 - [ ] **4. Pages.** Bring each page in line with the approved design, one commit
       per page.
 - [ ] **5. Profile collection.** The Wallet reminder, the Account dot and
@@ -90,7 +105,13 @@ The shared remove button is now a real button with readable text, and field
 labels use the muted colour. Step 2c is committed: History and Withdraw keep their
 tab in `?tab=` through reload, Back, Forward, and links, and the shared tabs
 now report the right selected tab to assistive technology. Step 2d is committed:
-the three referral campaigns sit in one "Ways to earn" card. Dialogs reuse the shared popup, which still lacks
+the three referral campaigns sit in one "Ways to earn" card.
+
+Step 3a is committed. At 1440, 1920, and 2560 px no field is wider than 32rem,
+no full-width button is wider than 20rem, and no paragraph runs past about 85
+characters a line. From 137.5rem (2200 px) the root font size is 112.5%, as in
+the approved design, so the 84rem content limit is 1512 px at 2560 px rather
+than the 1344 px the handoff's step 3 check names. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -119,7 +140,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 2, then start step 3.
+1. Build step 3 as commits 3a to 3d, then stop for owner review.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper

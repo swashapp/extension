@@ -21,6 +21,11 @@
   min-width: 0;
 }
 
+/* Keep running text near 65 characters a line. */
+.content :global(p) {
+  max-width: 65ch;
+}
+
 /* The ad slot sits at the end of every page. */
 .ads {
   justify-content: flex-end;

@@ -51,6 +51,13 @@
   --toastify-z-index: 10002 !important;
 }
 
+/* Very wide screens: everything sized in rem grows by 12.5%. */
+@media only screen and (min-width: 137.5rem) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 * {
   font-family: var(--font-body-name), sans-serif !important;
   font-style: normal;

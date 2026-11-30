@@ -81,6 +81,7 @@
 .full-width-button,
 .full-width-button > a {
   width: 100%;
+  max-width: 20rem;
   height: 48px;
 }
 

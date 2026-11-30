@@ -6,6 +6,8 @@ import { useTheme } from "@/ui/context/theme.context";
 
 const LightInput = styled(MuiInputBase)(() => ({
   width: "100%",
+  // Fields do not grow with the window.
+  maxWidth: "32rem",
   borderRadius: 100,
   backgroundColor: "var(--color-lightest-grey)",
   transition: "border-color 0.3s ease",
@@ -28,6 +30,8 @@ const LightInput = styled(MuiInputBase)(() => ({
 
 const DarkInput = styled(MuiInputBase)(() => ({
   width: "100%",
+  // Fields do not grow with the window.
+  maxWidth: "32rem",
   borderRadius: 100,
   color: "var(--color-light-grey)",
   backgroundColor: "var(--color-jet-black)",
