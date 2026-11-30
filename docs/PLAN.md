@@ -80,7 +80,7 @@ must keep working.
         R11). The promo card is removed, as in the design.
   - [x] **History.** One card with the five report tabs, a scope line, and
         readable pagination.
-  - [ ] **Earn more.** Four ways to earn as equal cards.
+  - [x] **Earn more.** Four ways to earn as equal cards.
   - [ ] **Ads.** The three ad switches as labelled rows, and "Sites without
         ads".
   - [ ] **Invite friends.** Referral link and sharing, the links list,
@@ -156,7 +156,9 @@ take an accessible name. The withdrawal stepper now meets the contrast rules
 and no longer breaks labels inside words (R25). Step 4 History is committed: one card with the
 report tabs, a count line, readable status chips, keyboard-sortable columns,
 and "Rows per page" with Previous and Next. Wide tables scroll inside the card
-on phones (R14, R16 in part). Dialogs reuse the shared popup, which still lacks
+on phones (R14, R16 in part). Step 4 Earn more is committed: four equal cards
+with a title, one line, one action, and the existing artwork in a mint frame.
+The card titles and action labels follow the approved design. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

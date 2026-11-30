@@ -1,82 +1,40 @@
-.option {
-  flex: 1 1 calc(50% - 16px);
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  align-items: center;
+  gap: 1.5rem;
+  height: 100%;
 }
 
-.option > div {
-  width: 100%;
-  height: 260px;
-
-  color: var(--color-darkest-grey) !important;
+.text {
+  min-width: 0;
 }
 
-.option:nth-of-type(2) > div {
-  --color: var(--color-purple);
+/* The image sits in a soft mint frame, like the approved design. */
+.art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  border-radius: 0.75rem;
+  background: var(--color-success-surface);
+  overflow: hidden;
 }
 
-.option:nth-of-type(3) > div {
-  --color: var(--color-soft-green);
-}
-
-.option:nth-of-type(4) > div {
-  --color: var(--color-soft-yellow);
-}
-
-.option img {
+.art img {
   width: auto;
-  height: 220px;
-
-  float: right;
-  margin-right: -22px;
+  max-width: 80%;
+  height: auto;
+  max-height: 85%;
 }
 
 /* Responsive */
 
-@media only screen and (max-width: 1439px) {
-  .option > div {
-    height: 220px;
+@media only screen and (max-width: 39.99rem) {
+  .card {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .option img {
-    height: 160px;
-
-    margin-top: 20px;
-  }
-}
-
-@media only screen and (max-width: 1023px) {
-  .option > div {
-    height: 240px;
-  }
-
-  .option img {
-    height: 140px;
-
-    margin-top: 40px;
-  }
-}
-
-@media only screen and (max-width: 767px) {
-  .option {
-    flex: 1 1 100%;
-  }
-
-  .option > div {
-    height: 260px;
-  }
-
-  .option img {
-    width: fit-content;
-    height: 120px;
-    margin-top: 0;
-  }
-
-  .body {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-
-  .image {
-    display: flex;
-    justify-content: flex-end;
+  .art {
+    order: -1;
   }
 }
