@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0006](adr/0006-neutral-dark-controls.md)
+  [ADR 0007](adr/0007-brand-colour-fields.md)
 
 ## Outcome
 
@@ -157,6 +157,14 @@ must keep working.
 
     Step 8 is complete.
 
+- [x] **9. Owner feedback, round 3: colour** (2026-11-30). The owner found the
+      colours flat next to `main` and chose the "brand fields" mockup over
+      "colour accents"; recorded in ADR 0007. One commit: lilac selection,
+      bright mint and yellow in both themes, light ink and controls on
+      coloured cards, four tones on Earn more, and a lilac ongoing donation.
+      The selection outline darkens to #7a46a6 so it keeps 3:1 against the
+      brighter lilac. Step 9 is complete.
+
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.
@@ -289,7 +297,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 7 and 8 and the whole redesign on
+1. Owner review of steps 7 to 9 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.

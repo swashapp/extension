@@ -27,9 +27,10 @@
   --color-ink: var(--color-jet-black);
   --color-muted: #565e59;
   --color-line: #d9dedb;
-  --color-select: #dcc1f0;
+  /* Main's brand colours, the same in both themes (ADR 0007). */
+  --color-select: var(--color-purple);
   --color-select-ink: #22102e;
-  --color-select-line: #8a55b5;
+  --color-select-line: #7a46a6;
   --color-mint: var(--color-soft-green);
   --color-mint-ink: #142b1c;
   --color-focus: #684087;
@@ -48,8 +49,8 @@
   /* Status chips use the same pairs in both themes, as on the website. */
   --color-success-surface: #dcf3df;
   --color-success-ink: #19472b;
-  --color-warning-surface: #faf0b9;
-  --color-warning-ink: #585018;
+  --color-warning-surface: var(--color-yellow);
+  --color-warning-ink: var(--color-jet-black);
   --color-danger-ink: #7c2831;
   --color-danger-surface: #ffe0df;
   --color-danger-ink-strong: #7c2831;
@@ -280,19 +281,14 @@ hr {
 [data-theme="dark"] {
   --data-accordion-color: var(--color-layer);
 
-  /* Neutral charcoal, lighter than the website's dark theme, with a deeper
-     mint for money and done (owner's choice, ADR 0006). */
+  /* Neutral charcoal, lighter than the website's dark theme. Brand colours
+     keep their light values (ADR 0007). */
   --color-canvas: #1f1f1f;
   --color-surface: #2a2a2a;
   --color-layer: #343434;
   --color-ink: var(--color-off-white);
   --color-muted: #c7c7c7;
   --color-line: #4a4a4a;
-  --color-select: #523a66;
-  --color-select-ink: #f6eafd;
-  --color-select-line: #cc88f9;
-  --color-mint: #275a45;
-  --color-mint-ink: #eaf5ef;
   --color-focus: #d4aeed;
   --color-action: var(--color-soft-green);
   --color-action-text: var(--color-jet-black);

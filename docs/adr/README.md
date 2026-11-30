@@ -25,4 +25,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0003](0003-website-design-system.md) | Accepted   | Follow the website design system in the dashboard             |
 | [0004](0004-lighter-dark-theme.md)    | Superseded | Use a lighter dark theme in the dashboard                     |
 | [0005](0005-neutral-dark-theme.md)    | Superseded | Use neutral greys in the dashboard dark theme                 |
-| [0006](0006-neutral-dark-controls.md) | Accepted   | Use neutral greys and a neutral control outline in dark theme |
+| [0006](0006-neutral-dark-controls.md) | Superseded | Use neutral greys and a neutral control outline in dark theme |
+| [0007](0007-brand-colour-fields.md)   | Accepted   | Use main's brand colours as card fields in both themes        |

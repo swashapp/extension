@@ -8,6 +8,9 @@ import { EarnMoreItems } from "@/ui/data/earn-more-items";
 
 import styles from "./earn-more.module.css";
 
+// Each way to earn has its own brand tone, as on main (ADR 0007).
+const TONES = ["is-yellow", "is-lilac", "is-mint", "is-lime"];
+
 export function EarnMore(): ReactNode {
   return (
     <div className={"board"}>
@@ -18,7 +21,11 @@ export function EarnMore(): ReactNode {
         return (
           <section
             key={id}
-            className={clsx("surface-card span-6", styles.card)}
+            className={clsx(
+              "surface-card span-6",
+              TONES[index % 4],
+              styles.card,
+            )}
             aria-labelledby={id}
           >
             <div className={clsx("flex col gap16", styles.text)}>

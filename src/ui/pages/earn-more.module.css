@@ -10,13 +10,13 @@
   min-width: 0;
 }
 
-/* The image sits in a soft mint frame, like the approved design. */
+/* The image sits in a light frame on the card's tone. */
 .art {
   display: grid;
   place-items: center;
   aspect-ratio: 13 / 9;
   border-radius: 0.75rem;
-  background: var(--color-success-surface);
+  background: #ffffff8c;
   overflow: hidden;
 }
 

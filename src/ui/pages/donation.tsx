@@ -70,7 +70,7 @@ export function Donation(): ReactNode {
           <section
             key={charity.id}
             className={clsx(
-              "surface-card is-mint flex align-center gap24 wrap",
+              "surface-card is-lilac flex align-center gap24 wrap",
               styles.ongoing,
             )}
             aria-label={`Ongoing donation to ${charity.name}`}

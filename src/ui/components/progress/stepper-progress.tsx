@@ -15,12 +15,12 @@ import WaitingIcon from "~/images/icons/circle-empty.svg?react";
 
 import styles from "./stepper-progress.module.css";
 
-// Done and current steps use the mint ink (3:1 or more on cards in both
-// themes); a failed step uses the danger ink; later steps use the control line.
+// Done and current steps use the ink (3:1 or more on cards in both themes); a
+// failed step uses the danger ink; later steps use the control line.
 const StatusColor = {
-  pending: "var(--color-mint-ink)",
+  pending: "var(--color-ink)",
   error: "var(--color-danger-ink)",
-  success: "var(--color-mint-ink)",
+  success: "var(--color-ink)",
 };
 
 const Connector = styled(StepConnector)(

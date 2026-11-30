@@ -14,7 +14,7 @@ const MuiLinearProgress = withStyles(() => ({
   },
   bar: {
     borderRadius: 12,
-    backgroundColor: "var(--color-mint-ink)",
+    backgroundColor: "var(--color-ink)",
   },
 }))(LinearProgress);
 

@@ -1,12 +1,12 @@
 /* Step markers keep 3:1 against the card in both themes (ADR 0003). */
 .pending rect,
 .success rect {
-  stroke: var(--color-mint-ink);
+  stroke: var(--color-ink);
 }
 
 .pending circle,
 .success circle {
-  fill: var(--color-mint-ink);
+  fill: var(--color-ink);
 }
 
 .pending path,

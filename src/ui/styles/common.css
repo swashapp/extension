@@ -66,7 +66,8 @@
   }
 }
 
-/* Card colours: mint is money and done, lilac is selected, yellow needs you. */
+/* Card colours: mint is money and done, lilac is selected, yellow needs you.
+   Feature cards may also use a brand tone (ADR 0007). */
 .surface-card.is-mint {
   background: var(--color-mint);
   color: var(--color-mint-ink);
@@ -80,6 +81,57 @@
 .surface-card.is-attn {
   background: var(--color-warning-surface);
   color: var(--color-warning-ink);
+}
+
+.surface-card.is-yellow {
+  background: var(--color-yellow);
+}
+
+.surface-card.is-lilac {
+  background: var(--color-purple);
+}
+
+.surface-card.is-lime {
+  background: var(--color-soft-yellow);
+}
+
+/* Coloured cards keep the light theme's ink and controls in both themes, so
+   text and buttons on them stay dark. */
+.surface-card:is(
+    .is-mint,
+    .is-select,
+    .is-attn,
+    .is-yellow,
+    .is-lilac,
+    .is-lime
+  ) {
+  --color-ink: var(--color-jet-black);
+  --color-muted: #3d4440;
+  --color-surface: var(--color-white);
+  --color-layer: #ffffff8c;
+  --color-line: #1414142e;
+  --color-control-line: #565e59;
+  --color-focus: #684087;
+  --color-action: var(--color-jet-black);
+  --color-action-text: var(--color-white);
+  --color-action-hover: #303a34;
+}
+
+.surface-card:is(.is-yellow, .is-lilac, .is-lime) {
+  color: var(--color-ink);
+}
+
+[data-theme="dark"]
+  .surface-card:is(
+    .is-mint,
+    .is-select,
+    .is-attn,
+    .is-yellow,
+    .is-lilac,
+    .is-lime
+  )
+  a {
+  color: inherit;
 }
 
 /* Page board: one column, then 12 columns from 64rem (ADR 0002). */

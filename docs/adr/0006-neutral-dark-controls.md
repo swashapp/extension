@@ -1,9 +1,9 @@
 # 0006: Use neutral greys and a neutral control outline in dark theme
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-11-30
 - **Supersedes:** [0005](0005-neutral-dark-theme.md)
-- **Superseded by:** None
+- **Superseded by:** [0007](0007-brand-colour-fields.md)
 
 ## Context
 
