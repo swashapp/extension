@@ -33,7 +33,7 @@ must keep working.
       gutters, spacing, radii, separator and shadow values, 160 ms hover
       motion, and readable version text, per
       [ADR 0003](adr/0003-website-design-system.md).
-- [ ] **2. Regroup.** Structure only; new parts follow ADR 0003, and page
+- [x] **2. Regroup.** Structure only; new parts follow ADR 0003, and page
       visuals wait for step 4. One commit each:
   - [x] **2a. Account.** The Settings tabs become an Account page: a phone
         verification card, a "Sign-in and backup" card with one row and one
@@ -48,7 +48,7 @@ must keep working.
         (Earnings, Withdrawals, Referral bonuses, Donations, Offers) in
         `?tab=`. The Withdraw card's Crypto and Gift card tabs use `?tab=` too;
         unused vouchers move into the Gift card tab.
-  - [ ] **2d. Invite friends.** The three campaign tabs and their banner become
+  - [x] **2d. Invite friends.** The three campaign tabs and their banner become
         one "Ways to earn" card.
 - [ ] **3. Layout limits and shared controls.** Content width, field and
       button widths, column limits, and fixed pixel blocks. Bring the shared
@@ -89,7 +89,8 @@ the "Ask Swash not to share my data" link, and Ads gains "Sites without ads".
 The shared remove button is now a real button with readable text, and field
 labels use the muted colour. Step 2c is committed: History and Withdraw keep their
 tab in `?tab=` through reload, Back, Forward, and links, and the shared tabs
-now report the right selected tab to assistive technology. Dialogs reuse the shared popup, which still lacks
+now report the right selected tab to assistive technology. Step 2d is committed:
+the three referral campaigns sit in one "Ways to earn" card. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -118,7 +119,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Build step 2 as commits 2a to 2d, then stop for owner review.
+1. Owner review of step 2, then start step 3.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper

@@ -35,31 +35,6 @@
   color: var(--color-grey);
 }
 
-.banner {
-  color: var(--color-jet-black);
-  height: unset !important;
-}
-
-.banner.banner1 {
-  --color: var(--color-lightest-grey);
-}
-
-.banner.banner2 {
-  --color: var(--color-soft-green);
-}
-
-.banner.banner3 {
-  --color: var(--color-purple);
-}
-
-.image {
-  width: 80%;
-  max-width: 250px;
-  height: auto;
-
-  margin: auto;
-}
-
 .referrals {
   width: 1000px;
 }
@@ -110,6 +85,48 @@
   margin-left: 9px;
 }
 
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.way {
+  align-items: flex-start;
+}
+
+.wayTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.wayText {
+  max-width: 65ch;
+  color: var(--color-muted);
+}
+
+.more,
+.more:hover {
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.more:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 /* Dark theme */
 
 [data-theme="dark"] .icon {
@@ -118,15 +135,6 @@
 
 [data-theme="dark"] .next path {
   stroke: var(--color-light-grey);
-}
-
-[data-theme="dark"] .banner1 {
-  --color: var(--color-jet-black);
-  color: var(--color-light-grey);
-}
-
-[data-theme="dark"] .banner1 .image {
-  mix-blend-mode: difference;
 }
 
 [data-theme="dark"] .links tr:hover td {
@@ -138,29 +146,6 @@
 @media only screen and (max-width: 1439px) {
   .main {
     flex-direction: column !important;
-  }
-
-  .banner {
-    height: 288px !important;
-    flex-direction: row-reverse !important;
-  }
-
-  .banner > div {
-    width: 50% !important;
-  }
-
-  .banner > div > div {
-    width: 302px !important;
-  }
-
-  .banner > div > a {
-    width: 204px;
-  }
-
-  .image {
-    height: 208px;
-    width: auto;
-    max-width: unset;
   }
 }
 
@@ -192,21 +177,6 @@
   .header {
     flex-wrap: wrap;
     gap: 32px;
-  }
-
-  .banner {
-    height: unset !important;
-    flex-direction: column !important;
-  }
-
-  .banner > div,
-  .banner > div > div {
-    width: 100% !important;
-  }
-
-  .banner > div > a {
-    width: 204px;
-    margin: auto;
   }
 
   .box {

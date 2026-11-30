@@ -29,19 +29,15 @@ import { IconButton } from "@/ui/components/icon-button/icon-button";
 import { CopyEndAdornment } from "@/ui/components/input/end-adornments/copy-end-adornment";
 import { Input } from "@/ui/components/input/input";
 import { Label } from "@/ui/components/label/label";
+import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
-import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { NumericSection } from "@/ui/components/numeric-section/numeric-section";
 import { PageHeader } from "@/ui/components/page-header/page-header";
 import { showPopup } from "@/ui/components/popup/popup";
-import { PunchedBox } from "@/ui/components/punched-box/punched-box";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { BalanceInitValue, purgeNumber } from "@/utils/string.util";
 import NextIcon from "~/images/icons/arrow-1.svg?react";
-import CalendarIcon from "~/images/icons/calendar.svg?react";
-import ClockIcon from "~/images/icons/clock.svg?react";
-import MoneyIcon from "~/images/icons/money.svg?react";
 
 import styles from "./invite-friends.module.css";
 
@@ -396,10 +392,28 @@ function ReferralShare(props: { progress: number }) {
   );
 }
 
+// The three referral campaigns, shown together instead of behind tabs.
+const WAYS_TO_EARN = [
+  {
+    title: "Revenue sharing",
+    text: "Revenue-sharing for you and your friends. Check out the link below for a detailed breakdown on how it all works.",
+    url: WEBSITE_URLs.invite,
+  },
+  {
+    title: "Monthly prize",
+    text: "Be in to win the monthly 2000 SWASH prize for making the most referrals this month!",
+    url: SUPPORT_URLS.monthlyReferral,
+  },
+  {
+    title: "Limited campaigns",
+    text: "When a Limited campaign is live, you can read about the terms and how to get involved here. Until then, be sure to make the most of the Monthly and Revenue-Sharing campaigns!",
+    url: SUPPORT_URLS.limitedReferral,
+  },
+];
+
 export function InviteFriends(): ReactNode {
   const { safeRun } = useErrorHandler();
 
-  const [tab, setTab] = useState<number>(0);
   const [rewards, setRewards] = useState<string>(BalanceInitValue);
   const [summary, setSummary] = useState<ReferralSummaryRes>({
     registrations: 0,
@@ -429,132 +443,62 @@ export function InviteFriends(): ReactNode {
     [summary.default_link?.code],
   );
 
-  const tabs = useMemo(() => {
-    return [
-      {
-        label: (
-          <div className={"flex row gap4 center"}>
-            <MoneyIcon />
-            <p className={"bold"}>Revenue-sharing</p>
-          </div>
-        ),
-        content: (
-          <div className={"flex col gap16"}>
-            <div className={"flex col gap32"}>
-              <div className={"flex justify-between"}>
-                <p>Selected sharing percentage:</p>
-                <div
-                  className={"flex align-center gap4 pointer"}
-                  onClick={() => {
-                    showPopup({
-                      closable: false,
-                      closeOnBackDropClick: true,
-                      size: "custom",
-                      content: (
-                        <ReferralLinks onDefaultChange={updateSummary} />
-                      ),
-                    });
-                  }}
-                >
-                  {summary.default_link ? (
-                    <>
-                      <p className={clsx("bold")}>
-                        Choose another percentage pair
-                      </p>
-                      <NextIcon className={clsx("rotate90", styles.next)} />
-                    </>
-                  ) : (
-                    <>
-                      <p className={clsx("bold", styles.create)}>
-                        Create or set your referral link
-                      </p>
-                      <NextIcon
-                        className={clsx("rotate90", styles.next, styles.first)}
-                      />
-                    </>
-                  )}
-                </div>
-              </div>
-              <ReferralShare
-                progress={summary.default_link?.referral_share || 0}
-              />
-            </div>
-            <div className={"flex justify-between"}>
-              <p>
-                You:{" "}
-                <span className={"bold"}>
-                  {summary.default_link?.referral_share || 0}
-                </span>
-              </p>
-              <p>
-                Your referee:{" "}
-                <span className={"bold"}>
-                  {summary.default_link?.referral_share
-                    ? 100 - summary.default_link?.referral_share
-                    : 0}
-                </span>
-              </p>
+  const sharing = useMemo(
+    () => (
+      <div className={"flex col gap16"}>
+        <div className={"flex col gap32"}>
+          <div className={"flex justify-between"}>
+            <p>Selected sharing percentage:</p>
+            <div
+              className={"flex align-center gap4 pointer"}
+              onClick={() => {
+                showPopup({
+                  closable: false,
+                  closeOnBackDropClick: true,
+                  size: "custom",
+                  content: <ReferralLinks onDefaultChange={updateSummary} />,
+                });
+              }}
+            >
+              {summary.default_link ? (
+                <>
+                  <p className={clsx("bold")}>Choose another percentage pair</p>
+                  <NextIcon className={clsx("rotate90", styles.next)} />
+                </>
+              ) : (
+                <>
+                  <p className={clsx("bold", styles.create)}>
+                    Create or set your referral link
+                  </p>
+                  <NextIcon
+                    className={clsx("rotate90", styles.next, styles.first)}
+                  />
+                </>
+              )}
             </div>
           </div>
-        ),
-      },
-      {
-        label: (
-          <div className={"flex row gap4 center"}>
-            <CalendarIcon />
-            <p className={"bold"}>Monthly</p>
-          </div>
-        ),
-        content: (
+          <ReferralShare progress={summary.default_link?.referral_share || 0} />
+        </div>
+        <div className={"flex justify-between"}>
           <p>
-            Be in to win the monthly 2000 SWASH prize for making the most
-            referrals this month!
+            You:{" "}
+            <span className={"bold"}>
+              {summary.default_link?.referral_share || 0}
+            </span>
           </p>
-        ),
-      },
-      {
-        label: (
-          <div className={"flex row gap4 center"}>
-            <ClockIcon />
-            <p className={"bold"}>Limited</p>
-          </div>
-        ),
-        content: (
           <p>
-            When a Limited campaign is live, you can read about the terms and
-            how to get involved here. Until then, be sure to make the most of
-            the Monthly and Revenue-Sharing campaigns!
+            Your referee:{" "}
+            <span className={"bold"}>
+              {summary.default_link?.referral_share
+                ? 100 - summary.default_link?.referral_share
+                : 0}
+            </span>
           </p>
-        ),
-      },
-    ];
-  }, [summary.default_link, updateSummary]);
-
-  const banner = useMemo(() => {
-    if (tab === 0)
-      return {
-        className: styles.banner1,
-        image: "/images/misc/referral-share.webp",
-        title: "Revenue-sharing for you and your friends",
-        text: "Check out the link below for a detailed breakdown on how it all works.",
-        button: WEBSITE_URLs.invite,
-      };
-    if (tab === 1)
-      return {
-        className: styles.banner2,
-        image: "/images/misc/cup.webp",
-        title: "Win 2000 SWASH for the most monthly referrals",
-        text: "Bring the most new users in a month, you’ll receive a 2000 SWASH prize!",
-        button: SUPPORT_URLS.monthlyReferral,
-      };
-    return {
-      className: styles.banner3,
-      image: "/images/misc/thumbs-up.webp",
-      title: "Time-capped referrals, limited time",
-      text: "Earn for every successful referral that you bring to Swash within live campaigns!",
-      button: SUPPORT_URLS.limitedReferral,
-    };
-  }, [tab]);
+        </div>
+      </div>
+    ),
+    [summary.default_link, updateSummary],
+  );
 
   return (
     <>
@@ -601,7 +545,7 @@ export function InviteFriends(): ReactNode {
                   your % and earn endlessly when your friends earn!
                 </p>
               </div>
-              <MultiTabView tabs={tabs} onTabChange={setTab} />
+              {sharing}
             </div>
             <Input
               name={"referral"}
@@ -662,31 +606,32 @@ export function InviteFriends(): ReactNode {
               </EmailShareButton>
             </div>
           </div>
-          <PunchedBox
-            className={clsx(
-              "flex col col-10 gap24 card38",
-              styles.banner,
-              banner.className,
-            )}
-          >
-            <img className={styles.image} src={banner.image} alt={""} />
-            <div className={"flex col gap24"}>
-              <div className={"flex col gap16"}>
-                <p className={"subHeader2"}>{banner.title}</p>
-                <p>{banner.text}</p>
-              </div>
-              <Button
-                text={"Learn More"}
-                className={"full-width-button"}
-                link={{
-                  url: banner.button,
-                  external: true,
-                  newTab: true,
-                }}
-              />
-            </div>
-          </PunchedBox>
         </div>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"invite-ways"}
+        >
+          <h2 id={"invite-ways"} className={"card-title"}>
+            Ways to earn
+          </h2>
+          <ul className={styles.ways}>
+            {WAYS_TO_EARN.map((way) => (
+              <li key={way.title} className={clsx("flex col gap4", styles.way)}>
+                <h3 className={styles.wayTitle}>{way.title}</h3>
+                <p className={styles.wayText}>{way.text}</p>
+                <Link
+                  url={way.url}
+                  external
+                  newTab
+                  className={styles.more}
+                  ariaLabel={`Learn more about ${way.title.toLowerCase()}`}
+                >
+                  Learn more
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </>
   );
