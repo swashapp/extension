@@ -65,7 +65,7 @@ import VoucherIcon from "~/images/icons/voucher.svg?react";
 
 import styles from "./earnings.module.css";
 
-function AvailableToVerifiedUser() {
+function AvailableToVerifiedUser(onVerify: () => void) {
   showPopup({
     closable: false,
     closeOnBackDropClick: false,
@@ -73,6 +73,7 @@ function AvailableToVerifiedUser() {
     content: (
       <VerifiedUsersOnly
         header={"Get verified to Withdraw!"}
+        onVerify={onVerify}
         body={
           <>
             Withdrawal is only available for verified Swash members.
@@ -231,7 +232,7 @@ function WithdrawCrypto({
 
   // Show amount, fee, network and address before anything is sent (R11).
   const onClickReview = () => {
-    if (!account.is_verified) return AvailableToVerifiedUser();
+    if (!account.is_verified) return AvailableToVerifiedUser(openPhone);
     if (!network || !token) return;
 
     openDialog(
@@ -253,6 +254,16 @@ function WithdrawCrypto({
     minAmount: string;
   }>();
 
+  const openPhone = () =>
+    openDialog(
+      <PhoneDialog
+        current={account.phone}
+        canVerify={!!verifyThreshold?.canVerify}
+        verifyThreshold={verifyThreshold?.minAmount || ""}
+      />,
+      PHONE_DIALOG_TITLE,
+    );
+
   useEffect(() => {
     if (account.is_verified || verifyThreshold) return;
     safeRun(async () => {
@@ -270,16 +281,7 @@ function WithdrawCrypto({
           <Button
             text={"Verify phone"}
             color={ButtonColors.SECONDARY}
-            onClick={() =>
-              openDialog(
-                <PhoneDialog
-                  current={account.phone}
-                  canVerify={!!verifyThreshold?.canVerify}
-                  verifyThreshold={verifyThreshold?.minAmount || ""}
-                />,
-                PHONE_DIALOG_TITLE,
-              )
-            }
+            onClick={openPhone}
           />
         </div>
       )}

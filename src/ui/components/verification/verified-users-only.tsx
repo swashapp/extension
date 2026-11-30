@@ -1,13 +1,14 @@
 import { ReactNode } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
-import { DASHBOARD_PATHS } from "@/paths";
 import { Button } from "@/ui/components/button/button";
 import { closePopup } from "@/ui/components/popup/popup";
 
 export function VerifiedUsersOnly(props: {
   header: string;
   body: ReactNode;
+  // Starts phone verification, the check that unlocks withdrawal.
+  onVerify: () => void;
 }): ReactNode {
   return (
     <>
@@ -23,13 +24,7 @@ export function VerifiedUsersOnly(props: {
             closePopup();
           }}
         />
-        <Button
-          text={"Verify"}
-          link={{ url: DASHBOARD_PATHS.settings }}
-          onClick={() => {
-            closePopup();
-          }}
-        />
+        <Button text={"Verify"} onClick={props.onVerify} />
       </div>
     </>
   );

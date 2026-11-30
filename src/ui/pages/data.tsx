@@ -119,7 +119,7 @@ export function Data(): ReactNode {
                 <DataAccordion
                   key={`item-${item.id}`}
                   item={item}
-                  delay={delay}
+                  delayMinutes={delay}
                   removeMessage={removeMessage}
                 />
               ))}

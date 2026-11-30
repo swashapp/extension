@@ -56,11 +56,12 @@ const StyledAccordionDetails = styled(AccordionDetails)(() => ({
 
 export function DataAccordion({
   item,
-  delay,
+  delayMinutes,
   removeMessage,
 }: {
   item: MessageRecord;
-  delay: number;
+  // The send delay preference, in minutes as the Your data page shows it.
+  delayMinutes: number;
   removeMessage: (record: MessageRecord) => void;
 }) {
   const [hide, setHide] = useState<boolean>(false);
@@ -110,9 +111,7 @@ export function DataAccordion({
                 </div>
                 <div className="flex col">
                   <p>{host}</p>
-                  <p
-                    className={clsx("flex align-center smaller", styles.title)}
-                  >
+                  <p className={clsx("flex align-center small", styles.title)}>
                     {message.header.module}
                   </p>
                 </div>
@@ -127,7 +126,8 @@ export function DataAccordion({
             <div className={styles.progress}>
               <TimeProgressBar
                 start={item.timestamp}
-                end={item.timestamp + delay}
+                // The timestamp is in milliseconds (R02).
+                end={item.timestamp + delayMinutes * 60000}
                 onEnd={onEnd}
               />
             </div>

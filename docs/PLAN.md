@@ -1,6 +1,6 @@
 # Active Project Plan
 
-- **Status:** Dashboard redesign in progress
+- **Status:** Dashboard redesign built; awaiting owner review
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md)
@@ -97,9 +97,12 @@ must keep working.
         Remove the unused `PageHeader` component after the last page.
 - [x] **5. Profile collection.** The Wallet reminder, the Account dot and
       "N left", a skippable "About you" onboarding step, and landing on Wallet.
-- [ ] **6. Bugs.** Collected-data rows that vanish after about 0.2 s
-      (`data-accordion.tsx`), and the "Verify" link that opens Account instead
-      of phone verification (`verified-users-only.tsx`).
+- [x] **6. Bugs.** Collected-data rows that vanish after about 0.2 s
+      (`data-accordion.tsx`): the send delay is in minutes but was added to a
+      millisecond timestamp; convert it before use. The "Verify" button in the
+      "Get verified to Withdraw!" dialog links to Account instead of starting
+      phone verification (`verified-users-only.tsx`): open the phone
+      verification dialog instead.
 
 ## Verification
 
@@ -198,7 +201,15 @@ get a skippable "About you" step before "Congratulations", built on the same
 questions component, and onboarding and the v3 upgrade now land on Wallet.
 The new-tab page and the SDK still open Profile; both are out of scope. The
 "About you" text, "Why Swash asks", and the reminder line are drafts for owner
-review. Dialogs reuse the shared popup, which still lacks
+review.
+
+Step 6 is committed. Collected-data rows now stay for the chosen send delay:
+the delay is in minutes and was added to a millisecond timestamp, so rows
+ended about 2 ms after they were collected (R02). The "Verify" button in the
+"Get verified to Withdraw!" dialog now opens phone verification instead of
+linking to Account. Both fixes have a harness check that fails before the fix
+and passes after it. The rows, now visible, use 14 px labels and token colours
+for their progress bars. All six steps are built. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -227,7 +238,9 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 5, then start step 6.
+1. Owner review of the whole redesign on `feat/dashboard-redesign`, including
+   the draft copy listed above, then a check in a loaded extension with a
+   test account before merging.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
