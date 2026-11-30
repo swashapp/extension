@@ -34,6 +34,11 @@
   --color-focus: #684087;
   --shadow-float: 0 12px 32px #14141418;
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Status chips use the same pairs in both themes, as on the website. */
+  --color-success-surface: #dcf3df;
+  --color-success-ink: #19472b;
+  --color-warning-surface: #faf0b9;
+  --color-warning-ink: #585018;
 
   --font-title-name: Space Grotesk, sans-serif;
   --font-body-name: Space Grotesk, sans-serif;
@@ -164,6 +169,17 @@ em {
   font-weight: 600;
   line-height: 120%;
   letter-spacing: -0.64px;
+}
+
+/* Card title role from the website design system: 20px, 600, 1.25. */
+.card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  color: inherit;
 }
 
 .subHeader2 {

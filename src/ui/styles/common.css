@@ -41,6 +41,21 @@
   transform: rotate(-90deg);
 }
 
+/* Card surface from the website design system (ADR 0003). */
+.surface-card {
+  box-sizing: border-box;
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .surface-card {
+    padding: 1.5rem;
+  }
+}
+
 .card28 {
   padding: 28px;
 }

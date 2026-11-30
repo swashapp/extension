@@ -16,7 +16,6 @@ import { ButtonColors } from "@/enums/button.enum";
 import { CloudServices } from "@/enums/cloud.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
-import { DASHBOARD_PATHS, WEBSITE_URLs } from "@/paths";
 import { GetMergeHistoryRes } from "@/types/api/account.type";
 import { GetIpLocationRes } from "@/types/api/ip.type";
 import { MultiPageRef } from "@/types/ui.type";
@@ -26,11 +25,9 @@ import { RestoreMenu } from "@/ui/components/backup-restore/restore-menu";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
-import { TextEndAdornment } from "@/ui/components/input/end-adornments/text-end-adornment";
 import { Input } from "@/ui/components/input/input";
 import { PhoneInput } from "@/ui/components/input/phone-input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
-import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { PageHeader } from "@/ui/components/page-header/page-header";
 import { closePopup, showPopup } from "@/ui/components/popup/popup";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
@@ -41,7 +38,9 @@ import { WaitForDone } from "@/ui/components/wait-for-done/wait-for-done";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { getLegacyWallet } from "@/utils/backup.util";
+import { getAppVersion } from "@/utils/browser.util";
 import { isValidPassword, isValidPhoneNumber } from "@/utils/validator.util";
+import CopyIcon from "~/images/icons/copy.svg?react";
 import DragNDropIcon from "~/images/icons/drag-n-drop.svg?react";
 import FileIcon from "~/images/icons/file.svg?react";
 import InfoIcon from "~/images/icons/hexagon-info.svg?react";
@@ -408,22 +407,156 @@ function MergeAccount() {
   );
 }
 
-export function Settings(): ReactNode {
-  const { safeRun } = useErrorHandler();
-  const { account } = useContext(DashboardContext);
+function DialogFooter({ children }: { children?: ReactNode }) {
+  return (
+    <div className={clsx("flex wrap gap12", styles.footer)}>
+      {children}
+      <Button
+        text={"Close"}
+        color={ButtonColors.SECONDARY}
+        onClick={() => closePopup()}
+      />
+    </div>
+  );
+}
 
-  const [canVerify, setCanVerify] = useState<boolean>(false);
-  const [verifyThreshold, setVerifyThreshold] = useState<string>("");
-  const [phone, setPhone] = useState<string>("");
-  const [phoneIsValid, setPhoneIsValid] = useState<boolean>(false);
-  const [country, setCountry] = useState<string>("");
-  const [edit, setEdit] = useState<boolean>(false);
+function BackupDialog() {
+  const { safeRun } = useErrorHandler();
+
   const [privateKey, setPrivateKey] = useState<string>("");
+  const [loading, setLoading] = useState<string>("");
+
+  // The private key is loaded only while this dialog is open.
+  useEffect(() => {
+    safeRun(async () => {
+      setPrivateKey(await helper("wallet").get());
+    });
+  }, [safeRun]);
+
+  const upload = useCallback(
+    (service: CloudServices, name: string) => {
+      safeRun(
+        async () => {
+          setLoading(name);
+          await helper("backup").uploadToCloud(service);
+          toastMessage(
+            "success",
+            SystemMessage.SUCCESSFULLY_UPLOAD_BACKUP_FILE,
+          );
+        },
+        {
+          failure: () => {
+            toastMessage("error", SystemMessage.FAILED_UPLOAD_BACKUP_FILE);
+          },
+          finally: () => {
+            setLoading("");
+          },
+        },
+      );
+    },
+    [safeRun],
+  );
+
+  return (
+    <div className={clsx("flex col gap24", styles.dialog)}>
+      <h2 className={"card-title"}>Back up your account</h2>
+      <p>
+        Don’t forget to download your settings to make sure you can access your
+        account on other devices or browsers.
+      </p>
+      <p>
+        If you lose access but don’t have this in a safe place, then you won’t
+        be able to access your wallet. Think of this like a password. Do not
+        share your private key or saved file with anyone and make sure to store
+        it securely offline.
+      </p>
+      <div className={"flex gap12 wrap"}>
+        <BackupOption
+          text={"Local File"}
+          icon={<FileIcon className={styles.icon} />}
+          type={2}
+          onClick={() => {
+            safeRun(async () => {
+              await helper("backup").download();
+              toastMessage(
+                "success",
+                SystemMessage.SUCCESSFULLY_CREATE_BACKUP_FILE,
+              );
+            });
+          }}
+        />
+        <BackupOption
+          text={"Dropbox"}
+          icon={<DropboxIcon className={styles.icon} />}
+          type={2}
+          loading={loading === "Dropbox"}
+          onClick={() => upload(CloudServices.DROPBOX, "Dropbox")}
+        />
+        <BackupOption
+          text={"Google Drive"}
+          icon={<GoogleDriveIcon className={styles.icon} width={27} />}
+          type={2}
+          loading={loading === "Google Drive"}
+          onClick={() => upload(CloudServices.GOOGLE_DRIVE, "Google Drive")}
+        />
+        <CopyToClipboard text={privateKey}>
+          <BackupOption
+            text={"Copy private key"}
+            icon={<DragNDropIcon className={styles.icon} />}
+            type={2}
+            onClick={
+              privateKey
+                ? () => {
+                    toastMessage(
+                      "success",
+                      SystemMessage.SUCCESSFULLY_COPIED_PRIVATE_KEY,
+                    );
+                  }
+                : undefined
+            }
+          />
+        </CopyToClipboard>
+      </div>
+      <DialogFooter />
+    </div>
+  );
+}
+
+function QrDialog() {
+  const { safeRun } = useErrorHandler();
+  const [privateKey, setPrivateKey] = useState<string>("");
+
+  // The private key is loaded only while this dialog is open.
+  useEffect(() => {
+    safeRun(async () => {
+      setPrivateKey(await helper("wallet").get());
+    });
+  }, [safeRun]);
+
+  return (
+    <div className={clsx("flex col gap24", styles.dialog)}>
+      <h2 className={"card-title"}>Mobile app login</h2>
+      <p>
+        Logging in with the Swash mobile app? Scan the QR code below to sync
+        your devices.
+      </p>
+      <p>
+        This QR code is your private key. Anyone who scans it can open your
+        account. Do not share it or take a screenshot.
+      </p>
+      {privateKey ? (
+        <QRCode value={privateKey} className={styles.qr} />
+      ) : (
+        <WaitingProgressBar />
+      )}
+      <DialogFooter />
+    </div>
+  );
+}
+
+function PasswordDialog({ email }: { email: string }) {
   const [masterPass, setMasterPass] = useState<string>("");
   const [confirmMasterPass, setConfirmMasterPass] = useState<string>("");
-  const [deviceId, setDeviceId] = useState<string>("");
-
-  const [loading, setLoading] = useState<string>("");
 
   const isPasswordValid = useMemo(
     () => masterPass === confirmMasterPass && isValidPassword(masterPass),
@@ -436,365 +569,333 @@ export function Settings(): ReactNode {
         closable: false,
         closeOnBackDropClick: true,
         size: "custom",
-        content: <SetPassword email={account.email} password={masterPass} />,
+        content: <SetPassword email={email} password={masterPass} />,
       });
     }
-  }, [account.email, isPasswordValid, masterPass]);
+  }, [email, isPasswordValid, masterPass]);
+
+  return (
+    <div className={clsx("flex col gap24", styles.dialog)}>
+      <h2 className={"card-title"}>Change master password</h2>
+      <Input
+        type={"password"}
+        label={"Master password"}
+        placeholder={"Enter your master password"}
+        value={masterPass}
+        onChange={(e) => {
+          setMasterPass(e.target.value);
+        }}
+      />
+      <Input
+        type={"password"}
+        label={"Confirm master password"}
+        placeholder={"Enter your master password again"}
+        value={confirmMasterPass}
+        onChange={(e) => {
+          setConfirmMasterPass(e.target.value);
+        }}
+        onKeyUp={(e) => {
+          if (e.key === "Enter") onSetPassword();
+        }}
+      />
+      <DialogFooter>
+        <Button
+          text={"Update"}
+          color={ButtonColors.PRIMARY}
+          disabled={!isPasswordValid}
+          onClick={onSetPassword}
+        />
+      </DialogFooter>
+    </div>
+  );
+}
+
+function PhoneDialog({
+  current,
+  canVerify,
+  verifyThreshold,
+}: {
+  current: string;
+  canVerify: boolean;
+  verifyThreshold: string;
+}) {
+  const { safeRun } = useErrorHandler();
+
+  const [country, setCountry] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [phoneIsValid, setPhoneIsValid] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!country)
-      safeRun(async () => {
-        const location = (await helper("cache").getData(
-          "location",
-        )) as GetIpLocationRes;
-        setCountry(location.country_code);
-      });
-  }, [country, safeRun]);
+    safeRun(async () => {
+      const location = (await helper("cache").getData(
+        "location",
+      )) as GetIpLocationRes;
+      setCountry(location.country_code);
+    });
+  }, [safeRun]);
+
+  return (
+    <div className={clsx("flex col gap24", styles.dialog)}>
+      <h2 className={"card-title"}>Phone verification</h2>
+      {canVerify ? (
+        <PhoneInput
+          label={"Phone number"}
+          value={phone}
+          country={country.toLocaleLowerCase()}
+          placeholder={current}
+          onChange={(phone) => {
+            setPhone(`+${phone}`);
+            setPhoneIsValid(isValidPhoneNumber(phone));
+          }}
+        />
+      ) : (
+        <div
+          className={clsx("bg-pink flex gap8 align-center round", styles.error)}
+        >
+          <InfoIcon />
+          <p className={"small"}>
+            You will be able to verify and withdraw when you have a minimum
+            balance of {verifyThreshold} $SWASH.
+          </p>
+        </div>
+      )}
+      <DialogFooter>
+        {canVerify ? (
+          <Button
+            text={"Verify phone"}
+            color={ButtonColors.PRIMARY}
+            disabled={!phoneIsValid}
+            onClick={() => {
+              showPopup({
+                closable: false,
+                closeOnBackDropClick: true,
+                size: "custom",
+                content: <VerifyMobile phone={phone} />,
+              });
+            }}
+          />
+        ) : null}
+      </DialogFooter>
+    </div>
+  );
+}
+
+function MergeDialog() {
+  return (
+    <div className={clsx("flex col gap24", styles.dialog, styles.wide)}>
+      <h2 className={"card-title"}>Merge older accounts</h2>
+      <p>
+        If you were a Swash user before 13 February 2025 and had multiple
+        accounts, you can use this feature to merge your old accounts with this
+        one. Doing so enables you to transfer your previous data and balances to
+        this version.
+      </p>
+      <div
+        className={clsx(
+          "bg-soft-yellow flex gap8 align-center round",
+          styles.warning,
+        )}
+      >
+        <InfoIcon />
+        <p className={"small"}>
+          Please note that in the new version, it is no longer possible to
+          create multiple accounts using a single email.
+        </p>
+      </div>
+      <p>
+        Use the options below to merge your accounts. If you merge an old
+        account, all important data will be transferred and your old account
+        will no longer be accessible through the previous version.
+      </p>
+      <MergeAccount />
+      <DialogFooter />
+    </div>
+  );
+}
+
+function openDialog(content: ReactNode) {
+  showPopup({
+    closable: false,
+    closeOnBackDropClick: true,
+    size: "custom",
+    content,
+  });
+}
+
+function AccountRow({
+  title,
+  text,
+  action,
+  onClick,
+}: {
+  title: string;
+  text: string;
+  action: string;
+  onClick: () => void;
+}) {
+  return (
+    <li className={clsx("flex align-center gap16", styles.row)}>
+      <div className={clsx("flex col gap4", styles.rowText)}>
+        <h3 className={styles.rowTitle}>{title}</h3>
+        <p className={styles.muted}>{text}</p>
+      </div>
+      <Button text={action} color={ButtonColors.SECONDARY} onClick={onClick} />
+    </li>
+  );
+}
+
+export function Settings(): ReactNode {
+  const { safeRun } = useErrorHandler();
+  const { account } = useContext(DashboardContext);
+
+  const [canVerify, setCanVerify] = useState<boolean>(false);
+  const [verifyThreshold, setVerifyThreshold] = useState<string>("");
+  const [deviceId, setDeviceId] = useState<string>("");
 
   useEffect(() => {
-    if (!privateKey)
-      safeRun(async () => {
-        setPrivateKey(await helper("wallet").get());
-      });
-  }, [privateKey, safeRun]);
+    safeRun(async () => {
+      const { result, minAmount } =
+        await helper("payment").getVerifyThreshold();
+      setCanVerify(result);
+      setVerifyThreshold(minAmount);
+    });
+  }, [safeRun]);
 
   useEffect(() => {
-    if (!verifyThreshold) {
-      safeRun(async () => {
-        const { result, minAmount } =
-          await helper("payment").getVerifyThreshold();
-        setCanVerify(result);
-        setVerifyThreshold(minAmount);
-      });
-    }
-  }, [safeRun, verifyThreshold]);
+    safeRun(async () => {
+      setDeviceId((await helper("cache").get("device_key")) as string);
+    });
+  }, [safeRun]);
 
-  useEffect(() => {
-    if (!privateKey)
-      safeRun(async () => {
-        setDeviceId((await helper("cache").get("device_key")) as string);
-      });
-  }, [privateKey, safeRun]);
-
-  const tabs = useMemo(() => {
-    return [
-      {
-        label: <p className={"bold"}>Your account settings</p>,
-        content: (
-          <div className={clsx("flex col gap32", styles.panel)}>
-            <p>
-              Don’t forget to download your settings to make sure you can access
-              your account on other devices or browsers.
-              <br />
-              <br />
-              If you lose access but don’t have this in a safe place, then you
-              won’t be able to access your wallet. Think of this like a
-              password. Do not share your private key or saved file with anyone
-              and make sure to store it securely offline.
-            </p>
-            <div className={"flex gap12 wrap"}>
-              <CopyToClipboard text={privateKey}>
-                <BackupOption
-                  text={"Copy private key"}
-                  icon={<DragNDropIcon className={styles.icon} />}
-                  type={2}
-                  onClick={() => {
-                    toastMessage(
-                      "success",
-                      SystemMessage.SUCCESSFULLY_COPIED_PRIVATE_KEY,
-                    );
-                  }}
-                />
-              </CopyToClipboard>
-              <BackupOption
-                text={"Local File"}
-                icon={<FileIcon className={styles.icon} />}
-                type={2}
-                onClick={() => {
-                  safeRun(async () => {
-                    await helper("backup").download();
-                    toastMessage(
-                      "success",
-                      SystemMessage.SUCCESSFULLY_CREATE_BACKUP_FILE,
-                    );
-                  });
-                }}
-              />
-              <BackupOption
-                text={"Dropbox"}
-                icon={<DropboxIcon className={styles.icon} />}
-                type={2}
-                loading={loading === "Dropbox"}
-                onClick={() => {
-                  safeRun(
-                    async () => {
-                      setLoading("Dropbox");
-                      await helper("backup").uploadToCloud(
-                        CloudServices.DROPBOX,
-                      );
-                      toastMessage(
-                        "success",
-                        SystemMessage.SUCCESSFULLY_UPLOAD_BACKUP_FILE,
-                      );
-                    },
-                    {
-                      failure: () => {
-                        toastMessage(
-                          "error",
-                          SystemMessage.FAILED_UPLOAD_BACKUP_FILE,
-                        );
-                      },
-                      finally: () => {
-                        setLoading("");
-                      },
-                    },
-                  );
-                }}
-              />
-              <BackupOption
-                text={"Google Drive"}
-                icon={<GoogleDriveIcon className={styles.icon} width={27} />}
-                type={2}
-                loading={loading === "Google Drive"}
-                onClick={() => {
-                  safeRun(
-                    async () => {
-                      setLoading("Google Drive");
-                      await helper("backup").uploadToCloud(
-                        CloudServices.GOOGLE_DRIVE,
-                      );
-                      toastMessage(
-                        "success",
-                        SystemMessage.SUCCESSFULLY_UPLOAD_BACKUP_FILE,
-                      );
-                    },
-                    {
-                      failure: () => {
-                        toastMessage(
-                          "error",
-                          SystemMessage.FAILED_UPLOAD_BACKUP_FILE,
-                        );
-                      },
-                      finally: () => {
-                        setLoading("");
-                      },
-                    },
-                  );
-                }}
-              />
-            </div>
-          </div>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Logging in</p>,
-        content: (
-          <div className={clsx("flex col gap32", styles.panel)}>
-            <p>
-              Logging in with the Swash mobile app? Scan the QR code below to
-              sync your devices.
-            </p>
-            {privateKey ? (
-              <QRCode value={privateKey} className={styles.qr} />
-            ) : (
-              <WaitingProgressBar />
-            )}
-          </div>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Account details</p>,
-        content: (
-          <div className={"flex col gap32"}>
-            <div className={clsx("flex gap32 align-start", styles.row)}>
-              <div className={"col-10"}>
-                <Input label={"Email"} value={account.email} disabled />
-              </div>
-              <div className={"flex col gap8 col-10"}>
-                {!edit ? (
-                  <>
-                    <Input
-                      label={"Phone number"}
-                      value={account.phone}
-                      contentEditable={false}
-                      disabled={!canVerify}
-                      onClick={() => setEdit(canVerify)}
-                    />
-                    {canVerify ? null : (
-                      <div
-                        className={clsx(
-                          "bg-pink flex gap8 align-center round",
-                          styles.error,
-                        )}
-                      >
-                        <InfoIcon />
-                        <p className={"small"}>
-                          You will be able to verify and withdraw when you have
-                          a minimum balance of {verifyThreshold} $SWASH.
-                        </p>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <PhoneInput
-                    label={"Phone number"}
-                    value={phone}
-                    country={country.toLocaleLowerCase()}
-                    placeholder={account.phone}
-                    onChange={(phone) => {
-                      setPhone(`+${phone}`);
-                      setPhoneIsValid(isValidPhoneNumber(phone));
-                    }}
-                    endAdornment={
-                      <TextEndAdornment
-                        text={"Update"}
-                        disabled={!phoneIsValid}
-                        onClick={() => {
-                          showPopup({
-                            closable: false,
-                            closeOnBackDropClick: true,
-                            size: "custom",
-                            content: <VerifyMobile phone={phone} />,
-                          });
-                        }}
-                      />
-                    }
-                  />
-                )}
-              </div>
-            </div>
-            <div className={clsx("flex gap32", styles.row)}>
-              <Input
-                type={"password"}
-                label={"Master password"}
-                placeholder={"Enter your master password"}
-                value={masterPass}
-                onChange={(e) => {
-                  setMasterPass(e.target.value);
-                }}
-              />
-              <Input
-                type={"password"}
-                label={"Confirm master password"}
-                placeholder={"Enter your master password again"}
-                value={confirmMasterPass}
-                onChange={(e) => {
-                  setConfirmMasterPass(e.target.value);
-                }}
-                onKeyUp={(e) => {
-                  if (e.key === "Enter") onSetPassword();
-                }}
-                endAdornment={
-                  <TextEndAdornment
-                    text={"Update"}
-                    disabled={!isPasswordValid}
-                    onClick={() => {
-                      onSetPassword();
-                    }}
-                  />
-                }
-              />
-            </div>
-            <div className={clsx("flex gap32", styles.row)}>
-              <div className={"col-10"}>
-                <Input label={"Device ID"} value={deviceId} disabled />
-              </div>{" "}
-              <div className={"col-10"} />
-            </div>
-          </div>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Merge accounts</p>,
-        content: (
-          <div className={"flex col gap32"}>
-            <div className={clsx("flex col gap32", styles.panel, styles.large)}>
-              <div className={"flex col gap16"}>
-                <p>
-                  If you were a Swash user before 13 February 2025 and had
-                  multiple accounts, you can use this feature to merge your old
-                  accounts with this one. Doing so enables you to transfer your
-                  previous data and balances to this version.
-                </p>
-                <div
-                  className={clsx(
-                    "bg-soft-yellow flex gap8 align-center round",
-                    styles.warning,
-                  )}
-                >
-                  <InfoIcon />
-                  <p className={"small"}>
-                    Please note that in the new version, it is no longer
-                    possible to create multiple accounts using a single email.
-                  </p>
-                </div>
-              </div>
-              <p>
-                Use the options below to merge your accounts. If you merge an
-                old account, all important data will be transferred and your old
-                account will no longer be accessible through the previous
-                version.
-              </p>
-            </div>
-            <MergeAccount />
-          </div>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Data & ads controls</p>,
-        content: (
-          <div className={clsx("flex col gap32", styles.panel)}>
-            <p>
-              Curious about your data?
-              <br />
-              <br />
-              Manage your data, undo ad site restrictions, and amend your domain
-              preferences at anytime via the data & ads control center.
-            </p>
-            <div className={clsx("flex gap12", styles.action)}>
-              <Button
-                text={`Do not share`}
-                color={ButtonColors.SECONDARY}
-                link={{
-                  url: WEBSITE_URLs.request,
-                  external: true,
-                  newTab: true,
-                }}
-              />
-              <Button
-                text={`Manage Preferences`}
-                color={ButtonColors.PRIMARY}
-                link={{ url: DASHBOARD_PATHS.data }}
-              />
-            </div>
-          </div>
-        ),
-      },
-    ];
-  }, [
-    account.email,
-    account.phone,
-    canVerify,
-    confirmMasterPass,
-    country,
-    deviceId,
-    edit,
-    isPasswordValid,
-    loading,
-    masterPass,
-    onSetPassword,
-    phone,
-    phoneIsValid,
-    privateKey,
-    safeRun,
-    verifyThreshold,
-  ]);
+  const openPhone = () =>
+    openDialog(
+      <PhoneDialog
+        current={account.phone}
+        canVerify={canVerify}
+        verifyThreshold={verifyThreshold}
+      />,
+    );
 
   return (
     <>
       <PageHeader />
-      <div className={"round bg-white card28"}>
-        <MultiTabView tabs={tabs} />
+      <div className={"flex col gap24"}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"account-phone"}
+        >
+          <div className={"flex align-center gap12 wrap"}>
+            <h2 id={"account-phone"} className={"card-title"}>
+              Phone verification
+            </h2>
+            <span
+              className={clsx(styles.chip, {
+                [styles.done]: account.is_verified,
+              })}
+            >
+              {account.is_verified ? "Verified" : "Not verified"}
+            </span>
+          </div>
+          <p className={styles.muted}>
+            {account.is_verified
+              ? "You can withdraw to crypto."
+              : "You need a verified phone to withdraw to crypto."}
+          </p>
+          <div className={"flex align-center gap16 wrap"}>
+            {account.phone ? <p>{account.phone}</p> : null}
+            <Button
+              text={account.is_verified ? "Change number" : "Verify phone"}
+              color={
+                account.is_verified
+                  ? ButtonColors.SECONDARY
+                  : ButtonColors.PRIMARY
+              }
+              onClick={openPhone}
+            />
+          </div>
+        </section>
+
+        <section
+          className={"surface-card flex col gap8"}
+          aria-labelledby={"account-access"}
+        >
+          <h2 id={"account-access"} className={"card-title"}>
+            Sign-in and backup
+          </h2>
+          <ul className={styles.rows}>
+            <AccountRow
+              title={"Backup"}
+              text={
+                "Save your private key so you can get back into your account on another browser."
+              }
+              action={"Back up"}
+              onClick={() => openDialog(<BackupDialog />)}
+            />
+            <AccountRow
+              title={"Mobile app login"}
+              text={"Scan a QR code with the Swash mobile app to log in there."}
+              action={"Show QR code"}
+              onClick={() => openDialog(<QrDialog />)}
+            />
+            <AccountRow
+              title={"Master password"}
+              text={
+                "It lets you into your Swash account on other browsers and devices."
+              }
+              action={"Change"}
+              onClick={() =>
+                openDialog(<PasswordDialog email={account.email} />)
+              }
+            />
+            <AccountRow
+              title={"Older accounts"}
+              text={
+                "Had a Swash account before 13 February 2025? Merge it into this one."
+              }
+              action={"Merge"}
+              onClick={() => openDialog(<MergeDialog />)}
+            />
+          </ul>
+        </section>
+
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"account-details"}
+        >
+          <h2 id={"account-details"} className={"card-title"}>
+            Account details
+          </h2>
+          <dl className={styles.details}>
+            <dt>Email</dt>
+            <dd>{account.email}</dd>
+            <dt>Wallet address</dt>
+            <dd className={"flex align-center gap8"}>
+              <span className={styles.wallet}>{account.wallet}</span>
+              <CopyToClipboard text={account.wallet}>
+                <button
+                  type={"button"}
+                  className={styles.copy}
+                  aria-label={"Copy wallet address"}
+                  onClick={() =>
+                    toastMessage(
+                      "success",
+                      SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
+                    )
+                  }
+                >
+                  <CopyIcon aria-hidden={true} />
+                </button>
+              </CopyToClipboard>
+            </dd>
+            <dt>Device ID</dt>
+            <dd>{deviceId}</dd>
+            <dt>Swash version</dt>
+            <dd>{getAppVersion()}</dd>
+          </dl>
+          <p className={clsx("small", styles.muted)}>
+            These cannot be changed.
+          </p>
+        </section>
       </div>
     </>
   );

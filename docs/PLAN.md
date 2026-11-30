@@ -33,11 +33,26 @@ must keep working.
       gutters, spacing, radii, separator and shadow values, 160 ms hover
       motion, and readable version text, per
       [ADR 0003](adr/0003-website-design-system.md).
-- [ ] **2. Regroup.** Settings becomes Account rows and dialogs; Data tabs
-      become cards on Your data; ad restriction moves to Ads; History and
-      Withdraw tabs move into the address; Invite friends tabs become one card.
-- [ ] **3. Layout limits.** Content width, field and button widths, column
-      limits, and fixed pixel blocks.
+- [ ] **2. Regroup.** Structure only; new parts follow ADR 0003, and page
+      visuals wait for step 4. One commit each:
+  - [x] **2a. Account.** The Settings tabs become an Account page: a phone
+        verification card, a "Sign-in and backup" card with one row and one
+        button each for backup, mobile app login, master password, and older
+        accounts, and an account details card. Each button opens a dialog. The
+        private key loads only when a dialog that needs it opens. The "Data &
+        ads controls" tab is removed. The route stays `/settings`.
+  - [ ] **2b. Your data and Ads.** The Data tabs become cards on Your data;
+        the "Do not share" link moves there. "Ad display restriction" moves to
+        Ads as "Sites without ads".
+  - [ ] **2c. Tabs in the address.** History shows five report types as tabs
+        (Earnings, Withdrawals, Referral bonuses, Donations, Offers) in
+        `?tab=`. The Withdraw card's Crypto and Gift card tabs use `?tab=` too;
+        unused vouchers move into the Gift card tab.
+  - [ ] **2d. Invite friends.** The three campaign tabs and their banner become
+        one "Ways to earn" card.
+- [ ] **3. Layout limits and shared controls.** Content width, field and
+      button widths, column limits, and fixed pixel blocks. Bring the shared
+      button, input, select, switch, dialog, and tab components to ADR 0003.
 - [ ] **4. Pages.** Bring each page in line with the approved design, one commit
       per page.
 - [ ] **5. Profile collection.** The Wallet reminder, the Account dot and
@@ -66,6 +81,12 @@ switch, and five-tab bar are in place, and the lit tab follows the address on
 all ten pages. Page bodies are unchanged except that their old title line moved
 to the shell. Steps 2 to 6 have not started.
 
+Step 2a is committed: Account replaces the Settings tabs with three cards and
+five dialogs, and the private key is read only when the backup or QR dialog
+opens. The row descriptions and the QR warning come from the approved design
+and need owner review. Dialogs reuse the shared popup, which still lacks
+Escape-to-close; step 3 fixes it.
+
 Step 1a brings the shell in line with the website design system. In the
 harness, 1,284 measurements at seven widths from 360 to 2560 px in both themes
 pass: text size and contrast, selected-state outlines, 44 px targets, gutters,
@@ -92,7 +113,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 1 and 1a, then start step 2.
+1. Build step 2 as commits 2a to 2d, then stop for owner review.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
