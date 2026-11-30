@@ -61,6 +61,41 @@ function sharpIcon(logo: string): string {
   return logo.replace(/([?&]sz=)64\b/, "$1128");
 }
 
+// A small JPEG copy of the last photo shown, for the Photo tile in
+// Customize. It lives in this page's local storage, about 10 KB.
+const PHOTO_THUMB = "newTabPhotoThumb";
+
+function readPhotoThumb(): string | undefined {
+  try {
+    return localStorage.getItem(PHOTO_THUMB) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function savePhotoThumb(source: string, done: (thumb: string) => void) {
+  const img = new Image();
+  img.onload = () => {
+    const [w, h] = [192, 120];
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const scale = Math.max(w / img.width, h / img.height);
+    const [dw, dh] = [img.width * scale, img.height * scale];
+    context.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    try {
+      const thumb = canvas.toDataURL("image/jpeg", 0.7);
+      localStorage.setItem(PHOTO_THUMB, thumb);
+      done(thumb);
+    } catch {
+      // Storage is full or blocked; the tile keeps its placeholder.
+    }
+  };
+  img.src = source;
+}
+
 // The illustrated scene follows the time of day (ADR 0011).
 type Period = "morning" | "afternoon" | "evening" | "night";
 
@@ -129,6 +164,9 @@ function App(): ReactNode {
 
   const [background, setBackground] = useState<string>("");
   const [image, setImage] = useState<ImageRecord>();
+  const [photoThumb, setPhotoThumb] = useState<string | undefined>(
+    readPhotoThumb,
+  );
   const [searchEngine, setSearchEngine] = useState<NewTabSearchEngine>();
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
   const [datetime, setDatetime] = useState<NewTabDateTime>();
@@ -330,6 +368,10 @@ function App(): ReactNode {
   }, [updateImage]);
 
   useEffect(() => {
+    if (image?.blob) savePhotoThumb(image.blob, setPhotoThumb);
+  }, [image]);
+
+  useEffect(() => {
     safeRun(async () => {
       const newtab = (await helper("preferences").get(
         "new_tab",
@@ -500,6 +542,7 @@ function App(): ReactNode {
       {customizing ? (
         <CustomizePanel
           background={background}
+          photoThumb={photoThumb}
           searchEngine={searchEngine}
           datetime={datetime}
           show={show}

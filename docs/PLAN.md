@@ -297,9 +297,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         script is now a classic `<head>` script (`public/theme-init.js`),
         and the theme context starts from it. It must not set
         `color-scheme`: Chrome then paints the ad iframe white.
-  - [ ] Customize: the Photo choice shows a photo, not a gradient. Owner
+  - [x] Customize: the Photo choice shows a photo, not a gradient. Owner
         chose a small copy of the last Unsplash photo the new tab showed
-        (kept in local storage), with a neutral sky until one exists.
+        (a 192×120 JPEG in the new tab's local storage, `newTabPhotoThumb`),
+        with a picture icon until one has been shown.
   - [x] Customize: search engines as square favicon-style logos in one row,
         with the name on hover or focus and the chosen name beside the
         heading. Icons come from the favicon service the shortcuts already
@@ -325,7 +326,7 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 
 - [ ] **18. Owner review, round 9b** (2026-12-01), sent mid-round:
 
-  - [ ] Photo background thumbnail is still a gradient (same as step 17).
+  - [x] Photo background thumbnail is still a gradient (done in step 17).
   - [ ] Invite friends: bring back a picture of how a referral bonus is
         shared, as motion or an illustration.
   - [ ] Redraw the SVG icons in the new design system.

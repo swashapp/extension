@@ -55,6 +55,7 @@ const PARTS: { key: keyof NewTabShow; label: string }[] = [
 // change shows at once. Escape or Done closes it.
 export function CustomizePanel({
   background,
+  photoThumb,
   searchEngine,
   datetime,
   show,
@@ -65,6 +66,7 @@ export function CustomizePanel({
   onClose,
 }: {
   background: string;
+  photoThumb?: string;
   searchEngine?: NewTabSearchEngine;
   datetime?: NewTabDateTime;
   show: NewTabShow;
@@ -153,9 +155,19 @@ export function CustomizePanel({
                 style={
                   item.value === "colour" && kind === "colour"
                     ? { background }
-                    : undefined
+                    : item.value === "photo" && photoThumb
+                      ? { backgroundImage: `url("${photoThumb}")` }
+                      : undefined
                 }
-              />
+              >
+                {item.value === "photo" && !photoThumb ? (
+                  <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+                    <rect x={3} y={5} width={18} height={14} rx={2.5} />
+                    <circle cx={9} cy={10} r={1.75} />
+                    <path d={"M4 17l5-5 4 4 2.5-2.5L20 17"} />
+                  </svg>
+                ) : null}
+              </span>
               <span className={styles.kindName}>{item.label}</span>
             </label>
           ))}

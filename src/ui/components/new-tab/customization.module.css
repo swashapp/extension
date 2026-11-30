@@ -128,8 +128,22 @@
     linear-gradient(180deg, #9fdcc4, #e9f7ef);
 }
 
+/* The last photo shown, or a picture icon until one has been shown. */
 .photo {
-  background: linear-gradient(135deg, #3f7a8a, #8a5fa8 55%, #d99a5b);
+  display: grid;
+  place-items: center;
+  background: var(--color-layer) center / cover no-repeat;
+  color: var(--color-muted);
+}
+
+.photo svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .colour {
