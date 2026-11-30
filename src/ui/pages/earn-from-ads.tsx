@@ -4,7 +4,6 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { helper } from "@/helper";
 import { AdsType } from "@/types/ads.type";
 import { AdsPreferences } from "@/types/storage/preferences.type";
-import { PageHeader } from "@/ui/components/page-header/page-header";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -15,6 +14,25 @@ import {
 import { isValidURL } from "@/utils/validator.util";
 
 import styles from "./earn-from-ads.module.css";
+
+// The three ad types, each with its own switch.
+const AD_TYPES: { key: keyof AdsType; title: string; text: string }[] = [
+  {
+    key: "fullscreen",
+    title: "Full-page ads on new tabs",
+    text: "Replaces your browser’s new tab page with the Swash new tab page.",
+  },
+  {
+    key: "notification",
+    title: "Ads as notifications",
+    text: "Shows an ad as a notification from your browser.",
+  },
+  {
+    key: "integrated",
+    title: "Ads on websites",
+    text: "Shows Swash ads on the websites you visit. You can close any ad.",
+  },
+];
 
 export function EarnFromAds(): ReactNode {
   const { safeRun } = useErrorHandler();
@@ -46,85 +64,58 @@ export function EarnFromAds(): ReactNode {
   }, [updateValues]);
 
   return (
-    <>
-      <PageHeader />
-      <div className={clsx("flex gap32", styles.container)}>
-        <div className={"round flex col col-17 bg-white card28"}>
-          <div className={"flex col gap32"}>
-            <div className={"flex col gap16"}>
-              <p className={"subHeader2"}>Get the full page experience</p>
-              <p>Ready to unlock the full potential of your browser?</p>
-            </div>
-            <p>
-              With the Swash full page new tab, you can not-only earn from full
-              page ads, you can also customise your view to include your taste.
-              Widgets, jokes, gifs, and more coming soon.
-              <br />
-              <br />
-              Plus, soon you will be able to check out the latest news by
-              scrolling down the Swash News section. You can always tailor your
-              preferences in your new tab settings.
-            </p>
-            <img
-              src={"/images/misc/new-tab.webp"}
-              alt={"New Tab Experience"}
-              className={styles.image}
-            />
-          </div>
-        </div>
-        <div className={"round flex col col-10 gap32 bg-white card28"}>
-          <div className={"flex col gap32"}>
-            <p className={"subHeader2"}>Swash Ads</p>
-            <p>
-              Earn even more with Swash by opting-in to receive Swash Ads on
-              your favourite browser. You see ads and get paid as a thank you
-              for your attention.
-            </p>
-          </div>
-          <div className={"flex col gap24"}>
-            <p className={"bold"}>
-              Opt-in with the toggles below to get paid for seeing Swash ads:
-            </p>
-            <div className={"flex col gap24"}>
-              <div className={"flex row align-center gap16"}>
-                <Switch
-                  checked={ads.fullscreen}
-                  onChange={(e) =>
-                    onToggleClick("fullscreen", e.target.checked)
-                  }
-                />
-                <p>Receive full page ads when opening a new tab</p>
-              </div>
-              <div className={"flex row align-center gap16"}>
-                <Switch
-                  checked={ads.notification}
-                  onChange={(e) =>
-                    onToggleClick("notification", e.target.checked)
-                  }
-                />
-                <p>Receive ads as push notifications</p>
-              </div>
-              <div className={"flex row align-center gap16"}>
-                <Switch
-                  checked={ads.integrated}
-                  onChange={(e) =>
-                    onToggleClick("integrated", e.target.checked)
-                  }
-                />
-                <p>Receive integrated display ads</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className={"board"}>
       <section
-        className={clsx("surface-card flex col gap24", styles.sites)}
+        className={"surface-card span-8 flex col gap16"}
+        aria-labelledby={"ads-types"}
+      >
+        <h2 id={"ads-types"} className={"card-title"}>
+          Ad types
+        </h2>
+        <p>
+          Earn even more with Swash by opting-in to receive Swash Ads on your
+          favourite browser. You see ads and get paid as a thank you for your
+          attention.
+        </p>
+        <ul className={styles.rows}>
+          {AD_TYPES.map(({ key, title, text }) => (
+            <li
+              key={key}
+              className={clsx("flex align-center gap16", styles.row)}
+            >
+              <div className={"flex col gap4"}>
+                <h3 id={`ads-${key}`} className={styles.rowTitle}>
+                  {title}
+                </h3>
+                <p id={`ads-${key}-text`} className={"small muted"}>
+                  {text}
+                </p>
+              </div>
+              <div className={"flex align-center gap12"}>
+                <span className={"small bold"} aria-hidden={true}>
+                  {ads[key] ? "On" : "Off"}
+                </span>
+                <Switch
+                  checked={ads[key]}
+                  onChange={(e) => onToggleClick(key, e.target.checked)}
+                  inputProps={{
+                    "aria-labelledby": `ads-${key}`,
+                    "aria-describedby": `ads-${key}-text`,
+                  }}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section
+        className={"surface-card span-4 flex col gap16"}
         aria-labelledby={"ads-sites"}
       >
         <h2 id={"ads-sites"} className={"card-title"}>
           Sites without ads
         </h2>
-        <p className={styles.text}>
+        <p className={"small muted"}>
           If you’ve ever closed a Swash Ad by clicking ‘Forever on this site’,
           those excluded sites will be listed here. To enable ads on those sites
           again, simply click ‘Remove’ to remove them from your excluded domains
@@ -153,6 +144,6 @@ export function EarnFromAds(): ReactNode {
           validator={isValidURL}
         />
       </section>
-    </>
+    </div>
   );
 }

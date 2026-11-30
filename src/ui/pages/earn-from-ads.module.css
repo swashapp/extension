@@ -1,20 +1,20 @@
-.image {
-  width: 100%;
-  height: auto;
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Responsive */
-
-@media only screen and (max-width: 1023px) {
-  .container {
-    flex-direction: column !important;
-  }
+.row {
+  justify-content: space-between;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-line);
 }
 
-.sites {
-  margin-top: 2rem;
-}
-
-.text {
-  max-width: 65ch;
+.rowTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
 }

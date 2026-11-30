@@ -81,7 +81,7 @@ must keep working.
   - [x] **History.** One card with the five report tabs, a scope line, and
         readable pagination.
   - [x] **Earn more.** Four ways to earn as equal cards.
-  - [ ] **Ads.** The three ad switches as labelled rows, and "Sites without
+  - [x] **Ads.** The three ad switches as labelled rows, and "Sites without
         ads".
   - [ ] **Invite friends.** Referral link and sharing, the links list,
         referral bonus, and "Ways to earn".
@@ -158,7 +158,10 @@ report tabs, a count line, readable status chips, keyboard-sortable columns,
 and "Rows per page" with Previous and Next. Wide tables scroll inside the card
 on phones (R14, R16 in part). Step 4 Earn more is committed: four equal cards
 with a title, one line, one action, and the existing artwork in a mint frame.
-The card titles and action labels follow the approved design. Dialogs reuse the shared popup, which still lacks
+The card titles and action labels follow the approved design. Step 4 Ads is committed: "Ad types" lists the three
+switches as rows with a title, one line, and On or Off, and each switch is
+named by its title. The new-tab promotion text and image are gone, as in the
+design. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
