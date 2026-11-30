@@ -1,5 +1,12 @@
 import clsx from "clsx";
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import {
   HistoryService,
@@ -9,15 +16,13 @@ import {
 import { helper } from "@/helper";
 import { Any } from "@/types/any.type";
 import { WithdrawInfoRes } from "@/types/api/withdraw.type";
-import { SelectItem } from "@/types/ui.type";
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { PageHeader } from "@/ui/components/page-header/page-header";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
-import HistoryIcon from "~/images/icons/history-file.svg?react";
-import ActivityReportIcon from "~/images/icons/history-time.svg?react";
+import { useTabParam } from "@/ui/hooks/use-tab-param";
 
 import styles from "./history.module.css";
 
@@ -28,21 +33,67 @@ function getItems(obj: Any) {
   }));
 }
 
-const activity = getItems(PaymentHistory);
 const earn = getItems(OfferStatus);
+
+// The five report types, each a tab kept in the address (`?tab=`).
+const REPORTS = [
+  {
+    slug: "earnings",
+    label: "Earnings",
+    service: HistoryService.PAYMENT,
+    category: PaymentHistory.PAYMENT,
+  },
+  {
+    slug: "withdrawals",
+    label: "Withdrawals",
+    service: HistoryService.PAYMENT,
+    category: PaymentHistory.WITHDRAW,
+  },
+  {
+    slug: "referral-bonuses",
+    label: "Referral bonuses",
+    service: HistoryService.PAYMENT,
+    category: PaymentHistory.REFERRAL,
+  },
+  {
+    slug: "donations",
+    label: "Donations",
+    service: HistoryService.PAYMENT,
+    category: PaymentHistory.DONATE,
+  },
+  {
+    slug: "offers",
+    label: "Offers",
+    service: HistoryService.EARN,
+    category: OfferStatus.ALL,
+  },
+] as const;
+
+const SLUGS = REPORTS.map((report) => report.slug);
 
 export function History(): ReactNode {
   const { safeRun } = useErrorHandler();
 
+  const [tab, setTab] = useTabParam(SLUGS);
+  const report = REPORTS[tab];
+
   const [info, setInfo] = useState<WithdrawInfoRes>();
-  const [service, setService] = useState<HistoryService>(
-    HistoryService.PAYMENT
-  );
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState<SelectItem[]>(activity);
-  const [category, setCategory] = useState<string>(activity[0].value);
+  const [offerStatus, setOfferStatus] = useState<string>(OfferStatus.ALL);
   const [data, setData] = useState<Any[]>([]);
   const [total, setTotal] = useState<number>(-1);
+
+  const service = report.service;
+  const category =
+    service === HistoryService.EARN ? offerStatus : report.category;
+
+  // Ignore a response that arrives after the reader switched report type.
+  const latest = useRef(`${service}:${category}`);
+  latest.current = `${service}:${category}`;
+
+  useEffect(() => {
+    setData([]);
+  }, [service, category]);
 
   useEffect(() => {
     if (info) return;
@@ -58,13 +109,15 @@ export function History(): ReactNode {
         async () => {
           setLoading(true);
 
+          const key = `${service}:${category}`;
           const resp = await helper(service).getHistory(
             // eslint-disable-next-line @typescript-eslint/ban-ts-comment
             // @ts-expect-error
             category,
             page - 1,
-            pageSize
+            pageSize,
           );
+          if (latest.current !== key) return;
 
           setData(resp.data);
           setTotal(resp.total);
@@ -73,57 +126,37 @@ export function History(): ReactNode {
           finally: () => {
             setLoading(false);
           },
-        }
+        },
       );
     },
-    [category, safeRun, service]
+    [category, safeRun, service],
   );
-
-  const onTabChange = useCallback((index: number) => {
-    if (index === 0) {
-      setService(HistoryService.PAYMENT);
-      setFilters(activity);
-      setCategory(activity[0].value);
-      setData([]);
-    } else {
-      setService(HistoryService.EARN);
-      setFilters(earn);
-      setCategory(earn[0].value);
-      setData([]);
-    }
-  }, []);
 
   const onPageSizeChange = useCallback(
     async (pageSize: number) => {
       await onPageChange(1, pageSize);
     },
-    [onPageChange]
+    [onPageChange],
   );
-
-  const onCategoryChange = useCallback((category: string) => {
-    setCategory(category);
-    setData([]);
-  }, []);
 
   const view = useMemo(() => {
     return (
       <DynamicTable
         data={data.map((item) => {
-          console.log("item", item);
           if (item.status && typeof item.status === "string") {
             if (item.txHash && item.network && info) {
               item.status = (
                 <Link
                   url={
                     info?.networks.find(
-                      (network) => network.name === item.network
+                      (network) => network.name === item.network,
                     )?.explorer + item.txHash
                   }
                   newTab
                   external
                   className={clsx(
                     styles.status,
-                    styles[item.status.toLowerCase()]
+                    styles[item.status.toLowerCase()],
                   )}
                 >
                   {item.status}
@@ -134,7 +167,7 @@ export function History(): ReactNode {
                 <p
                   className={clsx(
                     styles.status,
-                    styles[item.status.toLowerCase()]
+                    styles[item.status.toLowerCase()],
                   )}
                 >
                   {item.status}
@@ -157,36 +190,22 @@ export function History(): ReactNode {
               className={styles.cradle}
             />
             <p className={"text-center"}>
-              Your {category} reports will appear here.
+              Your {report.label.toLowerCase()} will appear here.
             </p>
           </div>
         }
       />
     );
-  }, [data, loading, total, onPageChange, onPageSizeChange, category, info]);
+  }, [data, loading, total, onPageChange, onPageSizeChange, report, info]);
 
-  const tabs = useMemo(() => {
-    return [
-      {
-        label: (
-          <div className={"flex row gap4 center"}>
-            <ActivityReportIcon />
-            <p className={"bold"}>Activity reports</p>
-          </div>
-        ),
+  const tabs = useMemo(
+    () =>
+      REPORTS.map((item) => ({
+        label: <p className={"bold"}>{item.label}</p>,
         content: <div className={"flex col gap32"}>{view}</div>,
-      },
-      {
-        label: (
-          <div className={"flex row gap4 center"}>
-            <HistoryIcon />
-            <p className={"bold"}>Earn history</p>
-          </div>
-        ),
-        content: <div className={"flex col gap32"}>{view}</div>,
-      },
-    ];
-  }, [view]);
+      })),
+    [view],
+  );
 
   return (
     <>
@@ -194,19 +213,23 @@ export function History(): ReactNode {
       <div className={"round no-overflow bg-white card28"}>
         <MultiTabView
           tabs={tabs}
+          label={"Report type"}
+          value={tab}
+          onTabChange={setTab}
           action={
-            <div className={styles.filter}>
-              <Select
-                label={"Filter by"}
-                value={category}
-                items={filters}
-                onChange={(e) => {
-                  onCategoryChange(e.target.value as string);
-                }}
-              />
-            </div>
+            service === HistoryService.EARN ? (
+              <div className={styles.filter}>
+                <Select
+                  label={"Filter by"}
+                  value={offerStatus}
+                  items={earn}
+                  onChange={(e) => {
+                    setOfferStatus(e.target.value as string);
+                  }}
+                />
+              </div>
+            ) : undefined
           }
-          onTabChange={onTabChange}
         />
       </div>
     </>

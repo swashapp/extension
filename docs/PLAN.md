@@ -44,7 +44,7 @@ must keep working.
   - [x] **2b. Your data and Ads.** The Data tabs become cards on Your data;
         the "Do not share" link moves there. "Ad display restriction" moves to
         Ads as "Sites without ads".
-  - [ ] **2c. Tabs in the address.** History shows five report types as tabs
+  - [x] **2c. Tabs in the address.** History shows five report types as tabs
         (Earnings, Withdrawals, Referral bonuses, Donations, Offers) in
         `?tab=`. The Withdraw card's Crypto and Gift card tabs use `?tab=` too;
         unused vouchers move into the Gift card tab.
@@ -87,7 +87,9 @@ opens. The row descriptions and the QR warning come from the approved design
 and need owner review. Step 2b is committed: Your data shows three cards and
 the "Ask Swash not to share my data" link, and Ads gains "Sites without ads".
 The shared remove button is now a real button with readable text, and field
-labels use the muted colour. Dialogs reuse the shared popup, which still lacks
+labels use the muted colour. Step 2c is committed: History and Withdraw keep their
+tab in `?tab=` through reload, Back, Forward, and links, and the shared tabs
+now report the right selected tab to assistive technology. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

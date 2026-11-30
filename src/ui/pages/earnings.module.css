@@ -185,3 +185,12 @@
     width: min(441px, calc(100vw - 68px));
   }
 }
+
+.vouchers {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}

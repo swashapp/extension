@@ -40,15 +40,21 @@ function TabPanel({
 export function MultiTabView({
   tabs,
   action,
+  label = "tabs",
+  value,
   onTabChange,
 }: {
   tabs: { label: ReactNode; content: ReactNode }[];
   action?: ReactNode;
+  label?: string;
+  // Pass `value` to control the open tab, for example from the address.
+  value?: number;
   onTabChange?: (index: number) => void;
 }) {
   const tabsRef = useRef<HTMLDivElement>(null);
 
-  const [active, setActive] = useState(0);
+  const [inner, setInner] = useState(0);
+  const active = value ?? inner;
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [indicatorStyle, setIndicatorStyle] = useState<{
     width: number;
@@ -96,7 +102,7 @@ export function MultiTabView({
         <AnimatedTabs
           className={styles.container}
           value={active}
-          aria-label={"tabs"}
+          aria-label={label}
           ref={tabsRef}
         >
           <div
@@ -118,12 +124,15 @@ export function MultiTabView({
                 [styles.selected]: index === coloredIndex,
               })}
               key={index}
+              // An explicit value keeps the selected state on the right tab;
+              // the indicator element above would otherwise shift the index.
+              value={index}
               label={tab.label}
               id={`tab-${index}`}
               onMouseEnter={() => handleMouseEnter(index)}
               onMouseLeave={handleMouseLeave}
               onClick={() => {
-                setActive(index);
+                setInner(index);
                 if (onTabChange) onTabChange(index);
               }}
               sx={{

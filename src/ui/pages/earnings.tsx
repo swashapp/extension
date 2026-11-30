@@ -45,6 +45,7 @@ import { VerifiedUsersOnly } from "@/ui/components/verification/verified-users-o
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { useTabParam } from "@/ui/hooks/use-tab-param";
 import { formatDate, isTimeAfter } from "@/utils/date.util";
 import { purgeNumber, purgeString } from "@/utils/string.util";
 import { isValidWallet } from "@/utils/validator.util";
@@ -347,10 +348,13 @@ export function WithdrawVouchers({
   );
 }
 
+const WITHDRAW_TABS = ["crypto", "gift-card"];
+
 export function Earnings(): ReactNode {
   const ref = useRef<MultiPageRef>();
   const { safeRun } = useErrorHandler();
   const { balance, balanceInUSD } = useAccountBalance();
+  const [withdrawTab, setWithdrawTab] = useTabParam(WITHDRAW_TABS);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<WithdrawInfoRes>();
@@ -551,7 +555,7 @@ export function Earnings(): ReactNode {
         label: (
           <div className={"flex row gap4 center"}>
             <MoneyIcon />
-            <p className={"bold"}>Cash & Gift Card</p>
+            <p className={"bold"}>Gift card</p>
           </div>
         ),
         content: (
@@ -590,30 +594,26 @@ export function Earnings(): ReactNode {
                 }}
               />
             </div>
+            {vouchers.length > 0 ? (
+              <div className={"flex col gap16"}>
+                <div className={"flex row gap4 align-center"}>
+                  <VoucherIcon aria-hidden={true} />
+                  <h3 className={styles.vouchers}>Unused vouchers</h3>
+                </div>
+                <WithdrawVouchers
+                  vouchers={vouchers}
+                  onUse={async (voucher: VoucherRes) => {
+                    setVoucher(voucher);
+                    setAmount(voucher.amount);
+                    await onLoadAvailableGiftCards();
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
         ),
       },
     ];
-
-    if (vouchers.length > 0)
-      tabs.push({
-        label: (
-          <div className={"flex row gap4 center"}>
-            <VoucherIcon />
-            <p className={"bold"}>Unused vouchers</p>
-          </div>
-        ),
-        content: (
-          <WithdrawVouchers
-            vouchers={vouchers}
-            onUse={async (voucher: VoucherRes) => {
-              setVoucher(voucher);
-              setAmount(voucher.amount);
-              await onLoadAvailableGiftCards();
-            }}
-          />
-        ),
-      });
 
     return tabs;
   }, [balance, info?.networks, loading, onLoadAvailableGiftCards, vouchers]);
@@ -820,7 +820,12 @@ export function Earnings(): ReactNode {
                   from the options below.
                 </p>
               </div>
-              <MultiTabView tabs={tabs} />
+              <MultiTabView
+                tabs={tabs}
+                label={"Withdraw method"}
+                value={withdrawTab}
+                onTabChange={setWithdrawTab}
+              />
             </div>
             <div className={"flex col gap32"}>
               <div className={"flex col gap24"}>
