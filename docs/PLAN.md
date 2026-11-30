@@ -279,7 +279,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] "Remove" never breaks: the remove button keeps its width, and the
         item name beside it takes the rest. Below 40rem it shows the bin
         only (44 px), with "Remove" kept as its accessible name.
-  - [ ] Drop the unused `react-swipeable-views` and its types.
+  - [x] Drop the unused `react-swipeable-views` and its types from
+        `package.json` (`yarn.lock` is git-ignored, so pruned locally only).
   - [ ] Customize search engines show only the engine's logo; the name
         stays for screen readers.
 
@@ -404,10 +405,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 12 to 14 (step 14 is round 8, all ten groups
-   done). The owner will send a deeper review that may change these. Known
-   small gaps: "Remove" and long site names break mid-word in narrow lists
-   (data accordion, site lists); `react-swipeable-views` can be removed.
+1. Owner review of steps 12 to 15 (step 14 is round 8, step 15 its
+   follow-ups). The owner will send a deeper review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
