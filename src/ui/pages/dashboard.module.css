@@ -1,3 +1,9 @@
+/* Keep room for the scrollbar on every page, so the centred tab bar and the
+   page do not shift sideways when a page starts or stops scrolling. */
+:global(html) {
+  scrollbar-gutter: stable;
+}
+
 .container {
   width: 100vw;
   min-height: 100vh;

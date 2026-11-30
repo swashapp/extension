@@ -142,8 +142,9 @@ must keep working.
   - [x] Ads only on the popup, Wallet, and Account, centred both ways in the
         free space of the shorter column (or below the popup menu). The
         column takes `is-stretch` so the ad can use the space left.
-  - [ ] The tab bar must not move or resize between pages (it shifted 7 px
-        when the page scrollbar appeared or disappeared).
+  - [x] The tab bar must not move or resize between pages (it shifted 7 px
+        when the page scrollbar appeared or disappeared). The dashboard now
+        keeps the scrollbar gutter (`scrollbar-gutter: stable`).
   - [ ] One readable text size for the UID line, Account details, and the
         withdrawal dialogs, including "Get verified to withdraw".
   - [ ] Donate dialog: focus rings were clipped, fixed widths, a crowded
