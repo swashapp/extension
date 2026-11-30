@@ -1,202 +1,226 @@
 import clsx from "clsx";
-import { ReactNode, useId, useMemo, useState } from "react";
+import { ReactNode, useEffect, useId, useRef } from "react";
 
 import { NewTabDateTime, NewTabSearchEngine } from "@/types/new-tab.type";
-import { DialogBody, DialogFooter } from "@/ui/components/dialog/dialog";
-import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
+import { Button } from "@/ui/components/button/button";
 import { Switch } from "@/ui/components/switch/switch";
 import { NewTabColors } from "@/ui/data/new-tab-colors";
 import { SearchEngines } from "@/ui/data/search-engines";
 
 import styles from "./customization.module.css";
 
-export const CUSTOMIZE_TITLE = "dlg-customize-title";
-
 // Backgrounds that show the Swash scene: the stored default and "scene".
-const SCENE = ["scene", "rgb(36, 36, 36)"];
+export const SCENE_BACKGROUNDS = ["scene", "rgb(36, 36, 36)"];
 
-export function Customization({
+export type NewTabShow = {
+  clock: boolean;
+  search: boolean;
+  shortcuts: boolean;
+  status: boolean;
+};
+
+const PARTS: { key: keyof NewTabShow; label: string }[] = [
+  { key: "clock", label: "Clock and greeting" },
+  { key: "search", label: "Search" },
+  { key: "shortcuts", label: "Shortcuts" },
+  { key: "status", label: "Swash status and balance" },
+];
+
+// Customize as a side panel (ADR 0012): the page stays in view, so every
+// change shows at once. Escape or Done closes it.
+export function CustomizePanel({
   background,
   searchEngine,
   datetime,
+  show,
   onBackgroundChange,
   onSearchEngineChange,
   onDateTimeChange,
+  onShowChange,
+  onClose,
 }: {
-  background?: string;
+  background: string;
   searchEngine?: NewTabSearchEngine;
   datetime?: NewTabDateTime;
+  show: NewTabShow;
   onBackgroundChange: (background: string) => void;
   onSearchEngineChange: (searchEngine: NewTabSearchEngine) => void;
   onDateTimeChange: (datetime: NewTabDateTime) => void;
+  onShowChange: (show: NewTabShow) => void;
+  onClose: () => void;
 }): ReactNode {
-  const name = useId();
-  const h24Id = useId();
-  const secondsId = useId();
-  const [bg, setBg] = useState<string>(
-    !background || SCENE.includes(background) ? "scene" : background,
-  );
-  const [engine, setEngine] = useState<string | undefined>(searchEngine?.title);
-  const [time, setTime] = useState<NewTabDateTime>(
-    datetime || { h24: true, seconds: false },
-  );
+  const id = useId();
+  const ref = useRef<HTMLElement>(null);
+  const time = datetime || { h24: true, seconds: false };
+  const kind = SCENE_BACKGROUNDS.includes(background)
+    ? "scene"
+    : background === "unsplash"
+      ? "photo"
+      : "colour";
 
-  const pickBackground = (value: string) => {
-    setBg(value);
-    onBackgroundChange(value);
-  };
+  useEffect(() => {
+    ref.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
-  const tabs = useMemo(
-    () => [
-      {
-        label: <p className={"bold"}>Background</p>,
-        content: (
-          <fieldset className={styles.fieldset}>
-            <legend className={"sr-only"}>Background</legend>
-            <div className={styles.kinds}>
-              <label
-                className={clsx(styles.kind, { [styles.on]: bg === "scene" })}
-              >
-                <input
-                  type={"radio"}
-                  name={`${name}-bg`}
-                  className={"sr-only"}
-                  checked={bg === "scene"}
-                  onChange={() => pickBackground("scene")}
-                />
-                <span className={clsx(styles.preview, styles.scenePreview)} />
-                <span className={"bold"}>Swash scene</span>
-                <span className={"small muted"}>Changes through the day</span>
-              </label>
-              <label
-                className={clsx(styles.kind, {
-                  [styles.on]: bg === "unsplash",
-                })}
-              >
-                <input
-                  type={"radio"}
-                  name={`${name}-bg`}
-                  className={"sr-only"}
-                  checked={bg === "unsplash"}
-                  onChange={() => pickBackground("unsplash")}
-                />
-                <span className={clsx(styles.preview, styles.photoPreview)}>
-                  <img src={"/images/logos/unsplash.png"} alt={""} />
-                </span>
-                <span className={"bold"}>Photo</span>
-                <span className={"small muted"}>A new one from Unsplash</span>
-              </label>
-            </div>
-            <p className={clsx("bold", styles.sub)}>Or a colour</p>
-            <div className={styles.swatches}>
-              {NewTabColors.map((color, index) => (
-                <label
-                  key={color}
-                  className={clsx(styles.swatch, {
-                    [styles.on]: bg === color,
-                  })}
-                  style={{ background: color }}
-                >
-                  <input
-                    type={"radio"}
-                    name={`${name}-bg`}
-                    className={"sr-only"}
-                    checked={bg === color}
-                    onChange={() => pickBackground(color)}
-                  />
-                  <span className={"sr-only"}>Colour {index + 1}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Search engine</p>,
-        content: (
-          <fieldset className={styles.fieldset}>
-            <legend className={"sr-only"}>Search engine</legend>
-            <div className={styles.engines}>
-              {SearchEngines.map((search) => (
-                <label
-                  key={search.title}
-                  className={clsx(styles.engine, {
-                    [styles.on]: engine === search.title,
-                  })}
-                >
-                  <input
-                    type={"radio"}
-                    name={`${name}-engine`}
-                    className={"sr-only"}
-                    checked={engine === search.title}
-                    onChange={() => {
-                      setEngine(search.title);
-                      onSearchEngineChange(search);
-                    }}
-                  />
-                  <span className={styles.logo}>
-                    <img src={search.logo} alt={""} />
-                  </span>
-                  <span className={"bold"}>{search.title}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ),
-      },
-      {
-        label: <p className={"bold"}>Clock</p>,
-        content: (
-          <div className={"flex col"}>
-            <div className={styles.toggle}>
-              <label htmlFor={h24Id} className={"flex col gap4"}>
-                <span className={"bold"}>24-hour clock</span>
-                <span className={"small muted"}>
-                  Show 18:30 instead of 6:30 PM.
-                </span>
-              </label>
-              <Switch
-                id={h24Id}
-                checked={time.h24}
-                onChange={(e) => {
-                  const res = { ...time, h24: e.target.checked };
-                  setTime(res);
-                  onDateTimeChange(res);
-                }}
-              />
-            </div>
-            <div className={styles.toggle}>
-              <label htmlFor={secondsId} className={"flex col gap4"}>
-                <span className={"bold"}>Show seconds</span>
-                <span className={"small muted"}>
-                  The clock ticks every second.
-                </span>
-              </label>
-              <Switch
-                id={secondsId}
-                checked={time.seconds}
-                onChange={(e) => {
-                  const res = { ...time, seconds: e.target.checked };
-                  setTime(res);
-                  onDateTimeChange(res);
-                }}
-              />
-            </div>
-          </div>
-        ),
-      },
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bg, engine, time, name, h24Id, secondsId],
-  );
+  const kinds = [
+    {
+      value: "scene",
+      label: "Swash scene",
+      pick: () => onBackgroundChange("scene"),
+    },
+    {
+      value: "photo",
+      label: "Photo",
+      pick: () => onBackgroundChange("unsplash"),
+    },
+    {
+      value: "colour",
+      label: "Colour",
+      pick: () => kind !== "colour" && onBackgroundChange(NewTabColors[15]),
+    },
+  ];
 
   return (
-    <DialogBody wide>
-      <h2 id={CUSTOMIZE_TITLE} className={"card-title"}>
-        Customize new tab
-      </h2>
-      <MultiTabView tabs={tabs} label={"Settings"} />
-      <DialogFooter />
-    </DialogBody>
+    <aside
+      ref={ref}
+      className={styles.panel}
+      aria-labelledby={`${id}-title`}
+      tabIndex={-1}
+    >
+      <div className={styles.top}>
+        <h2 id={`${id}-title`} className={"card-title"}>
+          Customize
+        </h2>
+        <Button text={"Done"} onClick={onClose} />
+      </div>
+      <p className={"small muted"}>
+        Changes show on the page as you make them.
+      </p>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.heading}>Background</legend>
+        <div className={styles.kinds}>
+          {kinds.map((item) => (
+            <label
+              key={item.value}
+              className={clsx(styles.kind, {
+                [styles.on]: kind === item.value,
+              })}
+            >
+              <input
+                type={"radio"}
+                name={`${id}-kind`}
+                className={"sr-only"}
+                checked={kind === item.value}
+                onChange={item.pick}
+              />
+              <span
+                className={clsx(styles.thumb, styles[item.value])}
+                style={
+                  item.value === "colour" && kind === "colour"
+                    ? { background }
+                    : undefined
+                }
+              />
+              <span className={styles.kindName}>{item.label}</span>
+            </label>
+          ))}
+        </div>
+        {kind === "scene" ? (
+          <p className={"small muted"}>The scene follows the time of day.</p>
+        ) : kind === "photo" ? (
+          <p className={"small muted"}>A new photo from Unsplash each day.</p>
+        ) : (
+          <div className={styles.swatches}>
+            {NewTabColors.map((color, index) => (
+              <label
+                key={color}
+                className={clsx(styles.swatch, {
+                  [styles.on]: background === color,
+                })}
+                style={{ background: color }}
+              >
+                <input
+                  type={"radio"}
+                  name={`${id}-colour`}
+                  className={"sr-only"}
+                  checked={background === color}
+                  onChange={() => onBackgroundChange(color)}
+                />
+                <span className={"sr-only"}>Colour {index + 1}</span>
+              </label>
+            ))}
+          </div>
+        )}
+      </fieldset>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.heading}>Search with</legend>
+        <div className={styles.segmented}>
+          {SearchEngines.map((engine) => (
+            <label
+              key={engine.title}
+              className={clsx(styles.segment, {
+                [styles.on]: searchEngine?.title === engine.title,
+              })}
+            >
+              <input
+                type={"radio"}
+                name={`${id}-engine`}
+                className={"sr-only"}
+                checked={searchEngine?.title === engine.title}
+                onChange={() => onSearchEngineChange(engine)}
+              />
+              {engine.title}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className={styles.group}>
+        <p className={styles.heading}>Clock</p>
+        <div className={styles.toggle}>
+          <label htmlFor={`${id}-h24`}>24-hour clock</label>
+          <Switch
+            id={`${id}-h24`}
+            checked={time.h24}
+            onChange={(e) =>
+              onDateTimeChange({ ...time, h24: e.target.checked })
+            }
+          />
+        </div>
+        <div className={styles.toggle}>
+          <label htmlFor={`${id}-seconds`}>Show seconds</label>
+          <Switch
+            id={`${id}-seconds`}
+            checked={time.seconds}
+            onChange={(e) =>
+              onDateTimeChange({ ...time, seconds: e.target.checked })
+            }
+          />
+        </div>
+      </div>
+
+      <div className={styles.group}>
+        <p className={styles.heading}>Show on the page</p>
+        {PARTS.map((part) => (
+          <div key={part.key} className={styles.toggle}>
+            <label htmlFor={`${id}-${part.key}`}>{part.label}</label>
+            <Switch
+              id={`${id}-${part.key}`}
+              checked={show[part.key]}
+              onChange={(e) =>
+                onShowChange({ ...show, [part.key]: e.target.checked })
+              }
+            />
+          </div>
+        ))}
+      </div>
+    </aside>
   );
 }

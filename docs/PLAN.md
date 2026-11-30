@@ -226,12 +226,14 @@ must keep working.
 The harness uses synthetic data. It does not prove behavior against real
 accounts, production services, or the onboarding and upgrade flows end to end.
 
-- [ ] **13. Owner review, round 7** (2026-12-01). The owner still dislikes
+- [x] **13. Owner review, round 7** (2026-12-01). The owner still dislikes
       the new-tab Customize dialog and asked for the extension popup to be
       redesigned, then the toasts and the new-tab shortcut icons. Choices
       (ADR 0012): Customize as a side panel, the popup as a mini
       dashboard, toasts as top-right cards, shortcuts as app icons that
-      fill their square. One commit each.
+      fill their square. One commit each. Built; which parts of the new tab
+      show is kept per device in local storage, and the new tab no longer
+      shows a toast for each Customize change.
 
 ## Current state
 
@@ -354,8 +356,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 13: mockups for new-tab Customize and the popup, then build.
-   Owner review of step 12 (12A, 12B and 12C are built). The owner will send a deeper
+1. Owner review of steps 12 and 13 (all built). The owner will send a deeper
    review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including

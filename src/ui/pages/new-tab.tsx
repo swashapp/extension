@@ -25,8 +25,9 @@ import { openDialog } from "@/ui/components/dialog/dialog";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { ADD_SITE_TITLE, AddSite } from "@/ui/components/new-tab/add-site";
 import {
-  CUSTOMIZE_TITLE,
-  Customization,
+  CustomizePanel,
+  NewTabShow,
+  SCENE_BACKGROUNDS,
 } from "@/ui/components/new-tab/customization";
 import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
 import { closePopup, Popup } from "@/ui/components/popup/popup";
@@ -75,10 +76,6 @@ function greeting(date: Date): string {
   const period = periodOf(date);
   return period === "night" ? "Good night" : `Good ${period}`;
 }
-
-// The stored default background. It now means the Swash scene; the scene can
-// also be chosen in Customize ("scene").
-const SCENE_BACKGROUNDS = ["scene", "rgb(36, 36, 36)"];
 
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
@@ -136,6 +133,29 @@ function App(): ReactNode {
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
   const [datetime, setDatetime] = useState<NewTabDateTime>();
   const [hide, setHide] = useState(false);
+  const [customizing, setCustomizing] = useState(false);
+  // Which parts show is a per-device choice kept in this page's storage.
+  const [show, setShow] = useState<NewTabShow>(() => {
+    try {
+      return {
+        clock: true,
+        search: true,
+        shortcuts: true,
+        status: true,
+        ...JSON.parse(localStorage.getItem("newTabShow") || "{}"),
+      };
+    } catch {
+      return { clock: true, search: true, shortcuts: true, status: true };
+    }
+  });
+  const onShowChange = useCallback((next: NewTabShow) => {
+    setShow(next);
+    try {
+      localStorage.setItem("newTabShow", JSON.stringify(next));
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit.
+    }
+  }, []);
   const [active, setActive] = useState<boolean>();
   const [now, setNow] = useState<Date>(new Date());
   const { theme } = useTheme();
@@ -158,7 +178,6 @@ function App(): ReactNode {
       safeRun(async () => {
         await helper("preferences").setNewTabBackground(background);
         setBackground(background);
-        toastMessage("success", SystemMessage.SUCCESSFULLY_CHANGED_BACKGROUND);
       });
     },
     [safeRun],
@@ -169,10 +188,6 @@ function App(): ReactNode {
       safeRun(async () => {
         await helper("preferences").setNewTabSearchEngine(searchEngine);
         setSearchEngine(searchEngine);
-        toastMessage(
-          "success",
-          SystemMessage.SUCCESSFULLY_CHANGED_SEARCH_ENGINE,
-        );
       });
     },
     [safeRun],
@@ -183,7 +198,6 @@ function App(): ReactNode {
       safeRun(async () => {
         await helper("preferences").setNewTabDatetime(datetime);
         setDatetime((prev) => ({ ...prev, ...datetime }));
-        toastMessage("success", SystemMessage.SUCCESSFULLY_CHANGED_DATE_TIME);
       });
     },
     [safeRun],
@@ -239,6 +253,8 @@ function App(): ReactNode {
       retryCountRef.current = 0;
     }
   }, [background]);
+
+  const closeCustomize = useCallback(() => setCustomizing(false), []);
 
   const openAddSite = useCallback(
     (id: number) => {
@@ -349,26 +365,30 @@ function App(): ReactNode {
       ) : null}
 
       <header className={styles.bar}>
-        <button
-          type={"button"}
-          className={clsx(styles.glass, styles.pill)}
-          onClick={async () => {
-            await openInTab(INTERNAL_PATHS.earnings);
-          }}
-        >
-          <SwashMark className={styles.logo} aria-hidden={true} />
-          <span className={"sr-only"}>Open Swash</span>
-          {active !== undefined ? (
-            <span className={styles.status}>
-              <span
-                className={clsx(styles.dot, { [styles.off]: !active })}
-                aria-hidden={true}
-              />
-              {active ? "On" : "Off"}
-              {Number.isNaN(balance) ? null : <> · {balance} SWASH</>}
-            </span>
-          ) : null}
-        </button>
+        {show.status ? (
+          <button
+            type={"button"}
+            className={clsx(styles.glass, styles.pill)}
+            onClick={async () => {
+              await openInTab(INTERNAL_PATHS.earnings);
+            }}
+          >
+            <SwashMark className={styles.logo} aria-hidden={true} />
+            <span className={"sr-only"}>Open Swash</span>
+            {active !== undefined ? (
+              <span className={styles.status}>
+                <span
+                  className={clsx(styles.dot, { [styles.off]: !active })}
+                  aria-hidden={true}
+                />
+                {active ? "On" : "Off"}
+                {Number.isNaN(balance) ? null : <> · {balance} SWASH</>}
+              </span>
+            ) : null}
+          </button>
+        ) : (
+          <span />
+        )}
         <div className={clsx(styles.glass, styles.actions)}>
           <button
             type={"button"}
@@ -406,17 +426,7 @@ function App(): ReactNode {
             type={"button"}
             className={styles.customize}
             onClick={() => {
-              openDialog(
-                <Customization
-                  background={background}
-                  searchEngine={searchEngine}
-                  datetime={datetime}
-                  onBackgroundChange={onBackgroundChange}
-                  onSearchEngineChange={onSearchEngineChange}
-                  onDateTimeChange={onDatetimeChange}
-                />,
-                CUSTOMIZE_TITLE,
-              );
+              setCustomizing(true);
             }}
           >
             Customize
@@ -426,25 +436,27 @@ function App(): ReactNode {
 
       {hide ? null : (
         <main className={styles.hero}>
-          <DateTimeDisplay datetime={datetime} />
-          <form
-            className={clsx(styles.glass, styles.search)}
-            role={"search"}
-            action={searchEngine?.url}
-          >
-            <input
-              type={"search"}
-              id={searchEngine?.params || "q"}
-              name={searchEngine?.params || "q"}
-              autoComplete={"off"}
-              aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
-              placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
-            />
-          </form>
+          {show.clock ? <DateTimeDisplay datetime={datetime} /> : null}
+          {show.search ? (
+            <form
+              className={clsx(styles.glass, styles.search)}
+              role={"search"}
+              action={searchEngine?.url}
+            >
+              <input
+                type={"search"}
+                id={searchEngine?.params || "q"}
+                name={searchEngine?.params || "q"}
+                autoComplete={"off"}
+                aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
+                placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
+              />
+            </form>
+          ) : null}
         </main>
       )}
 
-      {hide ? null : (
+      {hide || !show.shortcuts ? null : (
         <nav
           className={clsx(styles.glass, styles.dock)}
           aria-label={"Shortcuts"}
@@ -478,6 +490,19 @@ function App(): ReactNode {
             Unsplash
           </a>
         </p>
+      ) : null}
+      {customizing ? (
+        <CustomizePanel
+          background={background}
+          searchEngine={searchEngine}
+          datetime={datetime}
+          show={show}
+          onBackgroundChange={onBackgroundChange}
+          onSearchEngineChange={onSearchEngineChange}
+          onDateTimeChange={onDatetimeChange}
+          onShowChange={onShowChange}
+          onClose={closeCustomize}
+        />
       ) : null}
     </div>
   );
