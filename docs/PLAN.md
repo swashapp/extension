@@ -202,6 +202,9 @@ must keep working.
         wrong. The data-flow wording is a draft for owner review.
   - [ ] **12C. Onboarding and the new-tab page**, redesigned to match, with
         mockups first.
+        Onboarding: the owner chose option A, a split screen with a
+        brand-colour panel (illustration and step list) beside the form. New
+        tab: the owner asked for more detail before choosing.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
