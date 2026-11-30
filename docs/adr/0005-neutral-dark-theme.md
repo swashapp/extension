@@ -1,9 +1,9 @@
 # 0005: Use neutral greys in the dashboard dark theme
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-11-30
 - **Supersedes:** [0004](0004-lighter-dark-theme.md)
-- **Superseded by:** None
+- **Superseded by:** [0006](0006-neutral-dark-controls.md)
 
 ## Context
 

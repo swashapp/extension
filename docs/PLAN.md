@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0005](adr/0005-neutral-dark-theme.md)
+  [ADR 0006](adr/0006-neutral-dark-controls.md)
 
 ## Outcome
 
@@ -121,6 +121,8 @@ must keep working.
   - [x] Dark theme, follow-up: option A's lightness with neutral greys
         instead of its green-leaning ones, keeping option B's mint; ADR 0005
         supersedes ADR 0004.
+  - [x] Dark theme, second follow-up: the control outline is neutral too
+        (#8f8f8f); ADR 0006 supersedes ADR 0005.
   - [x] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
         shorter column instead of 250×250 at the page end; it scales down in
         columns narrower than 320 px, and single-column pages keep it at the

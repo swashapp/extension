@@ -279,7 +279,7 @@ hr {
   --data-accordion-color: var(--color-layer);
 
   /* Neutral charcoal, lighter than the website's dark theme, with a deeper
-     mint for money and done (owner's choice, ADR 0005). */
+     mint for money and done (owner's choice, ADR 0006). */
   --color-canvas: #1f1f1f;
   --color-surface: #2a2a2a;
   --color-layer: #343434;
@@ -295,7 +295,7 @@ hr {
   --color-action: var(--color-soft-green);
   --color-action-text: var(--color-jet-black);
   --color-action-hover: #cef1df;
-  --color-control-line: #8b998f;
+  --color-control-line: #8f8f8f;
   --shadow-float: 0 12px 32px #00000040;
   --color-danger-ink: #ffccc9;
 }
