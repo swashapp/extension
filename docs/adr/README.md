@@ -18,6 +18,7 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 
 ## Index
 
-| ADR                              | Status   | Decision                              |
-| -------------------------------- | -------- | ------------------------------------- |
-| [0001](0001-agent-governance.md) | Accepted | Establish repository agent governance |
+| ADR                                | Status   | Decision                                  |
+| ---------------------------------- | -------- | ----------------------------------------- |
+| [0001](0001-agent-governance.md)   | Accepted | Establish repository agent governance     |
+| [0002](0002-five-tab-dashboard.md) | Accepted | Reorganize the dashboard around five tabs |
