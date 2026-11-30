@@ -1,7 +1,7 @@
 .container {
   width: 100vw;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Wide windows gain margin, not a wider shell. Gutters follow the website:

@@ -75,7 +75,10 @@ html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns body into a scroll box that cannot scroll,
+     and with overscroll-behavior none the wheel and touchpad never reach the
+     page. clip stops sideways overflow without that. */
+  overflow-x: clip;
 
   color: var(--color-black);
 
