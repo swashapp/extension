@@ -259,9 +259,11 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Donations: a clearer way to choose the ongoing share.
   - [x] Your data: "Ask Swash not to share my data" beside "Waiting to be
         sent", in that card's heading row.
-  - [ ] New tab: a better Customize button, a compact colour choice, a
+  - [x] New tab: a better Customize button, a compact colour choice, a
         cleaner search engine choice, and shortcuts that do not move on
-        hover or click.
+        hover or click. Customize gains a sliders icon (icon only on
+        phones); colours show eleven swatches plus "More"; engines are
+        tiles with a brand-coloured letter; shortcuts change shadow only.
   - [ ] A calmer popup.
   - [ ] Purposeful motion across the app, respecting reduced motion.
 

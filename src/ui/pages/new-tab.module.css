@@ -146,10 +146,18 @@
 }
 
 .customize {
-  padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.25rem;
+  padding: 0 1.125rem 0 0.875rem;
+  background: #ffffff2e;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
 }
 
-.icon svg {
+.icon svg,
+.customize svg {
   width: 1.25rem;
   height: 1.25rem;
   fill: none;
@@ -157,6 +165,14 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.customize svg {
+  flex: none;
+}
+
+.customizeText {
+  white-space: nowrap;
 }
 
 .icon:hover,
@@ -287,8 +303,9 @@
   cursor: pointer;
 }
 
+/* Hover and press change the shadow only, so icons keep their size. */
 .appLink:hover .fav {
-  transform: translateY(-2px);
+  box-shadow: 0 8px 22px #14141440;
 }
 
 /* App icons (ADR 0012): a white rounded square the site icon fills, with
@@ -304,7 +321,7 @@
   background: var(--color-white);
   box-shadow: 0 6px 16px #14141426;
   overflow: hidden;
-  transition: transform 160ms var(--ease-standard);
+  transition: box-shadow 160ms var(--ease-standard);
 }
 
 .fav img {
@@ -422,6 +439,19 @@
 
 /* Narrow windows: the clock moves in from the edge, the dock scrolls. */
 @media only screen and (max-width: 47.99rem) {
+  .customize {
+    margin-left: 0;
+    padding: 0;
+  }
+
+  .customizeText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
   .hero {
     left: 1.5rem;
     right: 1.5rem;

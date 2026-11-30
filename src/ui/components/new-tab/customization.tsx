@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ReactNode, useEffect, useId, useRef } from "react";
+import { ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { NewTabDateTime, NewTabSearchEngine } from "@/types/new-tab.type";
 import { Button } from "@/ui/components/button/button";
@@ -18,6 +18,20 @@ export type NewTabShow = {
   shortcuts: boolean;
   status: boolean;
 };
+
+// A letter badge in each engine's brand colour; the stored logos are
+// wordmarks that do not read at this size.
+const ENGINE_BADGES: Record<string, { letter: string; colour: string }> = {
+  Google: { letter: "G", colour: "#4285f4" },
+  Bing: { letter: "b", colour: "#008373" },
+  DuckDuckGo: { letter: "D", colour: "#de5833" },
+  Ecosia: { letter: "E", colour: "#2f7d32" },
+};
+
+// Eleven colours shown first; "More colours" opens the rest.
+const FEATURED = [1, 3, 5, 9, 11, 15, 16, 19, 20, 23, 28].map(
+  (index) => NewTabColors[index],
+);
 
 const PARTS: { key: keyof NewTabShow; label: string }[] = [
   { key: "clock", label: "Clock and greeting" },
@@ -57,6 +71,10 @@ export function CustomizePanel({
     : background === "unsplash"
       ? "photo"
       : "colour";
+  const [allColours, setAllColours] = useState<boolean>(
+    kind === "colour" && !FEATURED.includes(background),
+  );
+  const colours = allColours ? NewTabColors : FEATURED;
 
   useEffect(() => {
     ref.current?.focus();
@@ -137,7 +155,7 @@ export function CustomizePanel({
           <p className={"small muted"}>A new photo from Unsplash each day.</p>
         ) : (
           <div className={styles.swatches}>
-            {NewTabColors.map((color, index) => (
+            {colours.map((color) => (
               <label
                 key={color}
                 className={clsx(styles.swatch, {
@@ -152,20 +170,31 @@ export function CustomizePanel({
                   checked={background === color}
                   onChange={() => onBackgroundChange(color)}
                 />
-                <span className={"sr-only"}>Colour {index + 1}</span>
+                <span className={"sr-only"}>
+                  Colour {NewTabColors.indexOf(color) + 1}
+                </span>
               </label>
             ))}
+            <button
+              type={"button"}
+              className={styles.more}
+              aria-expanded={allColours}
+              onClick={() => setAllColours(!allColours)}
+            >
+              {allColours ? "Fewer" : "More"}
+              <span className={"sr-only"}> colours</span>
+            </button>
           </div>
         )}
       </fieldset>
 
       <fieldset className={styles.group}>
         <legend className={styles.heading}>Search with</legend>
-        <div className={styles.segmented}>
+        <div className={styles.engines}>
           {SearchEngines.map((engine) => (
             <label
               key={engine.title}
-              className={clsx(styles.segment, {
+              className={clsx(styles.engine, {
                 [styles.on]: searchEngine?.title === engine.title,
               })}
             >
@@ -176,6 +205,13 @@ export function CustomizePanel({
                 checked={searchEngine?.title === engine.title}
                 onChange={() => onSearchEngineChange(engine)}
               />
+              <span
+                className={styles.engineLogo}
+                style={{ background: ENGINE_BADGES[engine.title]?.colour }}
+                aria-hidden={true}
+              >
+                {ENGINE_BADGES[engine.title]?.letter || engine.title[0]}
+              </span>
               {engine.title}
             </label>
           ))}

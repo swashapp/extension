@@ -45,6 +45,7 @@
   --color-surface: #272727;
   --color-layer: #323232;
   --color-control-line: #8f8f8f;
+  --color-select-line: #d4aeed;
   --color-action: var(--color-soft-green);
   --color-action-text: var(--color-jet-black);
 }
@@ -107,7 +108,7 @@
 
 .kind:has(input:focus-visible) .thumb,
 .swatch:has(input:focus-visible),
-.segment:has(input:focus-visible) {
+.engine:has(input:focus-visible) {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
@@ -133,10 +134,10 @@
   background: #9677ee;
 }
 
-/* Colours: round swatches, 44 px targets. */
+/* Colours: two rows of round swatches (44 px targets) and "More". */
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -147,31 +148,72 @@
   cursor: pointer;
 }
 
-/* Search engines: one segmented choice. */
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border: 1px solid var(--color-control-line);
-  border-radius: 1.5rem;
-}
-
-.segment {
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  border-radius: 999px;
-  font-size: 0.9375rem;
+.more {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px dashed var(--color-control-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-muted);
   cursor: pointer;
 }
 
-.segment.on {
-  background: var(--color-select);
-  color: var(--color-select-ink);
+.more:hover {
+  background: var(--color-layer);
+}
+
+.more:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Search engines: four tiles with the engine's logo. */
+.engines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.engine {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line, #d9dedb);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: box-shadow 160ms var(--ease-standard);
+}
+
+.engine:hover {
+  box-shadow: inset 0 0 0 1px var(--color-control-line);
+}
+
+.engine.on {
+  font-weight: 600;
   box-shadow: inset 0 0 0 2px var(--color-select-line);
+}
+
+.engineLogo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-muted);
+  color: var(--color-white);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .toggle {
