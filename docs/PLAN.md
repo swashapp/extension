@@ -297,8 +297,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         script is now a classic `<head>` script (`public/theme-init.js`)
         that also sets `color-scheme`, and the theme context starts from it.
   - [ ] Customize: the Photo choice shows a photo, not a gradient.
-  - [ ] Customize: search engines as square favicon-style logos in one row,
-        with the name on hover.
+  - [x] Customize: search engines as square favicon-style logos in one row,
+        with the name on hover or focus and the chosen name beside the
+        heading. Icons come from the favicon service the shortcuts already
+        use; the engine's initial shows if one cannot load.
   - [ ] "Add a website" dialog restyled to match the redesign.
   - [ ] More motion: hover lift, press, and state transitions on shared
         controls, respecting reduced motion.

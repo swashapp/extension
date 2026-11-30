@@ -19,6 +19,26 @@ export type NewTabShow = {
   status: boolean;
 };
 
+// The engine's square icon from the favicon service the shortcuts use; its
+// initial if the icon cannot load.
+function EngineIcon({ url, title }: { url: string; title: string }) {
+  const [failed, setFailed] = useState<boolean>(false);
+  if (failed)
+    return (
+      <span className={styles.engineInitial} aria-hidden={true}>
+        {title[0]}
+      </span>
+    );
+  return (
+    <img
+      className={styles.engineIcon}
+      src={`https://www.google.com/s2/favicons?sz=128&domain_url=${new URL(url).origin}`}
+      alt={""}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 // Eleven colours shown first; "More colours" opens the rest.
 const FEATURED = [1, 3, 5, 9, 11, 15, 16, 19, 20, 23, 28].map(
   (index) => NewTabColors[index],
@@ -180,7 +200,12 @@ export function CustomizePanel({
       </fieldset>
 
       <fieldset className={styles.group}>
-        <legend className={styles.heading}>Search with</legend>
+        <legend className={styles.heading}>
+          Search with
+          {searchEngine ? (
+            <span className={styles.current}> · {searchEngine.title}</span>
+          ) : null}
+        </legend>
         <div className={styles.engines}>
           {SearchEngines.map((engine) => (
             <label
@@ -196,8 +221,8 @@ export function CustomizePanel({
                 checked={searchEngine?.title === engine.title}
                 onChange={() => onSearchEngineChange(engine)}
               />
-              <img className={styles.engineLogo} src={engine.logo} alt={""} />
-              <span className={"sr-only"}>{engine.title}</span>
+              <EngineIcon url={engine.url} title={engine.title} />
+              <span className={styles.tip}>{engine.title}</span>
             </label>
           ))}
         </div>
