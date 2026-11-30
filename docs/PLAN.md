@@ -301,7 +301,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         with the name on hover or focus and the chosen name beside the
         heading. Icons come from the favicon service the shortcuts already
         use; the engine's initial shows if one cannot load.
-  - [ ] "Add a website" dialog restyled to match the redesign.
+  - [x] "Add a website" dialog restyled: a live dock-tile preview (icon
+        requested once typing pauses), address first with the name filled
+        in from it, addresses without `https://` accepted, Enter submits.
   - [ ] More motion: hover lift, press, and state transitions on shared
         controls, respecting reduced motion.
   - [ ] Popup menu and ongoing daily share: owner picks from mockups first.
