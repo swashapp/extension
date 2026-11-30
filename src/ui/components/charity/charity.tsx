@@ -8,7 +8,7 @@ import { OngoingDonationRes } from "@/types/api/donation.type";
 import { Button } from "@/ui/components/button/button";
 import { FavButton } from "@/ui/components/button/fav";
 import { openDialog } from "@/ui/components/dialog/dialog";
-import { Donate } from "@/ui/components/donate/donate";
+import { DONATE_DIALOG_TITLE, Donate } from "@/ui/components/donate/donate";
 import { StopDonation } from "@/ui/components/donate/stop-donation";
 import { Link } from "@/ui/components/link/link";
 
@@ -85,7 +85,10 @@ export function Charity({
           <Button
             text={"Donate"}
             onClick={() =>
-              openDialog(<Donate charity={charity} onDonate={onDonate} />)
+              openDialog(
+                <Donate charity={charity} onDonate={onDonate} />,
+                DONATE_DIALOG_TITLE,
+              )
             }
           />
         )}

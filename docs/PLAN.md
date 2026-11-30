@@ -149,9 +149,13 @@ must keep working.
         withdrawal dialogs, including "Get verified to withdraw". Shared
         text, button, and field sizes are in rem, so on screens from
         2200 px they grow with headings instead of staying at 16 px.
-  - [ ] Donate dialog: focus rings were clipped, fixed widths, a crowded
+  - [x] Donate dialog: focus rings were clipped, fixed widths, a crowded
         one-off/ongoing switch, and old dividers; restyle it like the other
-        dialogs.
+        dialogs. One-off or ongoing is now a segmented choice, percentages
+        are radio cards, the logo on the thank-you step has a size, and a
+        one-off donation no longer shows "Ongoing donation has been created".
+
+    Step 8 is complete.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
@@ -285,7 +289,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 7 and the whole redesign on
+1. Owner review of steps 7 and 8 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
