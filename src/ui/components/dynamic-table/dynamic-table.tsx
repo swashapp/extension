@@ -9,21 +9,27 @@ import {
   TableRow,
 } from "@mui/material";
 import clsx from "clsx";
-import {
-  useMemo,
-  useState,
-  ChangeEvent,
-  useCallback,
-  useEffect,
-  ReactNode,
-} from "react";
+import { useMemo, useState, useCallback, useEffect, ReactNode } from "react";
 
-import { ButtonColors } from "@/enums/button.enum";
-import { Button } from "@/ui/components/button/button";
+import ArrowIcon from "~/images/icons/arrow-1.svg?react";
 
 import styles from "./dynamic-table.module.css";
 
 type DataRow = Record<string, string>;
+
+const PAGE_SIZES = [10, 25, 50];
+
+// Page numbers to show: the first, the last, and the current one with its
+// neighbours; gaps become an ellipsis.
+function pageList(page: number, pages: number): (number | "gap")[] {
+  const wanted = new Set([1, pages, page - 1, page, page + 1]);
+  const list: (number | "gap")[] = [];
+  for (let n = 1; n <= pages; n++) {
+    if (wanted.has(n)) list.push(n);
+    else if (list[list.length - 1] !== "gap") list.push("gap");
+  }
+  return list;
+}
 
 export function DynamicTable({
   data,
@@ -85,8 +91,7 @@ export function DynamicTable({
   );
 
   const handlePageSizeChange = useCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      const newPageSize = parseInt(event.target.value, 10);
+    (newPageSize: number) => {
       setPageSize(newPageSize);
       setPage(1);
       if (onPageSizeChange) onPageSizeChange(newPageSize);
@@ -160,40 +165,82 @@ export function DynamicTable({
           </TableContainer>
 
           {hidePagination ? null : (
-            <div
-              className={clsx(
-                "flex row wrap align-center justify-between",
-                styles.pagination,
-              )}
-            >
-              <label className={clsx("flex align-center gap12", styles.rows)}>
-                <span className={"small"}>Rows per page</span>
-                <select value={pageSize} onChange={handlePageSizeChange}>
-                  {[5, 10, 15, 25, 50].map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className={"flex align-center gap12 wrap"}>
-                <span className={"small"} aria-live={"polite"}>
-                  Page {page} of {pages}
+            <nav className={styles.pagination} aria-label={"Pagination"}>
+              <div
+                className={"flex align-center gap12"}
+                role={"group"}
+                aria-label={"Rows per page"}
+              >
+                <span className={"small muted"} aria-hidden={true}>
+                  Rows
                 </span>
-                <Button
-                  text={"Previous"}
-                  color={ButtonColors.SECONDARY}
-                  disabled={page <= 1}
-                  onClick={() => handlePageChange(page - 1)}
-                />
-                <Button
-                  text={"Next"}
-                  color={ButtonColors.SECONDARY}
-                  disabled={page >= pages}
-                  onClick={() => handlePageChange(page + 1)}
-                />
+                <div className={styles.sizes}>
+                  {PAGE_SIZES.map((size) => (
+                    <button
+                      key={size}
+                      type={"button"}
+                      className={clsx(styles.size, {
+                        [styles.selected]: size === pageSize,
+                      })}
+                      aria-pressed={size === pageSize}
+                      onClick={() => handlePageSizeChange(size)}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+              <div className={"flex align-center gap16 wrap"}>
+                <p className={"small muted"} aria-live={"polite"}>
+                  {Math.min(total, (page - 1) * pageSize + 1)}–
+                  {Math.min(total, page * pageSize)} of {total}
+                </p>
+                <div className={styles.pages}>
+                  <button
+                    type={"button"}
+                    className={styles.page}
+                    aria-label={"Previous page"}
+                    disabled={page <= 1}
+                    onClick={() => handlePageChange(page - 1)}
+                  >
+                    <ArrowIcon className={"rotate270"} aria-hidden={true} />
+                  </button>
+                  {pageList(page, pages).map((item, index) =>
+                    item === "gap" ? (
+                      <span
+                        key={`gap-${index}`}
+                        className={styles.gap}
+                        aria-hidden={true}
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type={"button"}
+                        className={clsx(styles.page, {
+                          [styles.selected]: item === page,
+                        })}
+                        aria-label={`Page ${item}`}
+                        aria-current={item === page ? "page" : undefined}
+                        onClick={() => handlePageChange(item)}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    type={"button"}
+                    className={styles.page}
+                    aria-label={"Next page"}
+                    disabled={page >= pages}
+                    onClick={() => handlePageChange(page + 1)}
+                  >
+                    <ArrowIcon className={"rotate90"} aria-hidden={true} />
+                  </button>
+                </div>
+              </div>
+            </nav>
           )}
         </>
       )}
