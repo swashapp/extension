@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0004](adr/0004-lighter-dark-theme.md)
+  [ADR 0005](adr/0005-neutral-dark-theme.md)
 
 ## Outcome
 
@@ -118,6 +118,9 @@ must keep working.
         work), and Your data's delay has 44 px minus and plus buttons.
   - [x] Dark theme: option A (lighter charcoal page and cards) with option B's
         balance green; recorded in ADR 0004.
+  - [x] Dark theme, follow-up: option A's lightness with neutral greys
+        instead of its green-leaning ones, keeping option B's mint; ADR 0005
+        supersedes ADR 0004.
   - [x] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
         shorter column instead of 250×250 at the page end; it scales down in
         columns narrower than 320 px, and single-column pages keep it at the

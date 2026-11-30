@@ -18,9 +18,10 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 
 ## Index
 
-| ADR                                   | Status   | Decision                                          |
-| ------------------------------------- | -------- | ------------------------------------------------- |
-| [0001](0001-agent-governance.md)      | Accepted | Establish repository agent governance             |
-| [0002](0002-five-tab-dashboard.md)    | Accepted | Reorganize the dashboard around five tabs         |
-| [0003](0003-website-design-system.md) | Accepted | Follow the website design system in the dashboard |
-| [0004](0004-lighter-dark-theme.md)    | Accepted | Use a lighter dark theme in the dashboard         |
+| ADR                                   | Status     | Decision                                          |
+| ------------------------------------- | ---------- | ------------------------------------------------- |
+| [0001](0001-agent-governance.md)      | Accepted   | Establish repository agent governance             |
+| [0002](0002-five-tab-dashboard.md)    | Accepted   | Reorganize the dashboard around five tabs         |
+| [0003](0003-website-design-system.md) | Accepted   | Follow the website design system in the dashboard |
+| [0004](0004-lighter-dark-theme.md)    | Superseded | Use a lighter dark theme in the dashboard         |
+| [0005](0005-neutral-dark-theme.md)    | Accepted   | Use neutral greys in the dashboard dark theme     |

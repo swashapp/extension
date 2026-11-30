@@ -1,9 +1,9 @@
 # 0004: Use a lighter dark theme in the dashboard
 
-- **Status:** Accepted
+- **Status:** Superseded
 - **Date:** 2026-11-30
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0005](0005-neutral-dark-theme.md)
 
 ## Context
 

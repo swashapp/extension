@@ -278,14 +278,14 @@ hr {
 [data-theme="dark"] {
   --data-accordion-color: var(--color-layer);
 
-  /* Lighter charcoal than the website's dark theme, chosen by the owner
-     (ADR 0004), with a deeper mint for money and done. */
-  --color-canvas: #1f2120;
-  --color-surface: #2a2c2b;
-  --color-layer: #343736;
+  /* Neutral charcoal, lighter than the website's dark theme, with a deeper
+     mint for money and done (owner's choice, ADR 0005). */
+  --color-canvas: #1f1f1f;
+  --color-surface: #2a2a2a;
+  --color-layer: #343434;
   --color-ink: var(--color-off-white);
-  --color-muted: #c4ccc7;
-  --color-line: #4a4f4c;
+  --color-muted: #c7c7c7;
+  --color-line: #4a4a4a;
   --color-select: #523a66;
   --color-select-ink: #f6eafd;
   --color-select-line: #cc88f9;
