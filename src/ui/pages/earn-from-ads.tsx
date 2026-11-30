@@ -4,6 +4,7 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { helper } from "@/helper";
 import { AdsType } from "@/types/ads.type";
 import { AdsPreferences } from "@/types/storage/preferences.type";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -14,6 +15,76 @@ import {
 import { isValidURL } from "@/utils/validator.util";
 
 import styles from "./earn-from-ads.module.css";
+
+// A small drawing of where each ad type shows, in the website's line style.
+function AdTypeArt({ type }: { type: keyof AdsType }): ReactNode {
+  return (
+    <svg viewBox={"0 0 88 64"} aria-hidden={true} className={styles.artSvg}>
+      <g
+        stroke={"var(--art-ink)"}
+        strokeWidth={2}
+        strokeLinecap={"round"}
+        strokeLinejoin={"round"}
+      >
+        <rect
+          x={8}
+          y={8}
+          width={72}
+          height={48}
+          rx={7}
+          fill={"var(--art-paper)"}
+        />
+        <path d={"M8 18h72"} fill={"none"} />
+        <circle
+          cx={15}
+          cy={13}
+          r={1.5}
+          fill={"var(--art-ink)"}
+          stroke={"none"}
+        />
+        {type === "fullscreen" ? (
+          <>
+            <rect
+              x={14}
+              y={24}
+              width={60}
+              height={26}
+              rx={4}
+              fill={"var(--art-accent)"}
+            />
+            <path d={"M22 42l10-10 8 7 9-6 13 9"} fill={"none"} />
+          </>
+        ) : type === "notification" ? (
+          <>
+            <path d={"M16 28h30M16 35h22M16 42h26"} fill={"none"} />
+            <rect
+              x={48}
+              y={23}
+              width={28}
+              height={16}
+              rx={4}
+              fill={"var(--art-secondary)"}
+            />
+            <path d={"M53 29h17M53 34h11"} fill={"none"} />
+          </>
+        ) : (
+          <>
+            <path d={"M16 27h28M16 34h24M16 41h28M16 48h18"} fill={"none"} />
+            <rect
+              x={52}
+              y={24}
+              width={22}
+              height={26}
+              rx={4}
+              fill={"var(--art-accent)"}
+            />
+            <path d={"M57 43l5-6 4 4 4-3"} fill={"none"} />
+          </>
+        )}
+      </g>
+    </svg>
+  );
+}
 
 // The three ad types, each with its own switch.
 const AD_TYPES: { key: keyof AdsType; title: string; text: string }[] = [
@@ -83,7 +154,10 @@ export function EarnFromAds(): ReactNode {
               key={key}
               className={clsx("flex align-center gap16", styles.row)}
             >
-              <div className={"flex col gap4"}>
+              <span className={clsx(styles.art, styles[key])}>
+                <AdTypeArt type={key} />
+              </span>
+              <div className={clsx("flex col gap4", styles.rowText)}>
                 <h3 id={`ads-${key}`} className={styles.rowTitle}>
                   {title}
                 </h3>
@@ -113,6 +187,9 @@ export function EarnFromAds(): ReactNode {
           className={"surface-card flex col gap16"}
           aria-labelledby={"ads-sites"}
         >
+          <div className={clsx("card-art", styles.sideArt)} aria-hidden={true}>
+            <SupportingArt scene={"advertise"} />
+          </div>
           <h2 id={"ads-sites"} className={"card-title"}>
             Sites without ads
           </h2>

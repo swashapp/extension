@@ -18,3 +18,69 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Each ad type shows a small drawing of where the ad appears. */
+.art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5.5rem;
+  height: 4rem;
+  border-radius: 1rem;
+}
+
+.artSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fullscreen {
+  background: var(--color-mint);
+}
+
+.notification {
+  background: var(--color-purple);
+}
+
+.integrated {
+  background: var(--color-soft-yellow);
+}
+
+/* Doubled to win over the shared .card-art background. */
+.sideArt.sideArt {
+  height: 8rem;
+  background: var(--color-mint);
+}
+
+/* Phones: drawing and switch share the top line, the text runs below. */
+@media only screen and (max-width: 39.99rem) {
+  .row {
+    display: grid !important;
+    grid-template-areas:
+      "art switch"
+      "text text";
+    grid-template-columns: auto auto;
+    row-gap: 0.75rem;
+  }
+
+  .row > :last-child {
+    grid-area: switch;
+    justify-self: end;
+  }
+
+  .rowText {
+    grid-area: text;
+  }
+
+  .art {
+    grid-area: art;
+    width: 4.5rem;
+    height: 3.25rem;
+  }
+}

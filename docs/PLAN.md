@@ -255,7 +255,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         card (`full-fields`); the amount row, wallet field, network and
         currency pair, summary and action share one width, and stepper
         buttons are 48 px to match field height.
-  - [ ] Illustrations on Earn more > Ads.
+  - [x] Illustrations on Earn more > Ads: a small drawing of where each ad
+        type shows, on a brand-tone tile, and the website's "advertise"
+        illustration on the "Sites without ads" card.
   - [x] Donations: a clearer way to choose the ongoing share. Each share is
         a tile with a ring showing it, a value, and words ("Half"); a live
         sentence says what goes to the charity and what you keep.
