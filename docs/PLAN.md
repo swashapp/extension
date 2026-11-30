@@ -68,8 +68,33 @@ must keep working.
     The owner chose on 2026-11-30 to apply these shared styles everywhere,
     so the new-tab page and the popup switch change too.
 
-- [ ] **4. Pages.** Bring each page in line with the approved design, one commit
-      per page.
+- [ ] **4. Pages.** Bring each page in line with the approved design and ADR
+      0003, one commit per page, in this order. Each page drops the old "Your
+      UID" line; the wallet address stays on Account and Help. Shared page
+      parts (a 12-column board, card colours, eyebrow and figure text) are
+      added with the first page that needs them.
+  - [x] **Wallet.** Balance, latest withdrawal, and Withdraw cards. A
+        "Review withdrawal" dialog before a crypto withdrawal is sent, built
+        on the existing calls. Phone verification opens from Wallet. The
+        balance shows a loading or unavailable state instead of "NaN" (R10,
+        R11). The promo card is removed, as in the design.
+  - [ ] **History.** One card with the five report tabs, a scope line, and
+        readable pagination.
+  - [ ] **Earn more.** Four ways to earn as equal cards.
+  - [ ] **Ads.** The three ad switches as labelled rows, and "Sites without
+        ads".
+  - [ ] **Invite friends.** Referral link and sharing, the links list,
+        referral bonus, and "Ways to earn".
+  - [ ] **Donations.** Ongoing donation and the charity list with a labelled
+        search.
+  - [ ] **Your data.** The Swash on/off switch (the same setting as the
+        popup), the waiting list, hidden words, and excluded sites. While
+        Swash is off, a notice on every page links to Your data.
+  - [ ] **Account.** Two-column layout and dialog names.
+  - [ ] **Profile.** The seven questions in the new layout. Yellow unanswered
+        fields and "Why Swash asks" belong to step 5.
+  - [ ] **Help.** Topic cards, contact with the wallet address, and guides.
+        Remove the unused `PageHeader` component after the last page.
 - [ ] **5. Profile collection.** The Wallet reminder, the Account dot and
       "N left", a skippable "About you" onboarding step, and landing on Wallet.
 - [ ] **6. Bugs.** Collected-data rows that vanish after about 0.2 s
@@ -120,7 +145,15 @@ the ADR 0003 checks in both themes, tabs move with the arrow keys and keep the
 address, and Escape closes any dismissible dialog but not the upgrade dialog.
 The numeric field's spin arrows are 44×24 px pointer shortcuts outside the tab
 order; the field itself takes ArrowUp and ArrowDown. The popup and the new-tab
-page render with the new shared styles. Dialogs reuse the shared popup, which still lacks
+page render with the new shared styles.
+
+Step 4 Wallet is committed. The page uses the new board grid and card colours.
+A crypto withdrawal now opens "Review withdrawal" first, and the minimum shows
+as help text until the reader types an amount (R11, R17). The balance shows
+"Loading…" or "Unavailable right now" instead of "NaN" (R10). Phone
+verification and the shared dialog parts moved to `components/`, and dialogs
+take an accessible name. The withdrawal stepper now meets the contrast rules
+and no longer breaks labels inside words (R25). Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -149,7 +182,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 3, then start step 4.
+1. Build step 4 one page per commit, then stop for owner review.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper

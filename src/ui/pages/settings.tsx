@@ -17,18 +17,25 @@ import { CloudServices } from "@/enums/cloud.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
 import { GetMergeHistoryRes } from "@/types/api/account.type";
-import { GetIpLocationRes } from "@/types/api/ip.type";
 import { MultiPageRef } from "@/types/ui.type";
 import { WalletOptions } from "@/types/wallet.type";
 import { BackupOption } from "@/ui/components/backup-restore/backup-option";
 import { RestoreMenu } from "@/ui/components/backup-restore/restore-menu";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
+import {
+  DialogBody,
+  DialogFooter,
+  openDialog,
+} from "@/ui/components/dialog/dialog";
 import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Input } from "@/ui/components/input/input";
-import { PhoneInput } from "@/ui/components/input/phone-input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { PageHeader } from "@/ui/components/page-header/page-header";
+import {
+  PHONE_DIALOG_TITLE,
+  PhoneDialog,
+} from "@/ui/components/phone-verification/phone-verification";
 import { closePopup, showPopup } from "@/ui/components/popup/popup";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { Recaptcha } from "@/ui/components/recaptcha/recaptcha";
@@ -39,7 +46,7 @@ import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { getLegacyWallet } from "@/utils/backup.util";
 import { getAppVersion } from "@/utils/browser.util";
-import { isValidPassword, isValidPhoneNumber } from "@/utils/validator.util";
+import { isValidPassword } from "@/utils/validator.util";
 import CopyIcon from "~/images/icons/copy.svg?react";
 import DragNDropIcon from "~/images/icons/drag-n-drop.svg?react";
 import FileIcon from "~/images/icons/file.svg?react";
@@ -130,100 +137,6 @@ function SetPassword({ email, password }: { email: string; password: string }) {
             {
               failure: async () => {
                 toastMessage("error", SystemMessage.FAILED_SET_PASSWORD);
-              },
-            },
-          );
-        }}
-      />
-    </MultiPageView>
-  );
-}
-
-function VerifyMobile({ phone }: { phone: string }) {
-  const ref = useRef<MultiPageRef>();
-  const { safeRun } = useErrorHandler();
-
-  const [challenge, setChallenge] = useState<string>("");
-  const [requestId, setRequestId] = useState<string>("");
-  const [code, setCode] = useState<string>("");
-
-  return (
-    <MultiPageView ref={ref}>
-      <Recaptcha
-        onBack={() => {
-          setChallenge("");
-          closePopup();
-        }}
-        onDataReceived={({ token }: { token: string }) => {
-          setChallenge(token);
-          ref.current?.next();
-        }}
-      />
-      <WaitForDone
-        onBack={() => {
-          setChallenge("");
-          setRequestId("");
-          ref.current?.back();
-        }}
-        onLoad={() => {
-          safeRun(async () => {
-            const verify = await helper("user").verify(
-              VerificationActionType.INFO,
-              challenge,
-              VerificationType.PHONE,
-              phone,
-            );
-            setRequestId(verify.request_id);
-            ref.current?.next();
-          });
-        }}
-      />
-      <VerifyCode
-        text={phone}
-        nextButtonText={"Verify"}
-        onBack={() => {
-          setChallenge("");
-          setRequestId("");
-          setCode("");
-          ref.current?.back(2);
-        }}
-        onNext={async (code) => {
-          setCode(code);
-          ref.current?.next();
-        }}
-        onResetCountdown={async () => {
-          safeRun(async () => {
-            const { request_id } = await helper("user").resetVerify(
-              VerificationType.PHONE,
-              requestId,
-            );
-            setRequestId(request_id);
-          });
-        }}
-      />
-      <WaitForDone
-        onBack={() => {
-          setChallenge("");
-          setRequestId("");
-          setCode("");
-          ref.current?.back(3);
-        }}
-        onLoad={async () => {
-          safeRun(
-            async () => {
-              await helper("user").updateVerifiedInfo(requestId, code);
-              toastMessage(
-                "success",
-                SystemMessage.SUCCESSFULLY_UPDATED_PHONE_NUMBER,
-              );
-              closePopup();
-            },
-            {
-              failure: async () => {
-                toastMessage(
-                  "error",
-                  SystemMessage.FAILED_UPDATED_PHONE_NUMBER,
-                );
               },
             },
           );
@@ -407,19 +320,6 @@ function MergeAccount() {
   );
 }
 
-function DialogFooter({ children }: { children?: ReactNode }) {
-  return (
-    <div className={clsx("flex wrap gap12", styles.footer)}>
-      {children}
-      <Button
-        text={"Close"}
-        color={ButtonColors.SECONDARY}
-        onClick={() => closePopup()}
-      />
-    </div>
-  );
-}
-
 function BackupDialog() {
   const { safeRun } = useErrorHandler();
 
@@ -458,8 +358,10 @@ function BackupDialog() {
   );
 
   return (
-    <div className={clsx("flex col gap24", styles.dialog)}>
-      <h2 className={"card-title"}>Back up your account</h2>
+    <DialogBody>
+      <h2 id={"dlg-backup-title"} className={"card-title"}>
+        Back up your account
+      </h2>
       <p>
         Don’t forget to download your settings to make sure you can access your
         account on other devices or browsers.
@@ -518,7 +420,7 @@ function BackupDialog() {
         </CopyToClipboard>
       </div>
       <DialogFooter />
-    </div>
+    </DialogBody>
   );
 }
 
@@ -534,8 +436,10 @@ function QrDialog() {
   }, [safeRun]);
 
   return (
-    <div className={clsx("flex col gap24", styles.dialog)}>
-      <h2 className={"card-title"}>Mobile app login</h2>
+    <DialogBody>
+      <h2 id={"dlg-qr-title"} className={"card-title"}>
+        Mobile app login
+      </h2>
       <p>
         Logging in with the Swash mobile app? Scan the QR code below to sync
         your devices.
@@ -550,7 +454,7 @@ function QrDialog() {
         <WaitingProgressBar />
       )}
       <DialogFooter />
-    </div>
+    </DialogBody>
   );
 }
 
@@ -575,8 +479,10 @@ function PasswordDialog({ email }: { email: string }) {
   }, [email, isPasswordValid, masterPass]);
 
   return (
-    <div className={clsx("flex col gap24", styles.dialog)}>
-      <h2 className={"card-title"}>Change master password</h2>
+    <DialogBody>
+      <h2 id={"dlg-password-title"} className={"card-title"}>
+        Change master password
+      </h2>
       <Input
         type={"password"}
         label={"Master password"}
@@ -606,84 +512,16 @@ function PasswordDialog({ email }: { email: string }) {
           onClick={onSetPassword}
         />
       </DialogFooter>
-    </div>
-  );
-}
-
-function PhoneDialog({
-  current,
-  canVerify,
-  verifyThreshold,
-}: {
-  current: string;
-  canVerify: boolean;
-  verifyThreshold: string;
-}) {
-  const { safeRun } = useErrorHandler();
-
-  const [country, setCountry] = useState<string>("");
-  const [phone, setPhone] = useState<string>("");
-  const [phoneIsValid, setPhoneIsValid] = useState<boolean>(false);
-
-  useEffect(() => {
-    safeRun(async () => {
-      const location = (await helper("cache").getData(
-        "location",
-      )) as GetIpLocationRes;
-      setCountry(location.country_code);
-    });
-  }, [safeRun]);
-
-  return (
-    <div className={clsx("flex col gap24", styles.dialog)}>
-      <h2 className={"card-title"}>Phone verification</h2>
-      {canVerify ? (
-        <PhoneInput
-          label={"Phone number"}
-          value={phone}
-          country={country.toLocaleLowerCase()}
-          placeholder={current}
-          onChange={(phone) => {
-            setPhone(`+${phone}`);
-            setPhoneIsValid(isValidPhoneNumber(phone));
-          }}
-        />
-      ) : (
-        <div
-          className={clsx("bg-pink flex gap8 align-center round", styles.error)}
-        >
-          <InfoIcon />
-          <p className={"small"}>
-            You will be able to verify and withdraw when you have a minimum
-            balance of {verifyThreshold} $SWASH.
-          </p>
-        </div>
-      )}
-      <DialogFooter>
-        {canVerify ? (
-          <Button
-            text={"Verify phone"}
-            color={ButtonColors.PRIMARY}
-            disabled={!phoneIsValid}
-            onClick={() => {
-              showPopup({
-                closable: false,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: <VerifyMobile phone={phone} />,
-              });
-            }}
-          />
-        ) : null}
-      </DialogFooter>
-    </div>
+    </DialogBody>
   );
 }
 
 function MergeDialog() {
   return (
-    <div className={clsx("flex col gap24", styles.dialog, styles.wide)}>
-      <h2 className={"card-title"}>Merge older accounts</h2>
+    <DialogBody wide>
+      <h2 id={"dlg-merge-title"} className={"card-title"}>
+        Merge older accounts
+      </h2>
       <p>
         If you were a Swash user before 13 February 2025 and had multiple
         accounts, you can use this feature to merge your old accounts with this
@@ -709,17 +547,8 @@ function MergeDialog() {
       </p>
       <MergeAccount />
       <DialogFooter />
-    </div>
+    </DialogBody>
   );
-}
-
-function openDialog(content: ReactNode) {
-  showPopup({
-    closable: false,
-    closeOnBackDropClick: true,
-    size: "custom",
-    content,
-  });
 }
 
 function AccountRow({
@@ -774,6 +603,7 @@ export function Settings(): ReactNode {
         canVerify={canVerify}
         verifyThreshold={verifyThreshold}
       />,
+      PHONE_DIALOG_TITLE,
     );
 
   return (
@@ -829,13 +659,13 @@ export function Settings(): ReactNode {
                 "Save your private key so you can get back into your account on another browser."
               }
               action={"Back up"}
-              onClick={() => openDialog(<BackupDialog />)}
+              onClick={() => openDialog(<BackupDialog />, "dlg-backup-title")}
             />
             <AccountRow
               title={"Mobile app login"}
               text={"Scan a QR code with the Swash mobile app to log in there."}
               action={"Show QR code"}
-              onClick={() => openDialog(<QrDialog />)}
+              onClick={() => openDialog(<QrDialog />, "dlg-qr-title")}
             />
             <AccountRow
               title={"Master password"}
@@ -844,7 +674,10 @@ export function Settings(): ReactNode {
               }
               action={"Change"}
               onClick={() =>
-                openDialog(<PasswordDialog email={account.email} />)
+                openDialog(
+                  <PasswordDialog email={account.email} />,
+                  "dlg-password-title",
+                )
               }
             />
             <AccountRow
@@ -853,7 +686,7 @@ export function Settings(): ReactNode {
                 "Had a Swash account before 13 February 2025? Merge it into this one."
               }
               action={"Merge"}
-              onClick={() => openDialog(<MergeDialog />)}
+              onClick={() => openDialog(<MergeDialog />, "dlg-merge-title")}
             />
           </ul>
         </section>

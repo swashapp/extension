@@ -15,10 +15,12 @@ import WaitingIcon from "~/images/icons/circle-empty.svg?react";
 
 import styles from "./stepper-progress.module.css";
 
+// Done and current steps use the mint ink (3:1 or more on cards in both
+// themes); a failed step uses the danger ink; later steps use the control line.
 const StatusColor = {
-  pending: "var(--color-soft-yellow)",
-  error: "var(--color-red)",
-  success: "var(--color-soft-green)",
+  pending: "var(--color-mint-ink)",
+  error: "var(--color-danger-ink)",
+  success: "var(--color-mint-ink)",
 };
 
 const Connector = styled(StepConnector)(
@@ -43,7 +45,7 @@ const Connector = styled(StepConnector)(
     [`& .${stepConnectorClasses.line}`]: {
       height: 2,
       border: 0,
-      backgroundColor: "var(--color-light-grey)",
+      backgroundColor: "var(--color-control-line)",
     },
   }),
 );
@@ -55,7 +57,7 @@ function StepIcon(props: StepIconProps & { status: string }) {
     return <InProgressIcon className={clsx(className, styles[status])} />;
   else if (completed)
     return <DoneIcon className={clsx(className, styles[status])} />;
-  else return <WaitingIcon className={className} />;
+  else return <WaitingIcon className={clsx(className, styles.waiting)} />;
 }
 
 export function StepperProgress({
@@ -80,7 +82,7 @@ export function StepperProgress({
               <StepIcon status={status} {...props} />
             )}
           >
-            <p className={clsx("smaller", styles.text)}>{text}</p>
+            <p className={clsx("small", styles.text)}>{text}</p>
           </StepLabel>
         </Step>
       ))}

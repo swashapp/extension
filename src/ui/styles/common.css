@@ -56,6 +56,153 @@
   }
 }
 
+/* Card colours: mint is money and done, lilac is selected, yellow needs you. */
+.surface-card.is-mint {
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+}
+
+.surface-card.is-attn {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+}
+
+/* Page board: one column, then 12 columns from 64rem (ADR 0002). */
+.board {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.board > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+
+@media only screen and (min-width: 64rem) {
+  .board > .span-4 {
+    grid-column: span 4;
+  }
+
+  .board > .span-6 {
+    grid-column: span 6;
+  }
+
+  .board > .span-8 {
+    grid-column: span 8;
+  }
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .board {
+    gap: 1rem;
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-muted);
+}
+
+.surface-card.is-mint .eyebrow,
+.surface-card.is-mint .muted {
+  color: inherit;
+}
+
+.figure {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.figure small {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* Inset panel inside a card. */
+.inset {
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-layer);
+}
+
+/* Status chip: yellow needs you, green is done, red failed. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.chip.is-done {
+  background: var(--color-success-surface);
+  color: var(--color-success-ink);
+}
+
+.chip.is-failed {
+  background: var(--color-danger-surface);
+  color: var(--color-danger-ink-strong);
+}
+
+/* Text link with an arrow or underline and a 44 px target. */
+.text-link,
+.text-link:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.text-link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 .card28 {
   padding: 28px;
 }

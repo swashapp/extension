@@ -5,6 +5,8 @@ import { BalanceRes } from "@/types/api/balance.type";
 
 import { useErrorHandler } from "./use-error-handler";
 
+export type BalanceStatus = "loading" | "ready" | "unavailable";
+
 export function useAccountBalance() {
   const { safeRun } = useErrorHandler();
 
@@ -12,17 +14,27 @@ export function useAccountBalance() {
     balance: NaN,
     balanceInUSD: NaN,
   });
+  // Lets the UI show a loading or unavailable state instead of "NaN".
+  const [status, setStatus] = useState<BalanceStatus>("loading");
 
   const updateBalance = useCallback(async () => {
-    safeRun(async () => {
-      if (!(await helper("coordinator").isReady())) return;
-      setBalance(await helper("payment").getBalance());
-    });
+    safeRun(
+      async () => {
+        if (!(await helper("coordinator").isReady())) return;
+        setBalance(await helper("payment").getBalance());
+        setStatus("ready");
+      },
+      {
+        failure: () => {
+          setStatus("unavailable");
+        },
+      },
+    );
   }, [safeRun]);
 
   useEffect(() => {
     updateBalance();
   }, [updateBalance]);
 
-  return { ...balance, updateBalance };
+  return { ...balance, status, updateBalance };
 }

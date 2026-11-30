@@ -1,29 +1,37 @@
-.pending rect {
-  stroke: var(--color-soft-yellow);
+/* Step markers keep 3:1 against the card in both themes (ADR 0003). */
+.pending rect,
+.success rect {
+  stroke: var(--color-mint-ink);
 }
 
-.pending circle {
-  fill: var(--color-soft-yellow);
+.pending circle,
+.success circle {
+  fill: var(--color-mint-ink);
+}
+
+.pending path,
+.success path {
+  stroke: var(--color-surface);
 }
 
 .error rect {
-  stroke: var(--color-red);
+  stroke: var(--color-danger-ink);
 }
 
 .error circle {
-  fill: var(--color-red);
+  fill: var(--color-danger-ink);
 }
 
-.success rect {
-  stroke: var(--color-green);
+.error path {
+  stroke: var(--color-surface);
 }
 
-.success circle {
-  fill: var(--color-green);
+.waiting rect {
+  stroke: var(--color-control-line);
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .text {
-  color: var(--color-light-grey);
+.text {
+  color: var(--color-ink);
+  word-break: normal;
+  overflow-wrap: normal;
 }

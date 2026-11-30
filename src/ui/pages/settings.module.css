@@ -108,30 +108,10 @@
   fill: currentColor;
 }
 
-/* Dialogs */
-
-.dialog {
-  width: min(32rem, calc(100vw - 6rem));
-}
-
-.dialog.wide {
-  width: min(52rem, calc(100vw - 6rem));
-}
-
-.dialog p {
-  max-width: 65ch;
-}
-
-.footer {
-  justify-content: flex-end;
-}
-
-.error,
 .warning {
   padding: 8px;
 }
 
-.error p,
 .warning p {
   width: calc(100% - 20px);
 }
@@ -181,10 +161,5 @@
   .row {
     flex-direction: column;
     align-items: flex-start !important;
-  }
-
-  .dialog,
-  .dialog.wide {
-    width: auto;
   }
 }

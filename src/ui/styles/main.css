@@ -44,6 +44,8 @@
   --color-warning-surface: #faf0b9;
   --color-warning-ink: #585018;
   --color-danger-ink: #7c2831;
+  --color-danger-surface: #ffe0df;
+  --color-danger-ink-strong: #7c2831;
 
   --font-title-name: Space Grotesk, sans-serif;
   --font-body-name: Space Grotesk, sans-serif;

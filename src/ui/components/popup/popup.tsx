@@ -20,6 +20,8 @@ export interface PopupProps {
   closable: boolean;
   closeOnBackDropClick?: boolean;
   id?: string;
+  // The id of the heading that names the dialog.
+  labelledBy?: string;
 }
 
 let _item: PopupProps = { content: null, closable: false };
@@ -42,6 +44,7 @@ function Modal({
   closable,
   closeOnBackDropClick,
   id,
+  labelledBy,
 }: PopupProps) {
   return (
     <>
@@ -55,6 +58,7 @@ function Modal({
       />
       <Dialog
         id={id}
+        aria-labelledby={labelledBy}
         maxWidth={false}
         open={true}
         onClose={(_event, reason) => {
@@ -107,6 +111,7 @@ export function Popup(): ReactNode {
       }
       size={values.size}
       closable={values.closable}
+      labelledBy={values.labelledBy}
       paperClassName={values.paperClassName}
       closeOnBackDropClick={values.closeOnBackDropClick}
       id={values.id}
