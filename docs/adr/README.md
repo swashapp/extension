@@ -1,0 +1,23 @@
+# Architecture Decision Records
+
+ADRs own durable decisions, rationale, and trade-offs. The
+[active plan](../PLAN.md) owns current execution, verification, and next steps;
+the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts.
+
+## Workflow
+
+1. Copy [`0000-template.md`](0000-template.md) to the next four-digit number.
+2. Keep the record short and start with `Proposed` status.
+3. Resolve it as `Accepted` or `Rejected` and update this index and the active
+   plan in the same change set.
+4. Treat accepted decision text as immutable. To change it, add a numbered ADR
+   with `Supersedes` linking the old record. In the old record, change only its
+   status to `Superseded` and its `Superseded by` field to link the new record.
+5. Keep current implementation status and next work out of ADRs; link to the
+   active plan instead.
+
+## Index
+
+| ADR                              | Status   | Decision                              |
+| -------------------------------- | -------- | ------------------------------------- |
+| [0001](0001-agent-governance.md) | Accepted | Establish repository agent governance |
