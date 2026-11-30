@@ -11,8 +11,9 @@ const CustomSwitch = styled((props: SwitchProps) => (
   padding: 0,
   display: "flex",
   overflow: "visible",
+  // A 20 px thumb in a 28 px track with a 1 px border: 4 px on every side.
   "& .MuiSwitch-switchBase": {
-    padding: 3,
+    padding: 4,
     color: "var(--color-control-line)",
     transition: "transform 160ms var(--ease-standard)",
     "&.Mui-checked": {

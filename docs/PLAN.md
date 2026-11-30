@@ -104,7 +104,22 @@ must keep working.
       phone verification (`verified-users-only.tsx`): open the phone
       verification dialog instead.
 
-## Verification
+- [ ] **7. Owner feedback, round 1** (2026-11-30), one commit each:
+
+  - [x] Touchpad and wheel scrolling (`overflow-x: clip`; the bug was also on
+        `main`).
+  - [x] Focus rings cut off inside sliding panels such as Withdraw.
+  - [x] The Swash on/off switch on Your data is not aligned (the shared
+        switch thumb was off centre by 1–2 px).
+  - [ ] The wallet address (UID) returns to the top bar.
+  - [ ] Number fields: replace the spin arrows; Your data's delay gets minus
+        and plus buttons.
+  - [ ] Dark theme: option A (lighter charcoal page and cards) with option B's
+        balance green; recorded in ADR 0004.
+  - [ ] Ads: a 320×100 slot (the popup's existing zone) placed in each page's
+        shorter column instead of 250×250 at the page end.
+  - [ ] Illustrations: replace the old images with the website's illustration
+        family, and draw new ones in that style where the website has none.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
@@ -238,7 +253,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of the whole redesign on `feat/dashboard-redesign`, including
+1. Finish step 7 (owner feedback, round 1), then owner review of the whole
+   redesign on `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
 2. Before release, fix the SDK message-relay risk recorded in
