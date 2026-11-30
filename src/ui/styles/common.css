@@ -95,6 +95,11 @@
   min-width: 0;
 }
 
+/* A column that fills the row height, so its last item can use the space. */
+.board > .is-stretch {
+  align-self: stretch;
+}
+
 @media only screen and (min-width: 64rem) {
   .board > .span-4 {
     grid-column: span 4;

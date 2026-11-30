@@ -4,7 +4,6 @@ import { ReactNode } from "react";
 import { ButtonColors } from "@/enums/button.enum";
 import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { EarnMoreItems } from "@/ui/data/earn-more-items";
 
 import styles from "./earn-more.module.css";
@@ -43,7 +42,6 @@ export function EarnMore(): ReactNode {
           </section>
         );
       })}
-      <PageAd placement={"end"} />
     </div>
   );
 }

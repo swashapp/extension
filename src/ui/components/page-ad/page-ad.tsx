@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { ReactNode, useEffect, useRef, useState } from "react";
 
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
@@ -8,13 +7,10 @@ import styles from "./page-ad.module.css";
 const WIDTH = 320;
 const HEIGHT = 100;
 
-// The dashboard's 320×100 ad (the same zone as the popup). Pages place it in
-// their shorter column; in a column narrower than 320 px it scales down.
-export function PageAd({
-  placement = "column",
-}: {
-  placement?: "column" | "end";
-}): ReactNode {
+// The dashboard's 320×100 ad (the same zone as the popup). It goes last in a
+// page's shorter column, marked `is-stretch`, and sits in the middle of the
+// space left below the cards. In a column narrower than 320 px it scales down.
+export function PageAd(): ReactNode {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number>(1);
 
@@ -29,18 +25,18 @@ export function PageAd({
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={clsx(styles.container, {
-        [styles.end]: placement === "end",
-      })}
-      style={{ height: HEIGHT * scale }}
-    >
+    <div className={styles.slot}>
       <div
-        className={styles.frame}
-        style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}
+        ref={ref}
+        className={styles.container}
+        style={{ height: HEIGHT * scale }}
       >
-        <DisplayAds width={WIDTH} height={HEIGHT} />
+        <div
+          className={styles.frame}
+          style={{ transform: scale < 1 ? `scale(${scale})` : undefined }}
+        >
+          <DisplayAds width={WIDTH} height={HEIGHT} />
+        </div>
       </div>
     </div>
   );

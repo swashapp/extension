@@ -4,7 +4,6 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { helper } from "@/helper";
 import { AdsType } from "@/types/ads.type";
 import { AdsPreferences } from "@/types/storage/preferences.type";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -146,7 +145,6 @@ export function EarnFromAds(): ReactNode {
             validator={isValidURL}
           />
         </section>
-        <PageAd />
       </div>
     </div>
   );

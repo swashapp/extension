@@ -691,7 +691,7 @@ export function Settings(): ReactNode {
         </section>
       </div>
 
-      <div className={"stack span-4"}>
+      <div className={"stack span-4 is-stretch"}>
         <section
           className={"surface-card flex col gap16"}
           aria-labelledby={"account-details"}

@@ -7,7 +7,6 @@ import { MessageRecord } from "@/types/message.type";
 import { DataAccordion } from "@/ui/components/data-accordion/data-accordion";
 import { NumericInput } from "@/ui/components/input/numeric-input";
 import { Link } from "@/ui/components/link/link";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { Switch } from "@/ui/components/switch/switch";
 import { TextListManagement } from "@/ui/components/text-list-management/text-list-management";
 import { DashboardContext } from "@/ui/context/dashboard.context";
@@ -129,7 +128,6 @@ export function Data(): ReactNode {
               </div>
             ) : null}
           </section>
-          <PageAd />
         </div>
 
         <div className={"stack span-4"}>

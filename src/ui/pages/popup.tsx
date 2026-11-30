@@ -146,7 +146,9 @@ function App() {
           icon={<QuestionIcon />}
           onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
         />
-        <DisplayAds width={320} height={100} />
+        <div className={styles.ad}>
+          <DisplayAds width={320} height={100} />
+        </div>
       </div>
     </div>
   );

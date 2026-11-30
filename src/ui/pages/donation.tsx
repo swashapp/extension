@@ -12,7 +12,6 @@ import { StopDonation } from "@/ui/components/donate/stop-donation";
 import { SearchEndAdornment } from "@/ui/components/input/end-adornments/search-end-adornment";
 import { InputBase } from "@/ui/components/input/input-base";
 import { Link } from "@/ui/components/link/link";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
 import styles from "./donation.module.css";
@@ -162,7 +161,6 @@ export function Donation(): ReactNode {
           />
         ))}
       </div>
-      <PageAd placement={"end"} />
     </div>
   );
 }

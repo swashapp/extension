@@ -8,7 +8,6 @@ import { SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
 import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { Button } from "@/ui/components/button/button";
 import { Link } from "@/ui/components/link/link";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { HelpGuides, HelpItems } from "@/ui/data/help-items";
@@ -126,7 +125,6 @@ export function Help(): ReactNode {
           Terms of Service
         </Link>
       </p>
-      <PageAd placement={"end"} />
     </div>
   );
 }

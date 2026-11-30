@@ -137,6 +137,19 @@ must keep working.
 
     Step 7 is complete.
 
+- [ ] **8. Owner feedback, round 2** (2026-11-30), one commit each:
+
+  - [x] Ads only on the popup, Wallet, and Account, centred both ways in the
+        free space of the shorter column (or below the popup menu). The
+        column takes `is-stretch` so the ad can use the space left.
+  - [ ] The tab bar must not move or resize between pages (it shifted 7 px
+        when the page scrollbar appeared or disappeared).
+  - [ ] One readable text size for the UID line, Account details, and the
+        withdrawal dialogs, including "Get verified to withdraw".
+  - [ ] Donate dialog: focus rings were clipped, fixed widths, a crowded
+        one-off/ongoing switch, and old dividers; restyle it like the other
+        dialogs.
+
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.

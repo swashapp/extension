@@ -31,7 +31,6 @@ import { Input } from "@/ui/components/input/input";
 import { Label } from "@/ui/components/label/label";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { BalanceInitValue, purgeNumber } from "@/utils/string.util";
@@ -567,7 +566,6 @@ export function InviteFriends(): ReactNode {
             ))}
           </ul>
         </section>
-        <PageAd />
       </div>
     </div>
   );

@@ -800,7 +800,7 @@ export function Earnings(): ReactNode {
 
   return (
     <div className={"board"}>
-      <div className={"stack span-4"}>
+      <div className={"stack span-4 is-stretch"}>
         <section
           className={"surface-card is-mint flex col gap12"}
           aria-labelledby={"wallet-balance"}

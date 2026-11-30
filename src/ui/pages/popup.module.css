@@ -54,6 +54,16 @@
   margin-bottom: 16px;
 }
 
+/* The ad sits in the middle of the space below the menu, with the menu's
+   24 px padding on every side. */
+.ad {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  margin-top: 24px;
+}
+
 .icon {
   width: 24px;
   height: 24px;

@@ -1,26 +1,28 @@
+/* Takes the free space left at the bottom of a stretched column. */
+.slot {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .container {
+  display: flex;
+  justify-content: center;
   width: 100%;
   overflow: hidden;
 }
 
 .frame {
+  flex: none;
   width: 320px;
-  transform-origin: top left;
+  transform-origin: top center;
 }
 
-/* At the end of a single-column page the ad sits on the right. */
-.end {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.end .frame {
-  transform-origin: top right;
-}
-
-@media only screen and (max-width: 47.99rem) {
-  .container {
-    display: flex;
-    justify-content: center;
+/* Side by side, the slot ends a gap above the column's end, so the ad sits
+   with equal space above and below. */
+@media only screen and (min-width: 64rem) {
+  .slot {
+    padding-bottom: 1.5rem;
   }
 }

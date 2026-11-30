@@ -21,7 +21,6 @@ import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
-import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
 
@@ -256,7 +255,6 @@ export function History(): ReactNode {
           }
         />
       </section>
-      <PageAd placement={"end"} />
     </>
   );
 }
