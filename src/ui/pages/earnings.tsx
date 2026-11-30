@@ -462,6 +462,7 @@ export function Earnings(): ReactNode {
   const { safeRun } = useErrorHandler();
   const { balance, balanceInUSD, status } = useAccountBalance();
   const [withdrawTab, setWithdrawTab] = useTabParam(WITHDRAW_TABS);
+  const { profileLeft } = useContext(DashboardContext);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<WithdrawInfoRes>();
@@ -825,6 +826,20 @@ export function Earnings(): ReactNode {
             />
           </Link>
         </section>
+        {(profileLeft ?? 0) > 0 ? (
+          <Link
+            url={DASHBOARD_PATHS.profile}
+            className={clsx("surface-card is-attn", styles.reminder)}
+          >
+            <span>
+              <strong>Finish your profile</strong> · {profileLeft} left
+            </span>
+            <NextIcon
+              className={clsx("rotate90", styles.arrow)}
+              aria-hidden={true}
+            />
+          </Link>
+        ) : null}
         {ongoing && info?.withdrawStates ? (
           <section
             className={"surface-card flex col gap16"}

@@ -20,6 +20,7 @@ import { Any } from "@/types/any.type";
 import { AccountInfoRes } from "@/types/api/account.type";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { Popup } from "@/ui/components/popup/popup";
+import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
 import { TabBar } from "@/ui/components/tab-bar/tab-bar";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
@@ -51,6 +52,7 @@ function App(): ReactNode {
   const [account, setAccount] = useState<AccountInfoRes>(InitialAccountInfoRes);
   const [stage, setStage] = useState<AppStages>(AppStages.INITIAL);
   const [active, setActiveState] = useState<boolean>();
+  const [profileLeft, setProfileLeft] = useState<number>();
 
   const update = useCallback(
     async (path?: string) => {
@@ -76,6 +78,16 @@ function App(): ReactNode {
     });
   }, [safeRun, stage]);
 
+  const refreshProfile = useCallback(async () => {
+    await safeRun(async () => {
+      setProfileLeft(countUnanswered(await helper("user").getAdditionalInfo()));
+    });
+  }, [safeRun]);
+
+  useEffect(() => {
+    if (stage === AppStages.READY) refreshProfile().then();
+  }, [refreshProfile, stage]);
+
   const setActive = useCallback(
     async (value: boolean) => {
       await safeRun(async () => {
@@ -99,6 +111,8 @@ function App(): ReactNode {
           update,
           active,
           setActive,
+          profileLeft,
+          refreshProfile,
         }}
       >
         {stage === AppStages.ONBOARDING ? (

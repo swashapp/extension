@@ -193,3 +193,26 @@
 .help {
   margin-top: -1rem;
 }
+
+/* Reminder: some profile questions are still unanswered. */
+.reminder,
+.reminder:hover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  color: var(--color-warning-ink);
+  text-decoration: none;
+}
+
+.reminder:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.reminder:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}

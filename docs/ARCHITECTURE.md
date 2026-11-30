@@ -52,7 +52,10 @@ redirect to Wallet (`/earnings`), or to onboarding during the onboarding
 stage. The shell also reads the coordinator's
 `isActive` setting (the popup's on/off switch); while it is off, every page
 except Your data shows a notice that links to Your data, where the same switch
-can turn it back on.
+can turn it back on. It also counts unanswered profile questions
+for the Wallet reminder, the Profile count, and the Account dot. Onboarding
+and the v3 upgrade land on Wallet; the sign-up flows include a skippable
+"About you" step with the profile questions.
 
 ## Message dispatch
 

@@ -1,96 +1,30 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useContext } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
-import { SystemMessage } from "@/enums/message.enum";
-import { helper } from "@/helper";
-import { GetAvailableInfo } from "@/types/api/info.type";
 import { Button } from "@/ui/components/button/button";
-import { Select } from "@/ui/components/input/select";
-import { toastMessage } from "@/ui/components/toast/toast-message";
-import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { ProfileQuestions } from "@/ui/components/profile-questions/profile-questions";
+import { DashboardContext } from "@/ui/context/dashboard.context";
 
 import styles from "./profile.module.css";
 
+// Draft wording from the approved design; the owner reviews it before release.
+const WHY = [
+  {
+    title: "A group, not you",
+    text: "Buyers see broad groups, never your name or email.",
+  },
+  {
+    title: "It gives your data value",
+    text: "Data is worth more when buyers know the group it comes from.",
+  },
+  {
+    title: "You stay in control",
+    text: "You can change an answer at any time.",
+  },
+];
+
 export function Profile(): ReactNode {
-  const { safeRun } = useErrorHandler();
-
-  const [data, setData] = useState<GetAvailableInfo>({
-    birth: { min: 0, max: 0 },
-    gender: [],
-    marital: [],
-    household: [],
-    employment: [],
-    industry: [],
-    income: [],
-  });
-  const [loading, setLoading] = useState<boolean>(false);
-  const [birth, setBirth] = useState<string>("");
-  const [gender, setGender] = useState<string>("");
-  const [marital, setMarital] = useState<string>("");
-  const [household, setHousehold] = useState<string>("");
-  const [employment, setEmployment] = useState<string>("");
-  const [income, setIncome] = useState<string>("");
-  const [industry, setIndustry] = useState<string>("");
-
-  const updateAdditionalInfo = useCallback(async () => {
-    await safeRun(
-      async () => {
-        setLoading(true);
-        await helper("user").updateAdditionalInfo(
-          +birth,
-          gender,
-          marital,
-          household,
-          employment,
-          income,
-          industry,
-        );
-        toastMessage("success", SystemMessage.SUCCESSFULLY_UPDATED_PROFILE);
-      },
-      {
-        finally: () => {
-          setLoading(false);
-        },
-      },
-    );
-  }, [
-    safeRun,
-    birth,
-    gender,
-    marital,
-    household,
-    employment,
-    income,
-    industry,
-  ]);
-
-  useEffect(() => {
-    safeRun(async () => {
-      const data = await helper("user").getAvailableAdditionalInfo();
-      setData(data);
-    }).then();
-  }, [safeRun]);
-
-  useEffect(() => {
-    safeRun(async () => {
-      const {
-        birth,
-        gender,
-        marital,
-        household,
-        employment,
-        income,
-        industry,
-      } = await helper("user").getAdditionalInfo();
-      setBirth(birth);
-      setGender(gender);
-      setMarital(marital);
-      setHousehold(household);
-      setEmployment(employment);
-      setIncome(income);
-      setIndustry(industry);
-    }).then();
-  }, [safeRun]);
+  const { refreshProfile } = useContext(DashboardContext);
 
   return (
     <div className={"board"}>
@@ -98,78 +32,53 @@ export function Profile(): ReactNode {
         className={"surface-card span-8 flex col gap24"}
         aria-labelledby={"profile-questions"}
       >
-        <h2 id={"profile-questions"} className={"card-title"}>
-          Seven questions about you
+        <ProfileQuestions
+          highlight
+          header={({ left }) => (
+            <div className={"card-head"}>
+              <h2 id={"profile-questions"} className={"card-title"}>
+                Seven questions about you
+              </h2>
+              {left > 0 ? (
+                <span className={"chip"}>
+                  {left} {left === 1 ? "question" : "questions"} left
+                </span>
+              ) : (
+                <span className={"chip is-done"}>All answered</span>
+              )}
+            </div>
+          )}
+          footer={({ save, saving, complete }) => (
+            <div>
+              <Button
+                text={"Save profile"}
+                color={ButtonColors.PRIMARY}
+                loading={saving}
+                disabled={!complete}
+                onClick={async () => {
+                  if (await save()) await refreshProfile();
+                }}
+              />
+            </div>
+          )}
+        />
+      </section>
+
+      <section
+        className={"surface-card span-4 flex col gap16"}
+        aria-labelledby={"profile-why"}
+      >
+        <h2 id={"profile-why"} className={"card-title"}>
+          Why Swash asks
         </h2>
-        <div className={styles.fields}>
-          <Select
-            label={"Birth year"}
-            value={birth}
-            items={Array.from(
-              { length: data.birth.max - data.birth.min + 1 },
-              (_, i) => ({
-                value: `${data.birth.max - i}`,
-                display: `${data.birth.max - i}`,
-              }),
-            )}
-            onChange={(e) => setBirth(e.target.value as string)}
-          />
-          <Select
-            label={"Gender"}
-            value={gender}
-            items={data.gender}
-            onChange={(e) => setGender(e.target.value as string)}
-          />
-          <Select
-            label={"Marital status"}
-            value={marital}
-            items={data.marital}
-            onChange={(e) => setMarital(e.target.value as string)}
-          />
-          <Select
-            label={"Household size"}
-            value={household}
-            items={data.household}
-            onChange={(e) => setHousehold(e.target.value as string)}
-          />
-          <Select
-            label={"Employment status"}
-            value={employment}
-            items={data.employment}
-            onChange={(e) => setEmployment(e.target.value as string)}
-          />
-          <Select
-            label={"Income"}
-            value={income}
-            items={data.income}
-            onChange={(e) => setIncome(e.target.value as string)}
-          />
-          <div className={styles.wide}>
-            <Select
-              label={"Occupational industry"}
-              value={industry}
-              items={data.industry}
-              onChange={(e) => setIndustry(e.target.value as string)}
-            />
-          </div>
-        </div>
-        <div>
-          <Button
-            text={"Save profile"}
-            color={ButtonColors.PRIMARY}
-            loading={loading}
-            disabled={
-              !birth ||
-              !gender ||
-              !marital ||
-              !household ||
-              !employment ||
-              !income ||
-              !industry
-            }
-            onClick={updateAdditionalInfo}
-          />
-        </div>
+        <ul className={styles.why}>
+          {WHY.map(({ title, text }) => (
+            <li key={title} className={"flex col gap4"}>
+              <h3 className={styles.whyTitle}>{title}</h3>
+              <p className={"muted"}>{text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

@@ -30,7 +30,7 @@ export function OnboardingCompleted(): ReactNode {
         height={14}
         onClick={async () => {
           await helper("coordinator").set("isActive", false);
-          await update(DASHBOARD_PATHS.profile);
+          await update(DASHBOARD_PATHS.earnings);
         }}
       />
       <div className={"flex col gap12"}>
@@ -62,7 +62,7 @@ export function OnboardingCompleted(): ReactNode {
           text={"Turn Swash On"}
           onClick={async () => {
             await helper("coordinator").set("isActive", true);
-            await update(DASHBOARD_PATHS.profile);
+            await update(DASHBOARD_PATHS.earnings);
           }}
         />
       </div>

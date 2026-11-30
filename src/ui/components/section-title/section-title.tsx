@@ -1,7 +1,9 @@
 import clsx from "clsx";
-import { ReactNode } from "react";
+import { ReactNode, useContext } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import { DASHBOARD_PATHS } from "@/paths";
+import { DashboardContext } from "@/ui/context/dashboard.context";
 import { findNavSection } from "@/ui/data/sidebar-links";
 
 import styles from "./section-title.module.css";
@@ -9,6 +11,7 @@ import styles from "./section-title.module.css";
 export function SectionTitle(): ReactNode {
   const { pathname } = useLocation();
   const section = findNavSection(pathname);
+  const { profileLeft } = useContext(DashboardContext);
 
   if (!section) return null;
 
@@ -30,6 +33,12 @@ export function SectionTitle(): ReactNode {
                 aria-current={active ? "page" : undefined}
               >
                 {page.title}
+                {page.route === DASHBOARD_PATHS.profile &&
+                (profileLeft ?? 0) > 0 ? (
+                  <span className={clsx("chip", styles.left)}>
+                    {profileLeft} left
+                  </span>
+                ) : null}
               </Link>
             );
           })}

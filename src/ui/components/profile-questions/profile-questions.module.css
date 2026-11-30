@@ -1,0 +1,23 @@
+/* The seven questions in a grid: three columns where they fit. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1.5rem;
+}
+
+.wide {
+  grid-column: span 2;
+}
+
+/* Yellow means it needs you: an unanswered question. */
+.unanswered :global(.MuiInputBase-root) {
+  border-color: var(--color-warning-ink);
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+}
+
+@media only screen and (max-width: 47.99rem) {
+  .wide {
+    grid-column: auto;
+  }
+}

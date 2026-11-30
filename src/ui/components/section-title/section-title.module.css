@@ -40,6 +40,12 @@
   color: var(--color-ink);
 }
 
+.switch .option .left {
+  min-height: 1.5rem;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+}
+
 .switch .option.active {
   background: var(--color-select);
   color: var(--color-select-ink);

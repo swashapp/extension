@@ -95,7 +95,7 @@ must keep working.
         fields and "Why Swash asks" belong to step 5.
   - [x] **Help.** Topic cards, contact with the wallet address, and guides.
         Remove the unused `PageHeader` component after the last page.
-- [ ] **5. Profile collection.** The Wallet reminder, the Account dot and
+- [x] **5. Profile collection.** The Wallet reminder, the Account dot and
       "N left", a skippable "About you" onboarding step, and landing on Wallet.
 - [ ] **6. Bugs.** Collected-data rows that vanish after about 0.2 s
       (`data-accordion.tsx`), and the "Verify" link that opens Account instead
@@ -186,7 +186,19 @@ Copy that comes from the approved design rather than the app and needs owner
 review: the Account row lines and QR warning, the Your data card names and
 on/off wording, the "Swash is off" notice, the Earn more titles and action
 labels, the Ads row titles and lines, the Help topic lines, and "Review
-withdrawal". Dialogs reuse the shared popup, which still lacks
+withdrawal".
+
+Step 5 is committed. The dashboard context holds how many of the seven
+profile questions have no answer. While any are open, Wallet shows "Finish
+your profile · N left", Profile shows "N left" in the page switch, and the
+Account tab shows a yellow dot (also while the phone is not verified, with
+text for assistive technology). The Profile page marks unanswered questions
+yellow and adds "Why Swash asks". New accounts (sign-up and account setup)
+get a skippable "About you" step before "Congratulations", built on the same
+questions component, and onboarding and the v3 upgrade now land on Wallet.
+The new-tab page and the SDK still open Profile; both are out of scope. The
+"About you" text, "Why Swash asks", and the reminder line are drafts for owner
+review. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
@@ -215,7 +227,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 4, then start step 5.
+1. Owner review of step 5, then start step 6.
 2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper

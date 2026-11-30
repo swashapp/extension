@@ -9,8 +9,12 @@ export const DashboardContext = createContext<{
   // Whether Swash collects data: the same setting as the popup switch.
   active?: boolean;
   setActive: (active: boolean) => Promise<void>;
+  // How many of the seven profile questions have no answer.
+  profileLeft?: number;
+  refreshProfile: () => Promise<void>;
 }>({
   account: InitialAccountInfoRes,
   update: async () => undefined,
   setActive: async () => undefined,
+  refreshProfile: async () => undefined,
 });

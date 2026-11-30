@@ -73,6 +73,18 @@
   display: none;
 }
 
+/* Yellow means it needs you. */
+.dot {
+  position: absolute;
+  top: 0.5rem;
+  right: calc(50% - 1.125rem);
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .container .item {
     transition: none;

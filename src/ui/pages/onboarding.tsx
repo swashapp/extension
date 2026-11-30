@@ -19,6 +19,7 @@ import { AccountInfoRes } from "@/types/api/account.type";
 import { MultiPageRef } from "@/types/ui.type";
 import { GrantPermissionAlert } from "@/ui/components/grant-permission/grant-permission-alert";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { OnboardingAboutYou } from "@/ui/components/onboarding/onboarding-about-you";
 import { OnboardingCheckEmail } from "@/ui/components/onboarding/onboarding-check-email";
 import { OnboardingCompleted } from "@/ui/components/onboarding/onboarding-completed";
 import { OnboardingPrivacyPolicy } from "@/ui/components/onboarding/onboarding-privacy-policy";
@@ -50,6 +51,7 @@ const RegisterBaseFlow = [
   OnboardingPages.REFERRAL_CODE,
   OnboardingPages.VERIFY_CODE,
   OnboardingPages.REGISTER,
+  OnboardingPages.ABOUT_YOU,
   OnboardingPages.COMPLETED,
 ];
 
@@ -205,6 +207,8 @@ export function Onboarding(): ReactNode {
               }}
             />
           );
+        case OnboardingPages.ABOUT_YOU:
+          return <OnboardingAboutYou />;
         case OnboardingPages.COMPLETED:
           return <OnboardingCompleted />;
         default:

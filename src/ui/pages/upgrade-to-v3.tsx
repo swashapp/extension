@@ -208,7 +208,7 @@ function UpgradePopup({
             className={"normal-button"}
             onClick={async () => {
               await helper("coordinator").set("isActive", true);
-              onMigrate(DASHBOARD_PATHS.profile);
+              onMigrate(DASHBOARD_PATHS.earnings);
             }}
           />
         </div>
