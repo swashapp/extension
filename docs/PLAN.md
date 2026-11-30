@@ -294,9 +294,12 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 - [ ] **17. Owner review, round 9** (2026-12-01), one commit per item:
 
   - [x] No light flash before the dark theme on first paint: the theme
-        script is now a classic `<head>` script (`public/theme-init.js`)
-        that also sets `color-scheme`, and the theme context starts from it.
-  - [ ] Customize: the Photo choice shows a photo, not a gradient.
+        script is now a classic `<head>` script (`public/theme-init.js`),
+        and the theme context starts from it. It must not set
+        `color-scheme`: Chrome then paints the ad iframe white.
+  - [ ] Customize: the Photo choice shows a photo, not a gradient. Owner
+        chose a small copy of the last Unsplash photo the new tab showed
+        (kept in local storage), with a neutral sky until one exists.
   - [x] Customize: search engines as square favicon-style logos in one row,
         with the name on hover or focus and the chosen name beside the
         heading. Icons come from the favicon service the shortcuts already
@@ -312,7 +315,12 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         a drawn check, the theme cross-fades (view transitions) with the
         icon turning in, and the profile reminder and popup icons respond
         to hover.
-  - [ ] Popup menu and ongoing daily share: owner picks from mockups first.
+  - [x] Popup ([ADR 0015](adr/0015-popup-hero-tiles.md)): owner chose mockup C, two hero tiles (Wallet with the
+        balance, Earn more), three small tiles (Donations, Your data,
+        Account), on/off as a slim bar, Help in the header, the ad below.
+  - [ ] Ongoing daily share: owner chose mockup A, one split bar like
+        Invite friends (you and the charity), 25% steps from 25% to 100%,
+        with a worked example for 10 SWASH.
 
 ## Current state
 

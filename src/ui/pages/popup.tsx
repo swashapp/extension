@@ -35,13 +35,11 @@ declare global {
 }
 window.helper = helper;
 
-// The five places the popup opens (ADR 0012), named as in the tab bar on
-// phones. Help sits in the header.
+// The popup (ADR 0015): Wallet and Earn more lead as two large tiles, the
+// other places follow as small tiles, and Help sits in the header.
 const PLACES = [
-  { text: "Wallet", path: INTERNAL_PATHS.earnings, icon: <WalletIcon /> },
-  { text: "Earn", path: INTERNAL_PATHS.earnMore, icon: <CoinsIcon /> },
-  { text: "Donate", path: INTERNAL_PATHS.donation, icon: <DonateIcon /> },
-  { text: "Data", path: INTERNAL_PATHS.data, icon: <DataIcon /> },
+  { text: "Donations", path: INTERNAL_PATHS.donation, icon: <DonateIcon /> },
+  { text: "Your data", path: INTERNAL_PATHS.data, icon: <DataIcon /> },
   { text: "Account", path: INTERNAL_PATHS.settings, icon: <AccountIcon /> },
 ] as const;
 
@@ -125,37 +123,47 @@ function App() {
         </button>
       </header>
 
-      <section
-        className={clsx(styles.card, styles.balance)}
-        aria-label={"Balance"}
-      >
-        <p className={"small bold"}>Balance</p>
-        <p className={styles.figure}>
-          {Number.isNaN(balance) ? "–" : shownBalance} <small>SWASH</small>
-        </p>
-        {Number.isNaN(balanceInUSD) ? null : (
-          <p className={"small"}>about ${balanceInUSD}</p>
-        )}
-        <div className={styles.status}>
-          <label htmlFor={"popup-active"} className={styles.statusText}>
-            <span
-              className={clsx(styles.dot, { [styles.off]: active === false })}
-              aria-hidden={true}
-            />
-            <span className={styles.statusTitle}>
-              {active === false ? "Swash is off" : "Swash is on"}
+      <nav aria-label={"Open Swash"} className={"flex col gap8"}>
+        <div className={styles.heroes}>
+          <button
+            type={"button"}
+            className={clsx(styles.hero, styles.mint)}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
+            }
+          >
+            <span className={styles.heroIcon} aria-hidden={true}>
+              <WalletIcon />
             </span>
-          </label>
-          <Switch
-            size={"small"}
-            id={"popup-active"}
-            checked={!!active}
-            onChange={(e) => onActiveChange(e.target.checked)}
-          />
+            <span className={styles.heroText}>
+              <span className={styles.heroName}>Wallet</span>
+              <span className={styles.figure}>
+                {Number.isNaN(balance) ? "–" : shownBalance}
+              </span>
+              <span className={styles.heroNote}>
+                SWASH
+                {Number.isNaN(balanceInUSD) ? null : (
+                  <> · about ${balanceInUSD}</>
+                )}
+              </span>
+            </span>
+          </button>
+          <button
+            type={"button"}
+            className={clsx(styles.hero, styles.lilac)}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnMore))
+            }
+          >
+            <span className={styles.heroIcon} aria-hidden={true}>
+              <CoinsIcon />
+            </span>
+            <span className={styles.heroText}>
+              <span className={styles.heroName}>Earn more</span>
+              <span className={styles.heroNote}>Ads and invites</span>
+            </span>
+          </button>
         </div>
-      </section>
-
-      <nav aria-label={"Open Swash"} className={styles.card}>
         <ul className={styles.places}>
           {PLACES.map((place) => (
             <li key={place.text}>
@@ -173,6 +181,24 @@ function App() {
           ))}
         </ul>
       </nav>
+
+      <div className={styles.status}>
+        <label htmlFor={"popup-active"} className={styles.statusText}>
+          <span
+            className={clsx(styles.dot, { [styles.off]: active === false })}
+            aria-hidden={true}
+          />
+          <span className={styles.statusTitle}>
+            {active === false ? "Swash is off" : "Swash is on"}
+          </span>
+        </label>
+        <Switch
+          size={"small"}
+          id={"popup-active"}
+          checked={!!active}
+          onChange={(e) => onActiveChange(e.target.checked)}
+        />
+      </div>
 
       <div className={styles.ad}>
         <DisplayAds width={320} height={100} />

@@ -4,7 +4,7 @@
 - **Date:** 2026-12-01
 - **Supersedes:** [0012](0012-popup-toasts-and-new-tab-controls.md), popup
   layout only
-- **Superseded by:** None
+- **Superseded by:** [0015](0015-popup-hero-tiles.md), popup layout only
 
 ## Context
 
