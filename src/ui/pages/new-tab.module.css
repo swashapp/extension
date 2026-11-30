@@ -291,13 +291,15 @@
   transform: translateY(-2px);
 }
 
-/* App icons (ADR 0012): a white rounded square the site icon fills. */
+/* App icons (ADR 0012): a white rounded square the site icon fills, with
+   an 8 px margin so round icons are not cut by the corners. */
 .fav {
   display: grid;
   place-items: center;
   box-sizing: border-box;
   width: 3.5rem;
   height: 3.5rem;
+  padding: 0.5rem;
   border-radius: 1.1rem;
   background: var(--color-white);
   box-shadow: 0 6px 16px #14141426;
