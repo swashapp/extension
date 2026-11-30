@@ -21,6 +21,14 @@
   min-width: 0;
 }
 
+/* Shown on every page while Swash is off. */
+.off {
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+}
+
 /* Keep running text near 65 characters a line. */
 .content :global(p) {
   max-width: 65ch;

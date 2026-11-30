@@ -7,6 +7,8 @@ import {
   Navigate,
   Route,
   Routes,
+  Link,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 
@@ -44,9 +46,11 @@ window.helper = helper;
 function App(): ReactNode {
   const { safeRun } = useErrorHandler();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [account, setAccount] = useState<AccountInfoRes>(InitialAccountInfoRes);
   const [stage, setStage] = useState<AppStages>(AppStages.INITIAL);
+  const [active, setActiveState] = useState<boolean>();
 
   const update = useCallback(
     async (path?: string) => {
@@ -65,6 +69,23 @@ function App(): ReactNode {
     update().then();
   }, [update]);
 
+  useEffect(() => {
+    if (stage !== AppStages.READY) return;
+    safeRun(async () => {
+      setActiveState((await helper("coordinator").get("isActive")) as boolean);
+    });
+  }, [safeRun, stage]);
+
+  const setActive = useCallback(
+    async (value: boolean) => {
+      await safeRun(async () => {
+        await helper("coordinator").set("isActive", value);
+        setActiveState(value);
+      });
+    },
+    [safeRun],
+  );
+
   return (
     <div
       className={clsx(
@@ -76,6 +97,8 @@ function App(): ReactNode {
         value={{
           account,
           update,
+          active,
+          setActive,
         }}
       >
         {stage === AppStages.ONBOARDING ? (
@@ -91,6 +114,17 @@ function App(): ReactNode {
             <div className={clsx("flex col border-box", styles.page)}>
               <TopBar key={stage} />
               {stage === AppStages.READY ? <SectionTitle /> : null}
+              {stage === AppStages.READY &&
+              active === false &&
+              location.pathname !== DASHBOARD_PATHS.data ? (
+                <div className={styles.off} role={"status"}>
+                  <strong>Swash is off.</strong> Nothing is collected and you
+                  earn nothing.{" "}
+                  <Link to={DASHBOARD_PATHS.data} className={"inline-link"}>
+                    Turn it on in Your data
+                  </Link>
+                </div>
+              ) : null}
               <main className={clsx("relative", styles.content)}>
                 {/* Routes wait for the stage, so an early redirect cannot
                     send an onboarding or upgrade address to Wallet. */}

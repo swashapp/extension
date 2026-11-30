@@ -87,7 +87,7 @@ must keep working.
         referral bonus, and "Ways to earn".
   - [x] **Donations.** Ongoing donation and the charity list with a labelled
         search.
-  - [ ] **Your data.** The Swash on/off switch (the same setting as the
+  - [x] **Your data.** The Swash on/off switch (the same setting as the
         popup), the waiting list, hidden words, and excluded sites. While
         Swash is off, a notice on every page links to Your data.
   - [ ] **Account.** Two-column layout and dialog names.
@@ -167,7 +167,11 @@ and sharing card, and "Your links" on the page instead of in a dialog, with
 "Ways to earn" sit beside them. The old sharing-percentage bar is gone. Step 4
 Donations is committed: ongoing donations as mint cards, "Choose a charity"
 with a labelled search, and charity cards in a three-column board with a
-named favourite button that now follows the loaded favourites. Dialogs reuse the shared popup, which still lacks
+named favourite button that now follows the loaded favourites. Step 4 Your
+data is committed: the waiting list beside a Swash on/off card (mint when on,
+yellow when off), hidden words, and excluded sites. The switch uses the same
+setting as the popup, and while Swash is off a notice on every other page
+links to Your data. The notice and card wording come from the design. Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the

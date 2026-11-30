@@ -49,7 +49,10 @@ renders a top bar, the section title with its page switch, the routed page, a
 each address to its section, and the lit tab is derived from the current
 address. Routes render only after the app stage is known; unknown addresses
 redirect to Wallet (`/earnings`), or to onboarding during the onboarding
-stage.
+stage. The shell also reads the coordinator's
+`isActive` setting (the popup's on/off switch); while it is off, every page
+except Your data shows a notice that links to Your data, where the same switch
+can turn it back on.
 
 ## Message dispatch
 
