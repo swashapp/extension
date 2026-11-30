@@ -54,6 +54,12 @@ window.helper = helper;
 
 const MAX_RETRIES = 5;
 
+// Site icons fill a 56 px square, so ask the favicon service for a larger
+// size than the stored 64 px link (ADR 0012).
+function sharpIcon(logo: string): string {
+  return logo.replace(/([?&]sz=)64\b/, "$1128");
+}
+
 // The illustrated scene follows the time of day (ADR 0011).
 type Period = "morning" | "afternoon" | "evening" | "night";
 
@@ -255,7 +261,7 @@ function App(): ReactNode {
               <li key={`site-${id}`} className={styles.app}>
                 <a href={site.url} className={styles.appLink}>
                   <span className={styles.fav}>
-                    <img src={site.logo} alt={""} />
+                    <img src={sharpIcon(site.logo)} alt={""} />
                   </span>
                   <span className={styles.appName}>{site.title}</span>
                 </a>
