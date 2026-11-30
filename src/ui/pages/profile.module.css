@@ -15,3 +15,41 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Progress: text on the left, the illustration on the right. */
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.art {
+  height: 8.5rem;
+}
+
+.bar {
+  max-width: 24rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: #ffffffb3;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  min-width: 0.625rem;
+  border-radius: 999px;
+  background: var(--color-jet-black);
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .progress {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .art {
+    order: -1;
+  }
+}

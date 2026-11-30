@@ -133,7 +133,7 @@ export function Data(): ReactNode {
         <div className={"stack span-4"}>
           <section
             className={clsx("surface-card flex col gap12", {
-              "is-mint": active !== false,
+              "is-lilac": active !== false,
               "is-attn": active === false,
             })}
             aria-labelledby={"data-swash"}

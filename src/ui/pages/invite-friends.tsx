@@ -23,6 +23,7 @@ import { helper } from "@/helper";
 import { DASHBOARD_PATHS, SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
 import { ReferralLinkRes, ReferralSummaryRes } from "@/types/api/referral.type";
 import { MultiPageRef } from "@/types/ui.type";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { CopyEndAdornment } from "@/ui/components/input/end-adornments/copy-end-adornment";
@@ -532,9 +533,12 @@ export function InviteFriends(): ReactNode {
       </div>
       <div className={"stack span-4"}>
         <section
-          className={"surface-card is-mint flex col gap8"}
+          className={"surface-card is-lilac flex col gap8"}
           aria-labelledby={"invite-bonus"}
         >
+          <div className={"card-art"} aria-hidden={true}>
+            <SupportingArt scene={"friends"} />
+          </div>
           <h2 id={"invite-bonus"} className={"eyebrow"}>
             Referral bonus
           </h2>
@@ -560,7 +564,7 @@ export function InviteFriends(): ReactNode {
           </Link>
         </section>
         <section
-          className={"surface-card flex col gap16"}
+          className={"surface-card is-lime flex col gap16"}
           aria-labelledby={"invite-ways"}
         >
           <h2 id={"invite-ways"} className={"card-title"}>

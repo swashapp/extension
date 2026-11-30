@@ -4,7 +4,8 @@
 - **Date:** 2026-11-30
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
-  [ADR 0009](adr/0009-glass-dock-both-themes.md)
+  [ADR 0009](adr/0009-glass-dock-both-themes.md),
+  [ADR 0010](adr/0010-dashboard-patterns-round-6.md)
 
 ## Outcome
 
@@ -188,7 +189,9 @@ must keep working.
         share buttons and new-link form; dark search icon on Donations; the
         header UID; larger Account details text with the wallet copy button
         on the left. Done; shared `CopyButton` and `.detail-list` added.
-  - [ ] **12B. Mockups first, then build the chosen ones:** History table
+  - [ ] **12B. Mockups first, then build the chosen ones** (owner chose
+        option A for cards, History and the data flow, and option B for the
+        donate dialog with steppers for amounts; ADR 0010): History table
         with and without data; more colour and variety in main cards
         (Invite friends, "Swash is on", Profile and other near-black
         pages); the donate dialog; other inputs styled like Your data's

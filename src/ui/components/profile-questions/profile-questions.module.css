@@ -9,11 +9,17 @@
   grid-column: span 2;
 }
 
-/* Yellow means it needs you: an unanswered question. */
-.unanswered :global(.MuiInputBase-root) {
-  border-color: var(--color-warning-ink);
-  background: var(--color-warning-surface);
-  color: var(--color-warning-ink);
+/* Yellow means it needs you: a dot after an unanswered question's label. */
+.unanswered label::after {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  box-shadow: 0 0 0 2px #14141433;
+  vertical-align: middle;
 }
 
 @media only screen and (max-width: 47.99rem) {

@@ -1,11 +1,15 @@
+import clsx from "clsx";
 import { ReactNode, useContext } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { ProfileQuestions } from "@/ui/components/profile-questions/profile-questions";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 
 import styles from "./profile.module.css";
+
+const QUESTIONS = 7;
 
 // Draft wording from the approved design; the owner reviews it before release.
 const WHY = [
@@ -24,29 +28,61 @@ const WHY = [
 ];
 
 export function Profile(): ReactNode {
-  const { refreshProfile } = useContext(DashboardContext);
+  const { profileLeft, refreshProfile } = useContext(DashboardContext);
+  const answered = QUESTIONS - (profileLeft ?? QUESTIONS);
+  const done = profileLeft === 0;
 
   return (
     <div className={"board"}>
+      {profileLeft === undefined ? null : (
+        <section
+          className={clsx("surface-card", styles.progress, {
+            "is-yellow": !done,
+            "is-mint": done,
+          })}
+          aria-labelledby={"profile-progress"}
+        >
+          <div className={"flex col gap12"}>
+            <h2 id={"profile-progress"} className={"card-title"}>
+              {done ? "Your profile is complete" : "Finish your profile"}
+            </h2>
+            <p>
+              {done
+                ? "Thank you. You can change an answer at any time."
+                : `Answer ${profileLeft} short ${
+                    profileLeft === 1 ? "question" : "questions"
+                  } so buyers can value your data. It takes about a minute.`}
+            </p>
+            <div
+              className={styles.bar}
+              role={"progressbar"}
+              aria-label={"Questions answered"}
+              aria-valuemin={0}
+              aria-valuemax={QUESTIONS}
+              aria-valuenow={answered}
+            >
+              <i style={{ width: `${(answered / QUESTIONS) * 100}%` }} />
+            </div>
+            <p className={"small"}>
+              {answered} of {QUESTIONS} answered
+            </p>
+          </div>
+          <div className={clsx("card-art", styles.art)} aria-hidden={true}>
+            <SupportingArt scene={"human"} />
+          </div>
+        </section>
+      )}
+
       <section
         className={"surface-card span-8 flex col gap24"}
         aria-labelledby={"profile-questions"}
       >
         <ProfileQuestions
           highlight
-          header={({ left }) => (
-            <div className={"card-head"}>
-              <h2 id={"profile-questions"} className={"card-title"}>
-                Seven questions about you
-              </h2>
-              {left > 0 ? (
-                <span className={"chip"}>
-                  {left} {left === 1 ? "question" : "questions"} left
-                </span>
-              ) : (
-                <span className={"chip is-done"}>All answered</span>
-              )}
-            </div>
+          header={() => (
+            <h2 id={"profile-questions"} className={"card-title"}>
+              Seven questions about you
+            </h2>
           )}
           footer={({ save, saving, complete }) => (
             <div>
@@ -66,7 +102,7 @@ export function Profile(): ReactNode {
 
       <div className={"stack span-4"}>
         <section
-          className={"surface-card flex col gap16"}
+          className={"surface-card is-lilac flex col gap16"}
           aria-labelledby={"profile-why"}
         >
           <h2 id={"profile-why"} className={"card-title"}>
