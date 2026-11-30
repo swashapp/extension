@@ -1,91 +1,72 @@
-import {
-  Stepper,
-  Step,
-  StepLabel,
-  styled,
-  stepConnectorClasses,
-  StepConnector,
-  StepIconProps,
-} from "@mui/material";
 import clsx from "clsx";
-
-import DoneIcon from "~/images/icons/circle-check.svg?react";
-import InProgressIcon from "~/images/icons/circle-circle.svg?react";
-import WaitingIcon from "~/images/icons/circle-empty.svg?react";
+import { ReactNode } from "react";
 
 import styles from "./stepper-progress.module.css";
 
-// Done and current steps use the ink (3:1 or more on cards in both themes); a
-// failed step uses the danger ink; later steps use the control line.
-const StatusColor = {
-  pending: "var(--color-ink)",
-  error: "var(--color-danger-ink)",
-  success: "var(--color-ink)",
+type Status = "pending" | "error" | "success";
+type State = "done" | "pending" | "error" | "todo";
+
+const STATE_TEXT: Record<State, string> = {
+  done: "done",
+  pending: "in progress",
+  error: "failed",
+  todo: "not started",
 };
 
-const Connector = styled(StepConnector)(
-  ({ status }: { status: keyof typeof StatusColor }) => ({
-    [`&`]: {
-      left: "calc(-50% + 14px)",
-      right: "calc(50% + 14px)",
-    },
-    [`&.${stepConnectorClasses.alternativeLabel}`]: {
-      top: 13,
-    },
-    [`&.${stepConnectorClasses.active}`]: {
-      [`& .${stepConnectorClasses.line}`]: {
-        backgroundColor: StatusColor[status],
-      },
-    },
-    [`&.${stepConnectorClasses.completed}`]: {
-      [`& .${stepConnectorClasses.line}`]: {
-        backgroundColor: StatusColor[status],
-      },
-    },
-    [`& .${stepConnectorClasses.line}`]: {
-      height: 2,
-      border: 0,
-      backgroundColor: "var(--color-control-line)",
-    },
-  }),
-);
-
-function StepIcon(props: StepIconProps & { status: string }) {
-  const { active, completed, className, status } = props;
-
-  if (active)
-    return <InProgressIcon className={clsx(className, styles[status])} />;
-  else if (completed)
-    return <DoneIcon className={clsx(className, styles[status])} />;
-  else return <WaitingIcon className={clsx(className, styles.waiting)} />;
+function stateOf(index: number, activeStep: number, status: Status): State {
+  if (index < activeStep) return "done";
+  if (index > activeStep) return "todo";
+  return status === "success" ? "done" : status;
 }
 
+function Marker({ state }: { state: State }): ReactNode {
+  if (state === "done")
+    return (
+      <svg viewBox={"0 0 16 16"} aria-hidden={true}>
+        <path d={"M3.5 8.5l3 3 6-7"} />
+      </svg>
+    );
+  if (state === "error")
+    return (
+      <svg viewBox={"0 0 16 16"} aria-hidden={true}>
+        <path d={"M4.5 4.5l7 7M11.5 4.5l-7 7"} />
+      </svg>
+    );
+  return null;
+}
+
+// Withdrawal steps coloured by status: done steps green, the current step
+// yellow while it runs or red if it failed, later steps outlined. The line
+// into a step runs under its marker, so it always meets both markers.
 export function StepperProgress({
   steps,
   status,
   activeStep,
 }: {
   steps: { text: string }[];
-  status: "pending" | "error" | "success";
+  status: Status;
   activeStep: number;
-}) {
+}): ReactNode {
   return (
-    <Stepper
-      alternativeLabel
-      activeStep={activeStep}
-      connector={<Connector status={status} />}
-    >
-      {steps.map(({ text }) => (
-        <Step key={text}>
-          <StepLabel
-            StepIconComponent={(props: StepIconProps) => (
-              <StepIcon status={status} {...props} />
-            )}
+    <ol className={styles.steps}>
+      {steps.map(({ text }, index) => {
+        const state = stateOf(index, activeStep, status);
+        return (
+          <li
+            key={text}
+            className={clsx(styles.step, styles[state])}
+            aria-current={index === activeStep ? "step" : undefined}
           >
-            <p className={clsx("small", styles.text)}>{text}</p>
-          </StepLabel>
-        </Step>
-      ))}
-    </Stepper>
+            <span className={styles.marker}>
+              <Marker state={state} />
+            </span>
+            <span className={styles.text}>
+              {text}
+              <span className={"sr-only"}>, {STATE_TEXT[state]}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

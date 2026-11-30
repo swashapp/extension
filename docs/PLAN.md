@@ -247,7 +247,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         label size beside switches in the Customize panel and the popup.
         On is lilac (`--color-switch-on`); the panel and popup use a 40×24
         `size="small"` switch beside 15 px labels.
-  - [ ] Latest withdrawal stepper coloured by status, with unbroken lines.
+  - [x] Latest withdrawal stepper coloured by status, with unbroken lines.
+        The stepper is now a plain ordered list: done steps green, the
+        current step yellow (pulsing) or red if failed, and each line runs
+        under its markers.
   - [ ] Withdraw form fields at one consistent width.
   - [ ] Illustrations on Earn more > Ads.
   - [ ] Donations: a clearer way to choose the ongoing share.
