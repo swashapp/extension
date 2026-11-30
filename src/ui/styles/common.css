@@ -254,11 +254,13 @@
   gap: 0.25rem;
   min-width: 0;
   margin: 0;
+  font-size: 1.125rem;
   font-weight: 600;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
+.detail-list dd a,
 .detail-list dd span:not(.chip) {
   font-size: inherit;
   font-weight: inherit;
@@ -277,10 +279,6 @@
 .detail-list.is-stacked dt {
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.detail-list.is-stacked dd {
-  font-size: 1.125rem;
 }
 
 /* An illustration frame inside a coloured card. */
