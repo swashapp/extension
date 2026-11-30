@@ -256,7 +256,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         currency pair, summary and action share one width, and stepper
         buttons are 48 px to match field height.
   - [ ] Illustrations on Earn more > Ads.
-  - [ ] Donations: a clearer way to choose the ongoing share.
+  - [x] Donations: a clearer way to choose the ongoing share. Each share is
+        a tile with a ring showing it, a value, and words ("Half"); a live
+        sentence says what goes to the charity and what you keep.
   - [x] Your data: "Ask Swash not to share my data" beside "Waiting to be
         sent", in that card's heading row.
   - [x] New tab: a better Customize button, a compact colour choice, a

@@ -17,7 +17,28 @@ import styles from "./donate.module.css";
 
 export const DONATE_DIALOG_TITLE = "dlg-donate-title";
 
-const PERCENTS = [25, 50, 75, 100];
+const PERCENTS = [
+  { value: 25, words: "A quarter" },
+  { value: 50, words: "Half" },
+  { value: 75, words: "Three quarters" },
+  { value: 100, words: "All of it" },
+];
+
+// A ring with the share filled in, drawn in the tile's text colour.
+function ShareRing({ value }: { value: number }): ReactNode {
+  return (
+    <svg className={styles.ring} viewBox={"0 0 36 36"} aria-hidden={true}>
+      <circle cx={18} cy={18} r={15.9155} className={styles.ringTrack} />
+      <circle
+        cx={18}
+        cy={18}
+        r={15.9155}
+        className={styles.ringShare}
+        strokeDasharray={`${value} ${100 - value}`}
+      />
+    </svg>
+  );
+}
 
 // A group of radio buttons drawn as cards or pills.
 function Choice<T extends string | number>({
@@ -153,7 +174,16 @@ export function Donate({
             className={styles.percents}
             value={percent}
             onChange={setPercent}
-            options={PERCENTS.map((value) => ({ value, label: `${value}%` }))}
+            options={PERCENTS.map(({ value, words }) => ({
+              value,
+              label: (
+                <>
+                  <ShareRing value={value} />
+                  <span className={styles.shareValue}>{value}%</span>
+                  <span className={styles.shareWords}>{words}</span>
+                </>
+              ),
+            }))}
           />
         ) : (
           <NumericInput
@@ -179,9 +209,11 @@ export function Donate({
           />
         )}
         {isOngoing ? (
-          <p className={"small muted"}>
-            Swash gives this share of what you earn each day. You can stop it at
-            any time on the Donations page.
+          <p className={"small muted"} aria-live={"polite"}>
+            {percent === 100
+              ? `Each day, all you earn goes to ${charity.name}.`
+              : `Each day, ${percent}% of what you earn goes to ${charity.name} and you keep ${100 - percent}%.`}{" "}
+            You can stop it at any time on the Donations page.
           </p>
         ) : null}
         <DialogFooter>
