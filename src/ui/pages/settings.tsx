@@ -23,6 +23,7 @@ import { BackupOption } from "@/ui/components/backup-restore/backup-option";
 import { RestoreMenu } from "@/ui/components/backup-restore/restore-menu";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
+import { CopyButton } from "@/ui/components/copy-button/copy-button";
 import {
   DialogBody,
   DialogFooter,
@@ -48,7 +49,6 @@ import { getLegacyWallet } from "@/utils/backup.util";
 import { getAppVersion } from "@/utils/browser.util";
 import { purgeString } from "@/utils/string.util";
 import { isValidPassword } from "@/utils/validator.util";
-import CopyIcon from "~/images/icons/copy.svg?react";
 import DragNDropIcon from "~/images/icons/drag-n-drop.svg?react";
 import FileIcon from "~/images/icons/file.svg?react";
 import InfoIcon from "~/images/icons/hexagon-info.svg?react";
@@ -699,32 +699,23 @@ export function Settings(): ReactNode {
           <h2 id={"account-details"} className={"card-title"}>
             Account details
           </h2>
-          <dl className={styles.details}>
+          <dl className={"detail-list is-stacked"}>
             <div>
               <dt>Email</dt>
               <dd>{account.email}</dd>
             </div>
             <div>
               <dt>Wallet address</dt>
-              <dd className={"flex align-center gap4"}>
-                <span className={styles.wallet} title={account.wallet}>
+              <dd>
+                <CopyButton
+                  text={account.wallet}
+                  label={"Copy wallet address"}
+                  message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
+                  className={"copy-first"}
+                />
+                <span title={account.wallet}>
                   {purgeString(account.wallet)}
                 </span>
-                <CopyToClipboard text={account.wallet}>
-                  <button
-                    type={"button"}
-                    className={styles.copy}
-                    aria-label={"Copy wallet address"}
-                    onClick={() =>
-                      toastMessage(
-                        "success",
-                        SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
-                      )
-                    }
-                  >
-                    <CopyIcon aria-hidden={true} />
-                  </button>
-                </CopyToClipboard>
               </dd>
             </div>
             <div>
