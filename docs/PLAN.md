@@ -235,6 +235,25 @@ accounts, production services, or the onboarding and upgrade flows end to end.
       show is kept per device in local storage, and the new tab no longer
       shows a toast for each Customize change.
 
+- [ ] **14. Owner review, round 8** (2026-12-01), sixteen points, one commit
+      per group:
+
+  - [ ] Invite friends: full-width referral link and new-link form, a nicer
+        share slider, brand-coloured share buttons, and no glitch on Back.
+  - [ ] Switches in a brand colour instead of black and white; matching
+        label size beside switches in the Customize panel and the popup.
+  - [ ] Latest withdrawal stepper coloured by status, with unbroken lines.
+  - [ ] Withdraw form fields at one consistent width.
+  - [ ] Illustrations on Earn more > Ads.
+  - [ ] Donations: a clearer way to choose the ongoing share.
+  - [ ] Your data: "Ask Swash not to share my data" beside "Waiting to be
+        sent".
+  - [ ] New tab: a better Customize button, a compact colour choice, a
+        cleaner search engine choice, and shortcuts that do not move on
+        hover or click.
+  - [ ] A calmer popup.
+  - [ ] Purposeful motion across the app, respecting reduced motion.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -356,7 +375,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 12 and 13 (all built). The owner will send a deeper
+1. Step 14 (round 8), then owner review of steps 12 to 14. The owner will send a deeper
    review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
