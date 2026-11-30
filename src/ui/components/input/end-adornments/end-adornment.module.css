@@ -57,6 +57,10 @@
   stroke: currentColor;
 }
 
+.icon [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .action {
     transition: none;
