@@ -80,15 +80,38 @@
   border-top: 1px solid var(--color-line);
 }
 
+/* Guide rows: as large as the topic titles, with an arrow. */
 .guide,
 .guide:hover {
   display: flex;
   align-items: center;
-  min-height: 3rem;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
   color: var(--color-ink);
+  font-size: 1.125rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.guide span {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
+
+.guide:hover span {
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+.guideArrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.guideArrow [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
 }
 
 .guide:focus-visible {

@@ -13,6 +13,7 @@ import { DashboardContext } from "@/ui/context/dashboard.context";
 import { HelpGuides, HelpItems } from "@/ui/data/help-items";
 import { getAppVersion } from "@/utils/browser.util";
 import { purgeString } from "@/utils/string.util";
+import ArrowIcon from "~/images/icons/arrow-1.svg?react";
 import CopyIcon from "~/images/icons/copy.svg?react";
 
 import styles from "./help.module.css";
@@ -98,7 +99,11 @@ export function Help(): ReactNode {
           {HelpGuides.map(({ title, link }) => (
             <li key={title}>
               <Link url={link} external newTab className={styles.guide}>
-                {title}
+                <span>{title}</span>
+                <ArrowIcon
+                  className={clsx("rotate90", styles.guideArrow)}
+                  aria-hidden={true}
+                />
               </Link>
             </li>
           ))}
