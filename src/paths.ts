@@ -36,31 +36,35 @@ export const INTERNAL_PATHS: {
     Object.entries(DASHBOARD_PATHS).map(([key, path]) => [
       key,
       `${dashboard}#${path}`,
-    ])
+    ]),
   ),
   newTab: `ui/new-tab.html`,
   popup: `ui/popup.html`,
   dashboard,
 };
 
-export const WEBSITE_URLs = {
-  home: `${WEBSITE}/`,
+// WEBSITE ends with "/", so page links build on this base to avoid "//".
+// The ad view and human-check service endpoints keep their existing form.
+const SITE = WEBSITE.replace(/\/$/, "");
 
-  contact: `${WEBSITE}/contact`,
-  download: `${WEBSITE}/download`,
-  ecosystem: `${WEBSITE}/ecosystem`,
-  faq: `${WEBSITE}/faq`,
-  invite: `${WEBSITE}/invite-friends`,
-  media: `${WEBSITE}/media`,
-  newsletter: `${WEBSITE}/newsletter`,
-  privacy: `${WEBSITE}/privacy-policy`,
-  request: `${WEBSITE}/request`,
-  terms: `${WEBSITE}/terms-use`,
+export const WEBSITE_URLs = {
+  home: `${SITE}/`,
+
+  contact: `${SITE}/contact`,
+  download: `${SITE}/download`,
+  ecosystem: `${SITE}/ecosystem`,
+  faq: `${SITE}/faq`,
+  invite: `${SITE}/invite-friends`,
+  media: `${SITE}/media`,
+  newsletter: `${SITE}/newsletter`,
+  privacy: `${SITE}/privacy-policy`,
+  request: `${SITE}/request`,
+  terms: `${SITE}/terms-use`,
 
   adview: `${WEBSITE}/user/ads/view`,
   recaptcha: `${WEBSITE}/user/human-check`,
 
-  v3_upgrade_blog: `${WEBSITE}/blog/swash-v3-everything-you-need-to-know/`,
+  v3_upgrade_blog: `${SITE}/blog/swash-v3-everything-you-need-to-know/`,
 };
 
 export const SUPPORT_URLS = {
