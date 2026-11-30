@@ -35,6 +35,19 @@ export function Customization({
           <div
             className={clsx("flex wrap justify-center gap12", styles.content)}
           >
+            <button
+              type={"button"}
+              className={clsx(
+                "flex center no-overflow pointer",
+                styles.color,
+                styles.scene,
+              )}
+              onClick={() => {
+                onBackgroundChange("scene");
+              }}
+            >
+              Swash scene
+            </button>
             <div
               className={clsx("flex center no-overflow pointer", styles.color)}
               onClick={() => {

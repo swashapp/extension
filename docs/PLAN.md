@@ -201,13 +201,14 @@ must keep working.
         Built. The History summary tiles from the mockup are left out:
         the API returns one page at a time, so monthly totals would be
         wrong. The data-flow wording is a draft for owner review.
-  - [ ] **12C. Onboarding and the new-tab page**, redesigned to match, with
+  - [x] **12C. Onboarding and the new-tab page**, redesigned to match, with
         mockups first.
         Onboarding: the owner chose option A, a split screen with a
         brand-colour panel (illustration and step list) beside the form. New
         tab: after more mockups the owner chose an illustrated scene that
-        follows the time of day (ADR 0011). Onboarding is built; the new tab
-        is next.
+        follows the time of day (ADR 0011). Both are built. The stored
+        default background now shows the scene, a "Swash scene" choice is
+        in Customize, and the matching grey swatch is removed.
 
 - Baseline from [`AGENTS.md`](../AGENTS.md#verification) for every commit.
 - A throwaway harness outside the repository that stubs `@/helper`, checked
@@ -341,8 +342,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 12C: mockups for onboarding and the new-tab page, then build.
-   Steps 12A and 12B are done. The owner will send a deeper
+1. Owner review of step 12 (12A, 12B and 12C are built). The owner will send a deeper
    review that may change these.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including

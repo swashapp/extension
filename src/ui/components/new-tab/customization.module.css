@@ -12,6 +12,16 @@
   height: 80px;
 }
 
+/* The default background: the Swash scene that follows the day. */
+.scene {
+  padding: 0;
+  background: linear-gradient(180deg, #b5e8d0 0 60%, #f0f2a2 60% 100%);
+  color: var(--color-jet-black);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .searchEngine {
   width: 188px !important;
   height: 120px;

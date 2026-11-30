@@ -21,6 +21,10 @@ import {
   NewTabSite,
 } from "@/types/new-tab.type";
 import { NewTabPreferences } from "@/types/storage/preferences.type";
+import {
+  SupportingArt,
+  SupportingScene,
+} from "@/ui/components/art/supporting-art";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { AddSite } from "@/ui/components/new-tab/add-site";
 import { Customization } from "@/ui/components/new-tab/customization";
@@ -28,9 +32,11 @@ import { closePopup, Popup, showPopup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { ThemeProvider } from "@/ui/context/theme.context";
+import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
 import PlusIcon from "~/images/icons/plus.svg?react";
+import SwashMark from "~/images/icons/swash.svg?react";
 
 import styles from "./new-tab.module.css";
 
@@ -46,6 +52,33 @@ declare global {
 window.helper = helper;
 
 const MAX_RETRIES = 5;
+
+// The illustrated scene follows the time of day (ADR 0011).
+type Period = "morning" | "afternoon" | "evening" | "night";
+
+function periodOf(date: Date): Period {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+}
+
+function greeting(date: Date): string {
+  const period = periodOf(date);
+  return period === "night" ? "Good night" : `Good ${period}`;
+}
+
+const SCENE_ART: Record<Period, [SupportingScene, SupportingScene]> = {
+  morning: ["friends", "earn"],
+  afternoon: ["advertise", "mobile"],
+  evening: ["donate", "friends"],
+  night: ["human", "browser"],
+};
+
+// The stored default background. It now means the Swash scene; the scene can
+// also be chosen in Customize ("scene").
+const SCENE_BACKGROUNDS = ["scene", "rgb(36, 36, 36)"];
 
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
@@ -76,15 +109,16 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   }, [datetime]);
 
   return (
-    <div className={clsx("flex col justify-end align-end", styles.clock)}>
-      <h2 className={styles.time}>{now.toLocaleTimeString([], timeFormat)}</h2>
-      <h4 className={styles.date}>
+    <div className={styles.clock}>
+      <p className={styles.greeting}>{greeting(now)}</p>
+      <p className={styles.time}>{now.toLocaleTimeString([], timeFormat)}</p>
+      <p className={styles.date}>
         {now.toLocaleDateString([], {
           weekday: "long",
           day: "2-digit",
           month: "long",
         })}
-      </h4>
+      </p>
     </div>
   );
 }
@@ -101,6 +135,21 @@ function App(): ReactNode {
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
   const [datetime, setDatetime] = useState<NewTabDateTime>();
   const [hide, setHide] = useState(false);
+  const [active, setActive] = useState<boolean>();
+  const [period, setPeriod] = useState<Period>(periodOf(new Date()));
+  const { balance } = useAccountBalance();
+
+  // The scene changes when the time of day does.
+  useEffect(() => {
+    const timer = setInterval(() => setPeriod(periodOf(new Date())), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    safeRun(async () => {
+      setActive((await helper("coordinator").get("isActive")) as boolean);
+    });
+  }, [safeRun]);
 
   const onBackgroundChange = useCallback(
     (background: string) => {
@@ -189,48 +238,71 @@ function App(): ReactNode {
     }
   }, [background]);
 
+  const openAddSite = useCallback(
+    (id: number) => {
+      showPopup({
+        closable: false,
+        closeOnBackDropClick: true,
+        size: "small",
+        content: <AddSite id={id} onAdd={onSiteAdd} />,
+      });
+    },
+    [onSiteAdd],
+  );
+
+  // Saved sites in their slots, then one "Add" for the first free slot.
   const favSites = useMemo(() => {
-    return Array.from({ length: 10 }, (_, index) => index).map((id) => {
-      if (id in sites) {
-        const site = sites[id];
-        return (
-          <div className={clsx("relative", styles.box)} key={`site-${id}`}>
-            <a href={site.url}>
-              <div className={clsx("flex center", styles.site)}>
-                <img src={site.logo} alt={site.title} />
-              </div>
-            </a>
-            <div className={clsx("absolute pointer", styles.remove)}>
-              <PlusIcon
-                onClick={() => {
-                  onSiteRemove(id);
-                }}
-              />
-            </div>
-          </div>
-        );
-      } else {
-        return (
-          <div
-            className={clsx("flex center", styles.site)}
-            key={`site-${id}`}
-            onClick={() => {
-              showPopup({
-                closable: false,
-                closeOnBackDropClick: true,
-                size: "small",
-                content: <AddSite id={id} onAdd={onSiteAdd} />,
-              });
-            }}
-          >
-            <PlusIcon />
-          </div>
-        );
-      }
-    });
-  }, [onSiteAdd, onSiteRemove, sites]);
+    const ids = Array.from({ length: 10 }, (_, index) => index);
+    const free = ids.find((id) => !(id in sites));
+    return (
+      <>
+        {ids
+          .filter((id) => id in sites)
+          .map((id) => {
+            const site = sites[id];
+            return (
+              <li key={`site-${id}`} className={styles.app}>
+                <a href={site.url} className={styles.appLink}>
+                  <span className={styles.fav}>
+                    <img src={site.logo} alt={""} />
+                  </span>
+                  <span className={styles.appName}>{site.title}</span>
+                </a>
+                <button
+                  type={"button"}
+                  className={styles.remove}
+                  aria-label={`Remove ${site.title}`}
+                  onClick={() => {
+                    onSiteRemove(id);
+                  }}
+                >
+                  <PlusIcon aria-hidden={true} />
+                </button>
+              </li>
+            );
+          })}
+        {free !== undefined ? (
+          <li className={styles.app}>
+            <button
+              type={"button"}
+              className={styles.appLink}
+              onClick={() => openAddSite(free)}
+            >
+              <span className={clsx(styles.fav, styles.add)}>
+                <PlusIcon aria-hidden={true} />
+              </span>
+              <span className={styles.appName}>Add</span>
+            </button>
+          </li>
+        ) : null}
+      </>
+    );
+  }, [onSiteRemove, openAddSite, sites]);
+
+  const scene = SCENE_BACKGROUNDS.includes(background);
 
   const customStyles = useMemo(() => {
+    if (SCENE_BACKGROUNDS.includes(background)) return {};
     if (background === "unsplash" && image) {
       return {
         backgroundImage: `url("${image?.blob}")`,
@@ -259,9 +331,21 @@ function App(): ReactNode {
 
   return (
     <div
-      className={clsx("absolute no-overflow gap12", styles.container)}
+      className={clsx(styles.page, { [styles.scene]: scene })}
+      data-period={period}
       style={{ ...customStyles }}
     >
+      {scene ? (
+        <div className={styles.world} aria-hidden={true}>
+          <span className={styles.sky} />
+          <span className={styles.orb} />
+          <span className={styles.ground} />
+          <div className={styles.art}>
+            <SupportingArt scene={SCENE_ART[period][0]} />
+            <SupportingArt scene={SCENE_ART[period][1]} />
+          </div>
+        </div>
+      ) : null}
       {ads === "full" ? (
         <div className={clsx("absolute no-overflow", styles.fullAds)}>
           <DisplayAds
@@ -272,49 +356,64 @@ function App(): ReactNode {
           />
         </div>
       ) : null}
-      <div
-        className={clsx(
-          "flex justify-between align-start border-box",
-          styles.row1,
-        )}
-      >
-        <div className={clsx("flex align-center gap14", styles.action)}>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/swash.svg"}
-              alt={""}
-              onClick={async () => {
-                await openInTab(INTERNAL_PATHS.profile);
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/page.svg"}
-              alt={""}
-              onClick={async () => {
-                if (!document.fullscreenElement) {
-                  await document.documentElement.requestFullscreen();
-                } else if (document.exitFullscreen) {
-                  await document.exitFullscreen();
-                }
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/eye.svg"}
-              alt={""}
-              onClick={() => {
-                setHide(!hide);
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img src={"/images/icons/line.svg"} alt={""} />
-          </div>
-          <div
-            className={clsx("flex align-center gap12", styles.customize)}
+
+      <header className={styles.bar}>
+        <button
+          type={"button"}
+          className={clsx(styles.glass, styles.pill)}
+          onClick={async () => {
+            await openInTab(INTERNAL_PATHS.earnings);
+          }}
+        >
+          <SwashMark className={styles.logo} aria-hidden={true} />
+          <span className={"sr-only"}>Open Swash</span>
+          {active !== undefined ? (
+            <span className={styles.status}>
+              <span
+                className={clsx(styles.dot, { [styles.off]: !active })}
+                aria-hidden={true}
+              />
+              {active ? "On" : "Off"}
+              {Number.isNaN(balance) ? null : <> · {balance} SWASH</>}
+            </span>
+          ) : null}
+        </button>
+        <div className={clsx(styles.glass, styles.actions)}>
+          <button
+            type={"button"}
+            className={styles.icon}
+            aria-label={"Full screen"}
+            onClick={async () => {
+              if (!document.fullscreenElement) {
+                await document.documentElement.requestFullscreen();
+              } else if (document.exitFullscreen) {
+                await document.exitFullscreen();
+              }
+            }}
+          >
+            <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+              <path d={"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </svg>
+          </button>
+          <button
+            type={"button"}
+            className={styles.icon}
+            aria-label={
+              hide ? "Show search and shortcuts" : "Hide search and shortcuts"
+            }
+            aria-pressed={hide}
+            onClick={() => {
+              setHide(!hide);
+            }}
+          >
+            <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+              <path d={"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"} />
+              <circle cx={12} cy={12} r={3} />
+            </svg>
+          </button>
+          <button
+            type={"button"}
+            className={styles.customize}
             onClick={() => {
               showPopup({
                 closable: false,
@@ -331,76 +430,66 @@ function App(): ReactNode {
               });
             }}
           >
-            <img src={"/images/icons/window.svg"} alt={""} />
-            <p>Customize</p>
-          </div>
+            Customize
+          </button>
         </div>
-        {image && ads !== "full" ? (
-          <p className={styles.copyright}>
-            Photo by{" "}
-            <a
-              href={`${image.copyright.profile}?utm_source=Swash&utm_medium=referral`}
-              target={"_blank"}
-              rel={"noreferrer"}
-            >
-              {image.copyright.user}
-            </a>{" "}
-            on{" "}
-            <a
-              href={`${image.copyright.link}?utm_source=Swash&utm_medium=referral`}
-              target={"_blank"}
-              rel={"noreferrer"}
-            >
-              Unsplash
-            </a>
-          </p>
-        ) : null}
-      </div>
-      <div className={clsx("flex center border-box", styles.row2)}>
-        <div className={clsx("flex col center gap40", styles.search)}>
-          {hide ? null : (
-            <>
-              <form
-                className={clsx("relative", styles.input)}
-                role={"search"}
-                action={searchEngine?.url}
-              >
-                <input
-                  className={"text-center"}
-                  type={"search"}
-                  id={searchEngine?.params || "q"}
-                  name={searchEngine?.params || "q"}
-                  autoComplete={"off"}
-                  placeholder={`Search on ${searchEngine?.title}...`}
-                />
-              </form>
-              <div className={styles.sites}>{favSites}</div>
-            </>
-          )}
+      </header>
+
+      {hide ? null : (
+        <main className={styles.hero}>
+          <DateTimeDisplay datetime={datetime} />
+          <form
+            className={clsx(styles.glass, styles.search)}
+            role={"search"}
+            action={searchEngine?.url}
+          >
+            <input
+              type={"search"}
+              id={searchEngine?.params || "q"}
+              name={searchEngine?.params || "q"}
+              autoComplete={"off"}
+              aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
+              placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
+            />
+          </form>
+        </main>
+      )}
+
+      {hide ? null : (
+        <nav
+          className={clsx(styles.glass, styles.dock)}
+          aria-label={"Shortcuts"}
+        >
+          <ul>{favSites}</ul>
+        </nav>
+      )}
+
+      {ads === "partial" ? (
+        <div className={styles.ads}>
+          <DisplayAds width={300} height={250} />
         </div>
-      </div>
-      <div className={clsx("flex justify-between", styles.row3)}>
-        {ads === "partial" ? (
-          <div className={clsx("flex justify-start align-end", styles.ads)}>
-            <DisplayAds width={300} height={250} />
-          </div>
-        ) : ads === "full" ? (
-          <div className={clsx("flex", styles.ignore)}>
-            <div className={styles.col1} />
-            <div className={clsx("flex", styles.col2)}>
-              <div className={styles.row1} />
-              <div className={clsx("flex center", styles.row2)}>
-                <img src={"/images/icons/new-tab/link.svg"} alt={"link"} />
-              </div>
-              <div className={styles.row3} />
-            </div>
-            <div className={styles.col3} />
-          </div>
-        ) : (
-          <div className={clsx("flex", styles.ignore)} />
-        )}
-        {hide ? null : <DateTimeDisplay datetime={datetime} />}
-      </div>
+      ) : null}
+
+      {image && !scene && ads !== "full" ? (
+        <p className={styles.copyright}>
+          Photo by{" "}
+          <a
+            href={`${image.copyright.profile}?utm_source=Swash&utm_medium=referral`}
+            target={"_blank"}
+            rel={"noreferrer"}
+          >
+            {image.copyright.user}
+          </a>{" "}
+          on{" "}
+          <a
+            href={`${image.copyright.link}?utm_source=Swash&utm_medium=referral`}
+            target={"_blank"}
+            rel={"noreferrer"}
+          >
+            Unsplash
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }
