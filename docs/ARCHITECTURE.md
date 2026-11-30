@@ -1,0 +1,140 @@
+# Architecture
+
+## Purpose and authority
+
+This document is a code-verified snapshot of the current Swash browser
+extension. It records what exists, not why earlier choices were made. Durable
+decisions belong in the [ADR index](./adr/README.md).
+
+Runtime code remains authoritative for behavior. Update this document in the
+same change whenever a material runtime, interface, data, security, operational,
+or verification boundary changes.
+
+## Build and targets
+
+[`vite.config.ts`](../vite.config.ts) builds the extension with Vite and
+`vite-plugin-web-extension`. `TARGET` selects `chrome` (default) or `firefox`.
+The manifest is [`manifest/base.json`](../manifest/base.json) merged with the
+target file, and its version comes from `package.json`. Both targets use
+manifest version 3:
+
+- Chrome runs [`src/core/main.ts`](../src/core/main.ts) as a module service
+  worker.
+- Firefox runs the same file as a module background script.
+
+Every `build:*` script deletes `dist/` and `node_modules/.vite` first, then
+writes the unpacked extension to `dist/`. [`dev/release.js`](../dev/release.js)
+zips `dist/` into `releases/` with `web-ext`.
+
+## Runtime contexts
+
+| Context         | Entrypoint                                          | Role                                                                                                          |
+| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Background      | [`src/core/main.ts`](../src/core/main.ts)           | Builds the managers and services, handles install, update and startup, and dispatches every message.          |
+| Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, and links into the dashboard.                                                         |
+| Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                    |
+| New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while the full-page ads preference is on (`src/core/handlers/ads.handler.ts`). |
+| Static content  | `src/core/scripts/other/caffeine.script.ts`         | Runs on all URLs and messages the background every three seconds to keep it alive.                            |
+| Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                |
+| In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://*.swashapp.io/*`; embedded by the SDK content script.                         |
+
+The UI uses React 18, react-router-dom 6, MUI 5, and CSS modules. Dashboard
+routes come from [`src/ui/data/sidebar-links.ts`](../src/ui/data/sidebar-links.ts);
+every internal address is defined in [`src/paths.ts`](../src/paths.ts) and is
+used by the popup, the new-tab page, and the background.
+
+## Message dispatch
+
+UI pages and content scripts call the background through
+[`src/helper.ts`](../src/helper.ts). `helper("<obj>").<func>(...params)` sends
+`{ obj, func, params }` with `runtime.sendMessage`. The background listener in
+`src/core/main.ts` waits for bootstrap and then calls
+`helpers[obj][func](...params)` for any registered manager or service. There is
+no per-sender or per-method allowlist.
+
+The SDK content script (`src/core/scripts/sdk.script.ts`) listens to
+`window.postMessage` on every page where it is registered and forwards the
+message data unchanged to this dispatcher, then posts the result back to the
+page. This is a material trust boundary; see the first next step in the
+[active plan](./PLAN.md).
+
+## Managers, services, and stages
+
+`bootstrap()` creates these singletons in the background:
+
+- Managers in [`src/core/managers`](../src/core/managers): cache,
+  configuration, image, message, preferences, privacy, and wallet, plus the
+  [`AppCoordinator`](../src/core/app-coordinator.ts).
+- Services in [`src/core/services`](../src/core/services): ads, backup, cloud,
+  data, earn, page, payment, restore, and user.
+
+The coordinator stores the app stage: `initial`, `onboarding`, `migrating`, or
+`ready`. A fresh install sets `onboarding`. An update from a version below
+3.0.0 backs up and clears local storage, restores the backup, and sets
+`migrating` or `onboarding` from the migration status. Whenever the stage is
+not `ready`, the coordinator opens the onboarding or upgrade page in a new tab.
+
+## Data collection pipeline
+
+Collection rules live in [`src/core/data/modules`](../src/core/data/modules)
+(beauty, general, music, news, search, shopping, social). The page service
+loads handlers that use `webRequest`, `bookmarks`, tab events, and the dynamic
+content scripts. The data service applies the privacy manager's masks and
+domain filters, then sends each message to its configured stream endpoint
+either at once or through a delayed queue. The delay is a user preference; updates from versions
+below 3.1.5 cap it at one hour.
+
+## Storage
+
+- `browser.storage.local`: each manager extends
+  [`BaseStorageManager`](../src/core/base/storage.manager.ts) and stores one
+  key derived from its class name.
+- The wallet manager stores the wallet private key there as the raw string
+  value; it does not override serialization.
+- IndexedDB through `jsstore` ([`database.service.ts`](../src/core/base/database.service.ts)):
+  the `messages` queue and per-module `stats`.
+- Page `localStorage`: the UI theme choice.
+
+## External integrations
+
+Endpoints are constants in [`src/paths.ts`](../src/paths.ts) and point to
+production Swash services. API definitions live in
+[`src/core/data/apis`](../src/core/data/apis):
+
+- user, payment, and earn APIs through the API gateway;
+- ads through the ads gateway and the website ad view;
+- collected data through the stream gateway;
+- backups to Dropbox and Google Drive through OAuth tab flows.
+
+The [`subgraph`](../subgraph) directory is a separate The Graph project with
+its own `subgraph:*` scripts. It is not part of the extension build.
+
+## Operational side effects
+
+The following are not safe read-only verification steps:
+
+- loading `dist/` in a browser or running `web-ext` runs the background against
+  production services and real browsing;
+- signing in, verifying, withdrawing, donating, backing up, or merging changes
+  real account state;
+- `release*` and `pack*` write archives to `releases/`;
+- `subgraph:deploy*` publishes to a graph node;
+- `format` and `lint:code` rewrite files, and `build:*` and `clean*` delete
+  `dist/`.
+
+## Tests and verification boundary
+
+The repository has no automated tests and no CI workflow. The safe baseline is a
+production build, non-mutating ESLint over `src/**/*.{ts,tsx}`, and Prettier on
+changed files; see [`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit`
+currently reports existing errors, mostly in third-party type definitions.
+
+`yarn.lock` is listed in `.gitignore` and is not tracked, so dependency
+installs are not reproducible from the repository. A tracked `.env` file exists
+and is empty; no source file reads environment variables except `TARGET` in the
+Vite configuration. `.parcelrc` and `.terserrc` remain from an earlier Parcel
+build and are not used by Vite.
+
+Passing the baseline does not establish message-dispatch safety, content-script
+behavior on real sites, manifest permission effects, storage migration,
+external-service behavior, or store-release behavior.

@@ -9,112 +9,109 @@
 
 # Swash Extension
 
-This App is a browser extension to captures, pools, and sells user data on his behalf. User data has value. Instead of giving it away for free.
+The Swash browser extension lets people earn from their browsing data instead of
+giving it away. It collects data under user-controlled privacy rules, sends it
+to Swash, and shows earnings, withdrawals, referrals, donations, and account
+settings in its popup and dashboard.
 
-## Table of contents
+Current work and durable project context live in the repository:
 
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-    - [Technologies](#technologies)
-  - [Installation](#installation)
-  - [Build](#build)
-    - [Development](#development-build)
-    - [Production](#production-build)
-  - [Deployment](#deployment)
-  - [Release](#release)
-- [Contact](#contact)
-- [License](#license)
+- [`docs/PLAN.md`](docs/PLAN.md) is the active cross-session handoff.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) describes the code-verified
+  runtime contexts and boundaries.
+- [`docs/adr/README.md`](docs/adr/README.md) indexes durable decisions.
+- [`AGENTS.md`](AGENTS.md) is the canonical policy for AI agents.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) defines the human contribution workflow.
 
-## Getting Started
+## Repository layout
 
-This is an instruction of setting up this project locally. To make it work, get a local copy up and running follow these simple steps.
+| Path                | Role                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| `manifest/`         | Base manifest plus Chrome and Firefox additions              |
+| `src/core/main.ts`  | Background entrypoint and message dispatcher                 |
+| `src/core/managers` | Stored state: wallet, preferences, privacy, cache, and more  |
+| `src/core/services` | User, payment, earn, ads, data, backup, and restore services |
+| `src/core/handlers` | Browsing, content, AJAX, ads, and SDK collection handlers    |
+| `src/core/scripts`  | Content scripts and the in-page SDK                          |
+| `src/core/data`     | API definitions, collection modules, and initial state       |
+| `src/ui`            | Popup, dashboard, and new-tab pages built with React         |
+| `src/paths.ts`      | Service endpoints and every internal page address            |
+| `public/`           | Images, icons, and other static files copied into the build  |
+| `dev/release.js`    | Zips `dist/` into `releases/`                                |
+| `subgraph/`         | Separate The Graph project, not part of the extension build  |
 
-### Prerequisites
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the authoritative
+overview rather than inferring behavior from this abbreviated map.
 
-At first step you need a package manager like `yarn` or `npm` to start working on this project. This document used `yarn`, so you can install it by:
+## Requirements
 
-```
-npm install -g yarn
-```
+- Node.js 22
+- Yarn 1, matching the repository commands
 
-#### Recommended environment
+Install dependencies:
 
-- Ubuntu 20.04 LTS
-- Node 22.x LTS
-
-### Installation
-
-To prepare project dependencies, the only thing that you need is running the following command.
-
-```
+```bash
 yarn install
 ```
 
-### Build
+`yarn.lock` is ignored by Git, so installs are not reproducible from the
+repository. Resolve that separately before relying on dependency installs as
+deterministic evidence.
 
-#### Development Build
+## Build
 
-There are multiple script that helps to do a development build based on your browser. The following command (default dev build) will build the extension based on manifest v3 to be used on Chrome.
+| Command                   | Result                                                  |
+| ------------------------- | ------------------------------------------------------- |
+| `yarn build:dev`          | Chrome development build in `dist/`, rebuilt on change  |
+| `yarn build:prod`         | Minified Chrome build in `dist/`                        |
+| `yarn build:firefox:dev`  | Firefox development build in `dist/`, rebuilt on change |
+| `yarn build:firefox:prod` | Minified Firefox build in `dist/`                       |
 
-```
-yarn build:dev
-```
+Both targets use manifest version 3. Every build deletes and rewrites `dist/`.
 
-If you want to build extension for Firefox you can use the following command. It currently works with manifest v2.
+## Running and releasing
 
-```
-yarn build:firefox:dev
-```
+| Command                | Behavior                                             |
+| ---------------------- | ---------------------------------------------------- |
+| `yarn run run`         | Opens Chromium with `dist/` loaded through `web-ext` |
+| `yarn run:firefox`     | Opens Firefox with `dist/` loaded through `web-ext`  |
+| `yarn release`         | Builds and zips both targets into `releases/`        |
+| `yarn release:chrome`  | Builds and zips the Chrome target                    |
+| `yarn release:firefox` | Builds and zips the Firefox target                   |
 
-Both of these command support hot reload, so your changes will build simultaneously.
+Build one of the targets before running it. A loaded extension, including a
+development build, talks to the production Swash services in `src/paths.ts`
+and collects real browsing data. Use a test account and a separate browser
+profile.
 
-#### Production Build
+## Safe verification
 
-After being sure about your change you can build a production version using this command. It will generate a minified version of the extension based on manifest v3 for Chrome. 
+Run the safe baseline from the repository root:
 
-```
+```bash
 yarn build:prod
+yarn eslint "src/**/*.{ts,tsx}"
+yarn prettier --check <changed files>
 ```
 
-If you need Firefox production version you can use the following command, it will generate a production built for Firefox based on manifest v2.
+`yarn lint:code` is not a verification-only command: it runs ESLint with
+`--fix`, and its unquoted glob skips nested files. `yarn format` rewrites every
+matching file. The repository has no automated tests.
 
-```
-yarn build:firefox:prod
-```
+A passing baseline confirms compilation, lint rules, and formatting. It does
+not prove message-dispatch safety, content-script behavior on real sites,
+manifest permission effects, storage migration, external-service behavior, or
+store-release behavior. Verify those properties separately when a change can
+affect them.
 
-### Deployment
+## Contributing
 
-By using this command the built extension from dist directory will be deployed on Chrome. 
-
-_Note:_ For the first time please run one of the [Build](#build) commands before using this command.
-
-```
-yarn run
-```
-
-For running extension on Firefox please try following command: 
-
-```
-yarn run:firefox
-```
-
-### Release
-
-To create an optimized and minified bundle of the extension you can run `release` command. It will generate two different version of the extension for Chrome and Firefox in releases directory.
-
-```
-yarn release
-```
-
-In case you need a version for specific browser you can use one of the following commands based on your desired browse:
-
-```
-yarn release:chrome
-yarn release:firefox
-```
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before changing the repository. AI
+agents must also follow [`AGENTS.md`](AGENTS.md) and must leave commits and
+pushes to a human contributor.
 
 ## Contact
 
-Just email to contact@swashapp.io or get in touch through social media.
+Email contact@swashapp.io or get in touch through social media.
 
 © 2025 Swashapp
