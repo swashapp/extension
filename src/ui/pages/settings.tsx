@@ -228,7 +228,7 @@ function MergeAccount() {
       <div className={clsx("no-overflow", styles.box, styles.flow)}>
         <MultiPageView ref={ref}>
           <div className={"flex col gap24"}>
-            <p className={"bold"}>Merge Accounts</p>
+            <p className={"bold"}>Merge accounts</p>
             <div className={"flex col align-start gap12"}>
               <div className={"flex align-center gap8"}>
                 <Checkbox
@@ -375,7 +375,7 @@ function BackupDialog() {
       </p>
       <div className={"flex gap12 wrap"}>
         <BackupOption
-          text={"Local File"}
+          text={"Local file"}
           icon={<FileIcon className={styles.icon} />}
           type={2}
           onClick={() => {
@@ -707,8 +707,10 @@ export function Settings(): ReactNode {
             <div>
               <dt>Wallet address</dt>
               <dd>
-                <span title={account.wallet}>
-                  {purgeString(account.wallet)}
+                {/* Short enough for the narrow column on one line; the full
+                    address is in the tooltip and the copy button. */}
+                <span title={account.wallet} style={{ whiteSpace: "nowrap" }}>
+                  {purgeString(account.wallet, 6)}
                 </span>
                 <CopyButton
                   text={account.wallet}

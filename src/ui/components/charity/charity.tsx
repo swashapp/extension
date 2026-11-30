@@ -9,7 +9,10 @@ import { Button } from "@/ui/components/button/button";
 import { FavButton } from "@/ui/components/button/fav";
 import { openDialog } from "@/ui/components/dialog/dialog";
 import { DONATE_DIALOG_TITLE, Donate } from "@/ui/components/donate/donate";
-import { StopDonation } from "@/ui/components/donate/stop-donation";
+import {
+  STOP_DIALOG_TITLE,
+  StopDonation,
+} from "@/ui/components/donate/stop-donation";
 import { Link } from "@/ui/components/link/link";
 
 import styles from "./charity.module.css";
@@ -69,7 +72,7 @@ export function Charity({
       <div className={clsx("flex align-center gap16 wrap", styles.actions)}>
         {ongoing ? (
           <Button
-            text={"Stop Donating"}
+            text={"Stop donating"}
             color={ButtonColors.SECONDARY}
             onClick={() =>
               openDialog(
@@ -78,6 +81,7 @@ export function Charity({
                   ongoing={ongoing}
                   onStop={onStop}
                 />,
+                STOP_DIALOG_TITLE,
               )
             }
           />

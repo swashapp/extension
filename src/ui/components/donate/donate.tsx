@@ -141,10 +141,13 @@ export function Donate({
             },
           ]}
         />
-        <p>
-          <span className={"muted"}>Available balance: </span>
-          <span className={"bold"}>{balance} SWASH</span>
-        </p>
+        {/* The balance matters for a one-off gift, not a daily share. */}
+        {isOngoing ? null : (
+          <p>
+            <span className={"muted"}>Available balance: </span>
+            <span className={"bold"}>{balance} SWASH</span>
+          </p>
+        )}
         {isOngoing ? (
           <div className={"flex col gap12"}>
             <p id={`${name}-share`} className={styles.legend}>
@@ -177,11 +180,12 @@ export function Donate({
             stepper
             onMax={() => setAmount(balance)}
             maxDisabled={!(balance > 0)}
-            inputProps={{
-              step: 0.25,
-              min: 1,
-              max: balance,
-            }}
+            // The balance is NaN until it loads; no maximum until then.
+            inputProps={
+              Number.isFinite(balance)
+                ? { step: 0.25, min: 1, max: balance }
+                : { step: 0.25, min: 1 }
+            }
             autoFocus={true}
             setValue={(value) => {
               if (value >= 0 && value <= balance) setAmount(value);
@@ -230,12 +234,14 @@ export function Donate({
             <dt>Donation type</dt>
             <dd>{isOngoing ? "Ongoing" : "One-off"}</dd>
           </div>
+          {isOngoing ? null : (
+            <div>
+              <dt>Available balance</dt>
+              <dd>{balance} SWASH</dd>
+            </div>
+          )}
           <div>
-            <dt>Available balance</dt>
-            <dd>{balance} SWASH</dd>
-          </div>
-          <div>
-            <dt>Donation amount</dt>
+            <dt>{isOngoing ? "Share of daily earnings" : "Donation amount"}</dt>
             <dd>{isOngoing ? `${percent}% per day` : `${amount} SWASH`}</dd>
           </div>
         </dl>

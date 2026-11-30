@@ -51,4 +51,9 @@
     max-height: calc(100% - 32px) !important;
     max-width: calc(100% - 32px) !important;
   }
+
+  /* Every dialog takes the same width on a phone. */
+  .paper.custom {
+    width: 100%;
+  }
 }

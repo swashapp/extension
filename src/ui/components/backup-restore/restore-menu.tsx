@@ -118,7 +118,7 @@ function LocalFile({
 
   return (
     <div className={"col-10"}>
-      <BackupOption text={"Local File"} icon={<FileIcon />} onClick={onClick} />
+      <BackupOption text={"Local file"} icon={<FileIcon />} onClick={onClick} />
       <input
         type={"file"}
         ref={fileInputRef}

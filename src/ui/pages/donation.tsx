@@ -8,7 +8,10 @@ import { OngoingDonationRes } from "@/types/api/donation.type";
 import { Button } from "@/ui/components/button/button";
 import { Charity } from "@/ui/components/charity/charity";
 import { openDialog } from "@/ui/components/dialog/dialog";
-import { StopDonation } from "@/ui/components/donate/stop-donation";
+import {
+  STOP_DIALOG_TITLE,
+  StopDonation,
+} from "@/ui/components/donate/stop-donation";
 import { SearchEndAdornment } from "@/ui/components/input/end-adornments/search-end-adornment";
 import { InputBase } from "@/ui/components/input/input-base";
 import { Link } from "@/ui/components/link/link";
@@ -86,7 +89,7 @@ export function Donation(): ReactNode {
             </div>
             <div className={styles.stop}>
               <Button
-                text={"Stop Donating"}
+                text={"Stop donating"}
                 color={ButtonColors.SECONDARY}
                 onClick={() =>
                   openDialog(
@@ -97,6 +100,7 @@ export function Donation(): ReactNode {
                         onStopDonation(ongoing.id);
                       }}
                     />,
+                    STOP_DIALOG_TITLE,
                   )
                 }
               />
