@@ -2,7 +2,8 @@
 
 - **Status:** Dashboard redesign in progress
 - **Date:** 2026-11-30
-- **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md)
+- **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
+  [ADR 0003](adr/0003-website-design-system.md)
 
 ## Outcome
 
@@ -27,6 +28,11 @@ must keep working.
 - [x] **1. Shell and navigation.** Replace the sidebar with a top bar and five
       tabs, the section title and page switch, the lit tab from the address,
       unknown addresses to Wallet, and the ad slot at the page end.
+- [x] **1a. Website design system for the shell.** Outlined lilac selection,
+      the website theme button, 14 px minimum text, 44 px targets, website
+      gutters, spacing, radii, separator and shadow values, 160 ms hover
+      motion, and readable version text, per
+      [ADR 0003](adr/0003-website-design-system.md).
 - [ ] **2. Regroup.** Settings becomes Account rows and dialogs; Data tabs
       become cards on Your data; ad restriction moves to Ads; History and
       Withdraw tabs move into the address; Invite friends tabs become one card.
@@ -47,6 +53,8 @@ must keep working.
   with Playwright at 390, 1024, 1440, 1920, and 2560 px in light and dark.
 - Per step: every page reachable from the menu; reload, Back, and Forward keep
   the right tab lit on all ten pages; no horizontal scroll.
+- Per step: the website design rules in ADR 0003, measured in the harness
+  (contrast of text and selected states, target sizes, text sizes, gutters).
 
 The harness uses synthetic data. It does not prove behavior against real
 accounts, production services, or the onboarding and upgrade flows end to end.
@@ -57,6 +65,11 @@ Step 1 is committed. The sidebar is gone; the top bar, section title, page
 switch, and five-tab bar are in place, and the lit tab follows the address on
 all ten pages. Page bodies are unchanged except that their old title line moved
 to the shell. Steps 2 to 6 have not started.
+
+Step 1a brings the shell in line with the website design system. In the
+harness, 1,284 measurements at seven widths from 360 to 2560 px in both themes
+pass: text size and contrast, selected-state outlines, 44 px targets, gutters,
+and no horizontal scroll.
 
 Step 1 is verified with the baseline and the stubbed harness at all five widths
 in both themes. It has not been checked in a loaded extension with a real
@@ -79,11 +92,10 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 1.
-2. Start step 2 after the owner accepts step 1.
-3. Before release, fix the SDK message-relay risk recorded in
+1. Owner review of steps 1 and 1a, then start step 2.
+2. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-4. Decide the lockfile authority and track it, remove the empty tracked `.env`,
+3. Decide the lockfile authority and track it, remove the empty tracked `.env`,
    and remove the unused `.parcelrc` and `.terserrc`.

@@ -1,13 +1,48 @@
-.container {
-  width: unset !important;
-  height: unset !important;
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
 
-  top: 80px !important;
-  right: 64px !important;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
 
-  z-index: 2 !important;
+  transition:
+    background-color 160ms var(--ease-standard),
+    color 160ms var(--ease-standard);
 }
 
-.active * {
-  stroke: var(--color-dark-purple) !important;
+.button:hover,
+.button:focus-visible {
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.icon [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

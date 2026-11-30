@@ -22,7 +22,7 @@ export function TopBar(): ReactNode {
   return (
     <header className={clsx("flex row nowrap align-center", styles.container)}>
       <div className={styles.brand}>
-        <SwashLogo />
+        <SwashLogo className={styles.logo} />
       </div>
       <div className={clsx("flex row nowrap align-center", styles.actions)}>
         {showBalance ? (
@@ -42,9 +42,7 @@ export function TopBar(): ReactNode {
         >
           <HelpIcon className={styles.icon} aria-hidden={true} />
         </Link>
-        <div className={styles.theme}>
-          <DarkModeToggle />
-        </div>
+        <DarkModeToggle />
       </div>
     </header>
   );

@@ -4,13 +4,16 @@
   overflow-x: hidden;
 }
 
-/* Wide windows gain margin, not a wider shell. 84rem plus the side padding. */
+/* Wide windows gain margin, not a wider shell. Gutters follow the website:
+   16px below 40rem, 24px below 64rem, 32px from 64rem. */
 .page {
+  --gutter: 2rem;
+
   width: 100%;
-  max-width: calc(84rem + 4rem);
+  max-width: calc(84rem + 2 * var(--gutter));
   min-height: 100vh;
   margin: 0 auto;
-  padding: 1.25rem 2rem 8.5rem;
+  padding: 1.5rem var(--gutter) 8rem;
   gap: 1.5rem;
 }
 
@@ -25,13 +28,27 @@
 
 /* Responsive */
 
+@media only screen and (max-width: 63.99rem) {
+  .page {
+    --gutter: 1.5rem;
+  }
+}
+
 @media only screen and (max-width: 47.99rem) {
   .page {
-    padding: 1rem 1rem 7rem;
-    gap: 1rem;
+    padding-bottom: 7rem;
   }
 
   .ads {
     justify-content: center;
+  }
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .page {
+    --gutter: 1rem;
+
+    padding-top: 1rem;
+    gap: 1rem;
   }
 }

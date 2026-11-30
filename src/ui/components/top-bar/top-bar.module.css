@@ -6,6 +6,22 @@
   margin-right: auto;
 }
 
+/* The version number is text: keep it at the muted role for 4.5:1. */
+.brand p {
+  color: var(--color-muted);
+}
+
+.brand .logo {
+  align-items: center;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
+.brand .logo:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
 .actions {
   gap: 0.75rem;
 }
@@ -13,7 +29,7 @@
 .actions .balance {
   align-items: center;
   min-height: 2.75rem;
-  padding: 0 0.875rem;
+  padding: 0 1rem;
   border-radius: 999px;
 
   background: var(--color-mint);
@@ -23,6 +39,12 @@
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  text-underline-offset: 0.2em;
+}
+
+.actions .balance:hover {
+  color: var(--color-mint-ink);
+  text-decoration: underline;
 }
 
 .actions .help {
@@ -33,16 +55,21 @@
   border-radius: 999px;
 
   color: var(--color-ink);
+
+  transition:
+    background-color 160ms var(--ease-standard),
+    color 160ms var(--ease-standard);
 }
 
 .actions .help:hover {
-  background: var(--color-layer);
-  color: var(--color-ink);
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
 }
 
 .actions .help.current {
   background: var(--color-select);
   color: var(--color-select-ink);
+  box-shadow: inset 0 0 0 2px var(--color-select-line);
 }
 
 .actions a:focus-visible {
@@ -63,6 +90,12 @@
   fill: currentColor;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .actions .help {
+    transition: none;
+  }
+}
+
 /* Responsive */
 
 @media only screen and (max-width: 47.99rem) {
@@ -71,9 +104,8 @@
     gap: 0.5rem;
   }
 
-  /* Room for the balance on a phone: no version number, no sun and moon. */
-  .brand p,
-  .theme svg {
+  /* Room for the balance on a phone: no version number. */
+  .brand p {
     display: none;
   }
 }
