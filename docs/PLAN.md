@@ -251,7 +251,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         The stepper is now a plain ordered list: done steps green, the
         current step yellow (pulsing) or red if failed, and each line runs
         under its markers.
-  - [ ] Withdraw form fields at one consistent width.
+  - [x] Withdraw form fields at one consistent width. The form fills its
+        card (`full-fields`); the amount row, wallet field, network and
+        currency pair, summary and action share one width, and stepper
+        buttons are 48 px to match field height.
   - [ ] Illustrations on Earn more > Ads.
   - [ ] Donations: a clearer way to choose the ongoing share.
   - [ ] Your data: "Ask Swash not to share my data" beside "Waiting to be

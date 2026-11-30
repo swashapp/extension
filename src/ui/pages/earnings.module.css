@@ -142,8 +142,14 @@
   color: inherit;
 }
 
-.receive {
-  max-width: 32rem;
+/* Withdraw: every field, the summary, and the action share one width. */
+.form :global(.full-width-button) {
+  max-width: none;
+}
+
+.pair > * {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .receiving {

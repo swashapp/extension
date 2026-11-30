@@ -287,7 +287,7 @@ function WithdrawCrypto({
   }, [account.is_verified, safeRun, verifyThreshold]);
 
   return (
-    <div className={"flex col gap24"}>
+    <div className={clsx("flex col gap24 full-fields", styles.form)}>
       {account.is_verified ? null : (
         <div className={clsx("flex align-center gap16 wrap", styles.notice)}>
           <p className={"bold"}>Verify your phone to withdraw to crypto.</p>
@@ -337,7 +337,9 @@ function WithdrawCrypto({
         value={receiver}
         onChange={(e) => setReceiver(e.target.value as string)}
       />
-      <div className={clsx("flex justify-between gap32", styles.row)}>
+      <div
+        className={clsx("flex justify-between gap16", styles.row, styles.pair)}
+      >
         <Select
           label={"Select network"}
           value={network?.name || ""}
@@ -379,7 +381,7 @@ function WithdrawCrypto({
           }}
         />
       </div>
-      <div className={clsx("inset flex col gap8", styles.receive)}>
+      <div className={"inset flex col gap8"}>
         <p className={"eyebrow"}>Approximate receiving amount</p>
         {receiving === -1 ? (
           <div>
