@@ -1,17 +1,15 @@
 import clsx from "clsx";
 import { ReactNode, useContext } from "react";
-import CopyToClipboard from "react-copy-to-clipboard";
 import { Link, useLocation } from "react-router-dom";
 
 import { SystemMessage } from "@/enums/message.enum";
 import { DASHBOARD_PATHS } from "@/paths";
+import { CopyButton } from "@/ui/components/copy-button/copy-button";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
-import { toastMessage } from "@/ui/components/toast/toast-message";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { purgeString } from "@/utils/string.util";
-import CopyIcon from "~/images/icons/copy.svg?react";
 import HelpIcon from "~/images/icons/question.svg?react";
 
 import styles from "./top-bar.module.css";
@@ -32,28 +30,17 @@ export function TopBar(): ReactNode {
         <SwashLogo className={styles.logo} />
       </div>
       {account.wallet ? (
-        <div className={clsx("flex align-center gap4", styles.uid)}>
-          <span className={"muted"}>
-            Your UID:{" "}
-            <span className={styles.wallet} title={account.wallet}>
-              {purgeString(account.wallet)}
-            </span>
+        <div className={styles.uid}>
+          <span className={styles.label}>UID</span>
+          <span className={styles.wallet} title={account.wallet}>
+            {purgeString(account.wallet)}
           </span>
-          <CopyToClipboard text={account.wallet}>
-            <button
-              type={"button"}
-              className={styles.copy}
-              aria-label={"Copy your UID"}
-              onClick={() =>
-                toastMessage(
-                  "success",
-                  SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
-                )
-              }
-            >
-              <CopyIcon className={styles.icon} aria-hidden={true} />
-            </button>
-          </CopyToClipboard>
+          <CopyButton
+            text={account.wallet}
+            label={"Copy your UID"}
+            message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
+            className={styles.copy}
+          />
         </div>
       ) : null}
       <div className={clsx("flex row nowrap align-center", styles.actions)}>

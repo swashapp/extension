@@ -11,43 +11,43 @@
   margin-right: 0.5rem;
 }
 
-/* The wallet address (UID) sits beside the logo, before the actions. */
+/* The wallet address (UID): a pill beside the logo, before the actions. */
 .uid {
   order: 1;
-  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-width: 0;
+  min-height: 2.75rem;
+  margin-right: auto;
+  padding-left: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
 }
 
 .uid + .actions {
   order: 2;
 }
 
+.label {
+  color: var(--color-muted) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+}
+
 .wallet {
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-ink);
+  font-weight: 600 !important;
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .copy {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-ink);
-  cursor: pointer;
-}
-
-.copy:hover {
-  background: var(--color-layer);
-}
-
-.copy:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+  margin-left: -0.25rem;
 }
 
 /* The version number is text: keep it at the muted role for 4.5:1. */
@@ -160,7 +160,7 @@
 
   .uid {
     order: 3;
-    width: 100%;
+    max-width: 100%;
   }
 
   .brand:has(+ .uid) {
