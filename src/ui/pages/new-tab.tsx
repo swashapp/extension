@@ -21,17 +21,14 @@ import {
   NewTabSite,
 } from "@/types/new-tab.type";
 import { NewTabPreferences } from "@/types/storage/preferences.type";
-import {
-  SupportingArt,
-  SupportingScene,
-} from "@/ui/components/art/supporting-art";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { AddSite } from "@/ui/components/new-tab/add-site";
 import { Customization } from "@/ui/components/new-tab/customization";
+import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
 import { closePopup, Popup, showPopup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
-import { ThemeProvider } from "@/ui/context/theme.context";
+import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
@@ -69,13 +66,6 @@ function greeting(date: Date): string {
   return period === "night" ? "Good night" : `Good ${period}`;
 }
 
-const SCENE_ART: Record<Period, [SupportingScene, SupportingScene]> = {
-  morning: ["friends", "earn"],
-  afternoon: ["advertise", "mobile"],
-  evening: ["donate", "friends"],
-  night: ["human", "browser"],
-};
-
 // The stored default background. It now means the Swash scene; the scene can
 // also be chosen in Customize ("scene").
 const SCENE_BACKGROUNDS = ["scene", "rgb(36, 36, 36)"];
@@ -95,7 +85,8 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
       minute: "2-digit",
     };
     if (datetime) {
-      format.hourCycle = datetime.h24 ? "h24" : "h12";
+      // h23 writes midnight as 00:00; h24 would show 24:00.
+      format.hourCycle = datetime.h24 ? "h23" : "h12";
       if (datetime.seconds) format.second = "2-digit";
     }
 
@@ -136,12 +127,13 @@ function App(): ReactNode {
   const [datetime, setDatetime] = useState<NewTabDateTime>();
   const [hide, setHide] = useState(false);
   const [active, setActive] = useState<boolean>();
-  const [period, setPeriod] = useState<Period>(periodOf(new Date()));
+  const [now, setNow] = useState<Date>(new Date());
+  const { theme } = useTheme();
   const { balance } = useAccountBalance();
 
-  // The scene changes when the time of day does.
+  // The scene moves with the clock, once a minute.
   useEffect(() => {
-    const timer = setInterval(() => setPeriod(periodOf(new Date())), 60000);
+    const timer = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -332,20 +324,14 @@ function App(): ReactNode {
   return (
     <div
       className={clsx(styles.page, { [styles.scene]: scene })}
-      data-period={period}
+      data-ink={
+        scene && sceneColours(minutesOf(now), theme === "dark").inkDark
+          ? "dark"
+          : "light"
+      }
       style={{ ...customStyles }}
     >
-      {scene ? (
-        <div className={styles.world} aria-hidden={true}>
-          <span className={styles.sky} />
-          <span className={styles.orb} />
-          <span className={styles.ground} />
-          <div className={styles.art}>
-            <SupportingArt scene={SCENE_ART[period][0]} />
-            <SupportingArt scene={SCENE_ART[period][1]} />
-          </div>
-        </div>
-      ) : null}
+      {scene ? <Scene now={now} dark={theme === "dark"} /> : null}
       {ads === "full" ? (
         <div className={clsx("absolute no-overflow", styles.fullAds)}>
           <DisplayAds

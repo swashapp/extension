@@ -15,110 +15,17 @@
 
 /* ---------- The scene ---------- */
 
+/* The scene component draws the sky; the ink follows its brightness. */
 .scene {
   --ink-shadow: none;
 }
 
-.scene[data-period="morning"] {
-  --sky: #b5e8d0;
-  --ground: #f0f2a2;
-  --orb: #fbe159;
-  --halo: #fbe15955;
+.scene[data-ink="dark"] {
   --ink: var(--color-jet-black);
 }
 
-.scene[data-period="afternoon"] {
-  --sky: #f0f2a2;
-  --ground: #b5e8d0;
-  --orb: #fbe159;
-  --halo: #ffffff80;
-  --ink: var(--color-jet-black);
-}
-
-.scene[data-period="evening"] {
-  --sky: #d4aeed;
-  --ground: #b993d6;
-  --orb: #fbe159;
-  --halo: #fbe15944;
-  --ink: var(--color-jet-black);
-}
-
-.scene[data-period="night"] {
-  --sky: #2a2140;
-  --ground: #1f1a2e;
-  --orb: #f6eafd;
-  --halo: #d4aeed33;
+.scene[data-ink="light"] {
   --ink: var(--color-white);
-}
-
-/* Dark theme: deeper versions of the same four scenes. */
-[data-theme="dark"] .scene[data-period="morning"] {
-  --sky: #1d4a3a;
-  --ground: #2f3a1c;
-  --ink: var(--color-white);
-}
-
-[data-theme="dark"] .scene[data-period="afternoon"] {
-  --sky: #3f3a1a;
-  --ground: #1d3a2e;
-  --ink: var(--color-white);
-}
-
-[data-theme="dark"] .scene[data-period="evening"] {
-  --sky: #3d2a52;
-  --ground: #261a35;
-  --ink: var(--color-white);
-}
-
-.world {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.sky,
-.ground {
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
-.sky {
-  top: 0;
-  height: 62%;
-  background: var(--sky);
-}
-
-.ground {
-  bottom: 0;
-  height: 38%;
-  background: var(--ground);
-}
-
-.orb {
-  position: absolute;
-  top: 9%;
-  left: 68%;
-  width: 9rem;
-  height: 9rem;
-  border-radius: 50%;
-  background: var(--orb);
-  box-shadow: 0 0 0 1.25rem var(--halo);
-}
-
-.art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 18%;
-  display: flex;
-  justify-content: center;
-  gap: 2rem;
-}
-
-.art svg {
-  width: 22rem;
-  height: 15rem;
 }
 
 /* ---------- Glass ---------- */
@@ -134,9 +41,8 @@
   color: var(--color-jet-black);
 }
 
-[data-theme="dark"] .glass,
 .page:not(.scene) .glass,
-.scene[data-period="night"] .glass {
+.scene[data-ink="light"] .glass {
   background: #2626267a;
   -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
@@ -501,18 +407,8 @@
   }
 }
 
-/* Narrow windows: the scene art and clock shrink, the dock scrolls. */
+/* Narrow windows: the clock moves in from the edge, the dock scrolls. */
 @media only screen and (max-width: 47.99rem) {
-  .art svg {
-    width: 12rem;
-    height: 8rem;
-  }
-
-  .orb {
-    width: 5rem;
-    height: 5rem;
-  }
-
   .hero {
     left: 1.5rem;
     right: 1.5rem;
