@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
@@ -7,7 +6,6 @@ import { helper } from "@/helper";
 import { GetAvailableInfo } from "@/types/api/info.type";
 import { Button } from "@/ui/components/button/button";
 import { Select } from "@/ui/components/input/select";
-import { PageHeader } from "@/ui/components/page-header/page-header";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
@@ -95,66 +93,58 @@ export function Profile(): ReactNode {
   }, [safeRun]);
 
   return (
-    <>
-      <PageHeader />
-      <div className={"flex gap32"}>
-        <div className={`round flex col col-17 gap32 bg-white card28`}>
-          <div className={"flex col gap16"}>
-            <h6>Complete your profile</h6>
-            <p>
-              Tell Swash you’re human by verifying your profile. Only members
-              who verify can withdraw their earnings.
-            </p>
-          </div>
-          <div className={clsx("flex col gap32", styles.row)}>
-            <div className={clsx("flex row gap32", styles.row)}>
-              <Select
-                label={"Birth year"}
-                value={birth}
-                items={Array.from(
-                  { length: data.birth.max - data.birth.min + 1 },
-                  (_, i) => ({
-                    value: `${data.birth.max - i}`,
-                    display: `${data.birth.max - i}`,
-                  }),
-                )}
-                onChange={(e) => setBirth(e.target.value as string)}
-              />
-              <Select
-                label={"Gender"}
-                value={gender}
-                items={data.gender}
-                onChange={(e) => setGender(e.target.value as string)}
-              />
-            </div>
-            <div className={clsx("flex row gap32", styles.row)}>
-              <Select
-                label={"Marital status"}
-                value={marital}
-                items={data.marital}
-                onChange={(e) => setMarital(e.target.value as string)}
-              />
-              <Select
-                label={"Household size"}
-                value={household}
-                items={data.household}
-                onChange={(e) => setHousehold(e.target.value as string)}
-              />
-            </div>
-            <div className={clsx("flex row gap32", styles.row)}>
-              <Select
-                label={"Employment status"}
-                value={employment}
-                items={data.employment}
-                onChange={(e) => setEmployment(e.target.value as string)}
-              />
-              <Select
-                label={"Income"}
-                value={income}
-                items={data.income}
-                onChange={(e) => setIncome(e.target.value as string)}
-              />
-            </div>
+    <div className={"board"}>
+      <section
+        className={"surface-card span-8 flex col gap24"}
+        aria-labelledby={"profile-questions"}
+      >
+        <h2 id={"profile-questions"} className={"card-title"}>
+          Seven questions about you
+        </h2>
+        <div className={styles.fields}>
+          <Select
+            label={"Birth year"}
+            value={birth}
+            items={Array.from(
+              { length: data.birth.max - data.birth.min + 1 },
+              (_, i) => ({
+                value: `${data.birth.max - i}`,
+                display: `${data.birth.max - i}`,
+              }),
+            )}
+            onChange={(e) => setBirth(e.target.value as string)}
+          />
+          <Select
+            label={"Gender"}
+            value={gender}
+            items={data.gender}
+            onChange={(e) => setGender(e.target.value as string)}
+          />
+          <Select
+            label={"Marital status"}
+            value={marital}
+            items={data.marital}
+            onChange={(e) => setMarital(e.target.value as string)}
+          />
+          <Select
+            label={"Household size"}
+            value={household}
+            items={data.household}
+            onChange={(e) => setHousehold(e.target.value as string)}
+          />
+          <Select
+            label={"Employment status"}
+            value={employment}
+            items={data.employment}
+            onChange={(e) => setEmployment(e.target.value as string)}
+          />
+          <Select
+            label={"Income"}
+            value={income}
+            items={data.income}
+            onChange={(e) => setIncome(e.target.value as string)}
+          />
+          <div className={styles.wide}>
             <Select
               label={"Occupational industry"}
               value={industry}
@@ -162,25 +152,25 @@ export function Profile(): ReactNode {
               onChange={(e) => setIndustry(e.target.value as string)}
             />
           </div>
-          <div className={"flex justify-end"}>
-            <Button
-              text={"Update"}
-              color={ButtonColors.PRIMARY}
-              loading={loading}
-              disabled={
-                !birth ||
-                !gender ||
-                !marital ||
-                !household ||
-                !employment ||
-                !income ||
-                !industry
-              }
-              onClick={updateAdditionalInfo}
-            />
-          </div>
         </div>
-      </div>
-    </>
+        <div>
+          <Button
+            text={"Save profile"}
+            color={ButtonColors.PRIMARY}
+            loading={loading}
+            disabled={
+              !birth ||
+              !gender ||
+              !marital ||
+              !household ||
+              !employment ||
+              !income ||
+              !industry
+            }
+            onClick={updateAdditionalInfo}
+          />
+        </div>
+      </section>
+    </div>
   );
 }

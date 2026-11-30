@@ -1,8 +1,16 @@
-/* Responsive */
+/* The seven questions in a grid: three columns where they fit. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 1.5rem;
+}
 
-@media only screen and (max-width: 767px) {
-  .row {
-    flex-direction: column !important;
-    gap: 18px !important;
+.wide {
+  grid-column: span 2;
+}
+
+@media only screen and (max-width: 47.99rem) {
+  .wide {
+    grid-column: auto;
   }
 }

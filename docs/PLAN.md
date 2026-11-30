@@ -91,7 +91,7 @@ must keep working.
         popup), the waiting list, hidden words, and excluded sites. While
         Swash is off, a notice on every page links to Your data.
   - [x] **Account.** Two-column layout and dialog names.
-  - [ ] **Profile.** The seven questions in the new layout. Yellow unanswered
+  - [x] **Profile.** The seven questions in the new layout. Yellow unanswered
         fields and "Why Swash asks" belong to step 5.
   - [ ] **Help.** Topic cards, contact with the wallet address, and guides.
         Remove the unused `PageHeader` component after the last page.
@@ -174,7 +174,10 @@ setting as the popup, and while Swash is off a notice on every other page
 links to Your data. The notice and card wording come from the design. Step 4
 Account is committed: phone verification as a yellow or mint card beside the
 sign-in rows, and account details in the side column with a short wallet
-address and a copy button. Dialogs reuse the shared popup, which still lacks
+address and a copy button. Step 4 Profile is committed: "Seven questions about
+you" in a three-column grid with "Save profile". The old line saying members
+must verify their profile to withdraw is removed, because withdrawal depends
+on the phone, not the profile (research label mismatch 3). Dialogs reuse the shared popup, which still lacks
 Escape-to-close; step 3 fixes it.
 
 Step 1a brings the shell in line with the website design system. In the
