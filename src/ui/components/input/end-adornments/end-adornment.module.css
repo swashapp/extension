@@ -46,17 +46,6 @@
   fill: currentColor;
 }
 
-/* Spin buttons: the field also takes ArrowUp and ArrowDown. */
-.spin {
-  display: grid;
-  width: 2.75rem;
-}
-
-.spin .action {
-  min-height: 1.5rem;
-  padding: 0;
-}
-
 /* A decorative icon at the end of a field. */
 .icon {
   display: inline-flex;

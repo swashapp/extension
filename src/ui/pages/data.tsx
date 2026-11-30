@@ -100,6 +100,7 @@ export function Data(): ReactNode {
           <div>
             <NumericInput
               label={"Delay my data by"}
+              stepper
               value={delay}
               setValue={(value) => {
                 safeRun(async () => {

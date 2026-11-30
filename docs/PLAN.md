@@ -113,8 +113,8 @@ must keep working.
         switch thumb was off centre by 1–2 px).
   - [x] The wallet address (UID) returns to the top bar: beside the logo
         with a copy button, and on its own row on phones.
-  - [ ] Number fields: replace the spin arrows; Your data's delay gets minus
-        and plus buttons.
+  - [x] Number fields: the spin arrows are gone (ArrowUp and ArrowDown still
+        work), and Your data's delay has 44 px minus and plus buttons.
   - [ ] Dark theme: option A (lighter charcoal page and cards) with option B's
         balance green; recorded in ADR 0004.
   - [ ] Ads: a 320×100 slot (the popup's existing zone) placed in each page's

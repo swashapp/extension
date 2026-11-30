@@ -311,7 +311,6 @@ function WithdrawCrypto({
         }
         endAdornment={
           <TextEndAdornment
-            className={styles.max}
             text={"MAX"}
             disabled={balance === 0}
             onClick={() => {
