@@ -39,7 +39,7 @@
   box-shadow:
     0 16px 40px #1414141f,
     inset 0 1px 0 #ffffffcc,
-    0 0 0 1px #8a55b54d;
+    0 0 0 1px #ffffffcc;
   color: var(--color-jet-black);
 }
 
@@ -51,7 +51,7 @@
   box-shadow:
     0 16px 40px #00000099,
     inset 0 1px 0 #ffffff26,
-    0 0 0 1px #d4aeed8c;
+    0 0 0 1px #ffffff52;
   color: #f0f0f0;
 }
 

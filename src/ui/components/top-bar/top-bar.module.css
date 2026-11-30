@@ -106,8 +106,8 @@
 }
 
 .actions .help:hover {
-  background: var(--color-mint);
-  color: var(--color-mint-ink);
+  background: var(--color-select);
+  color: var(--color-select-ink);
 }
 
 .actions .help.current {

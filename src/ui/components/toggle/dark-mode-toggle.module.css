@@ -17,10 +17,11 @@
     color 160ms var(--ease-standard);
 }
 
+/* Hover shows the main-button pair: black in light theme, white in dark. */
 .button:hover,
 .button:focus-visible {
-  background: var(--color-mint);
-  color: var(--color-mint-ink);
+  background: var(--color-action);
+  color: var(--color-action-text);
 }
 
 .button:focus-visible {

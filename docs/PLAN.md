@@ -332,10 +332,11 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Redraw the SVG icons in the new design system.
   - [ ] Fields: a better focus and hover state than the plain outline and
         glowing line.
-  - [ ] Help button turns lilac on hover.
-  - [ ] New tab: white instead of lilac edges on the dock, panel and other
-        glass parts.
-  - [ ] Theme button: black on hover in light theme, white in dark.
+  - [x] Help button turns lilac on hover.
+  - [x] New tab: white instead of lilac edges on the dock, panel and other
+        glass parts (selection rings stay lilac).
+  - [x] Theme button: black on hover in light theme, white in dark (the
+        main-button colours).
 
 ## Current state
 
