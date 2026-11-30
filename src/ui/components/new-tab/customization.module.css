@@ -171,7 +171,8 @@
   outline-offset: 3px;
 }
 
-/* Search engines: four tiles with the engine's logo. */
+/* Search engines: four white tiles showing only the engine's logo, white
+   in both themes so every logo keeps its own colours. */
 .engines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -179,42 +180,30 @@
 }
 
 .engine {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  min-height: 3rem;
-  padding: 0 0.75rem;
+  display: grid;
+  place-items: center;
+  height: 4rem;
   border-radius: 0.875rem;
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line, #d9dedb);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--color-ink);
+  background: var(--color-white);
+  box-shadow: inset 0 0 0 1px #14141426;
   cursor: pointer;
   transition: box-shadow 160ms var(--ease-standard);
 }
 
 .engine:hover {
-  box-shadow: inset 0 0 0 1px var(--color-control-line);
+  box-shadow: inset 0 0 0 1px #737d76;
 }
 
 .engine.on {
-  font-weight: 600;
-  box-shadow: inset 0 0 0 2px var(--color-select-line);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-select-line);
 }
 
 .engineLogo {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--color-muted);
-  color: var(--color-white);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  line-height: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .toggle {

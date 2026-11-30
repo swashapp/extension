@@ -19,15 +19,6 @@ export type NewTabShow = {
   status: boolean;
 };
 
-// A letter badge in each engine's brand colour; the stored logos are
-// wordmarks that do not read at this size.
-const ENGINE_BADGES: Record<string, { letter: string; colour: string }> = {
-  Google: { letter: "G", colour: "#4285f4" },
-  Bing: { letter: "b", colour: "#008373" },
-  DuckDuckGo: { letter: "D", colour: "#de5833" },
-  Ecosia: { letter: "E", colour: "#2f7d32" },
-};
-
 // Eleven colours shown first; "More colours" opens the rest.
 const FEATURED = [1, 3, 5, 9, 11, 15, 16, 19, 20, 23, 28].map(
   (index) => NewTabColors[index],
@@ -205,14 +196,8 @@ export function CustomizePanel({
                 checked={searchEngine?.title === engine.title}
                 onChange={() => onSearchEngineChange(engine)}
               />
-              <span
-                className={styles.engineLogo}
-                style={{ background: ENGINE_BADGES[engine.title]?.colour }}
-                aria-hidden={true}
-              >
-                {ENGINE_BADGES[engine.title]?.letter || engine.title[0]}
-              </span>
-              {engine.title}
+              <img className={styles.engineLogo} src={engine.logo} alt={""} />
+              <span className={"sr-only"}>{engine.title}</span>
             </label>
           ))}
         </div>
