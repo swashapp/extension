@@ -44,9 +44,13 @@ const PLACES = [
   { text: "Account", path: INTERNAL_PATHS.settings, icon: <AccountIcon /> },
 ] as const;
 
+// Only the figure re-renders while it counts up, not the whole popup.
+function CountUp({ value }: { value: number }) {
+  return <>{useCountUp(value)}</>;
+}
+
 function App() {
   const { balance, balanceInUSD } = useAccountBalance();
-  const shownBalance = useCountUp(balance);
 
   const [isReady, setIsReady] = useState<boolean>(false);
   const [active, setActive] = useState<boolean>();
@@ -142,7 +146,7 @@ function App() {
             <span className={styles.heroText}>
               <span className={styles.heroName}>Wallet</span>
               <span className={styles.figure}>
-                {Number.isNaN(balance) ? "–" : shownBalance}
+                {Number.isNaN(balance) ? "–" : <CountUp value={balance} />}
               </span>
               <span className={styles.heroNote}>
                 SWASH
