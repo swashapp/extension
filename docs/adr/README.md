@@ -39,3 +39,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0017](0017-round-10-bonus-flow-data-steps-and-lists.md)     | Accepted   | Use a zoom-in bonus flow, one-item data steps and chip lists        |
 | [0018](0018-round-11-theme-everywhere-and-calmer-new-tab.md) | Accepted   | Put the theme button everywhere and calm the new tab                |
 | [0019](0019-your-data-hint-frame-and-waiting-items.md)       | Accepted   | Frame the data steps as a hint and restyle waiting items            |
+| [0020](0020-onboarding-uses-the-dashboard-width.md)          | Accepted   | Give onboarding the dashboard's width                               |

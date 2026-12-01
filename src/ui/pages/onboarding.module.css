@@ -3,6 +3,10 @@
 .layout {
   display: grid;
   width: 100%;
+  /* The dashboard's width (84rem plus its 2rem gutters), centred, so the
+     panel lines up with the app on wide screens (ADR 0020). */
+  max-width: calc(84rem + 4rem);
+  margin: 0 auto;
   grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   min-height: 100vh;
 }

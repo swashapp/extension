@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-30
 - **Supersedes:** None
-- **Superseded by:** [0018](0018-round-11-theme-everywhere-and-calmer-new-tab.md), new-tab header buttons only
+- **Superseded by:** [0018](0018-round-11-theme-everywhere-and-calmer-new-tab.md), new-tab header buttons only; [0020](0020-onboarding-uses-the-dashboard-width.md), onboarding width only
 
 ## Context
 

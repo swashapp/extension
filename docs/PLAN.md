@@ -448,6 +448,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         category tile, the site and module, a countdown ring with the time
         left, the shared remove button and a chevron that opens the data.
 
+- [x] **23. Onboarding width** (2026-12-01): owner agreed to cap onboarding at
+      the dashboard's width, centred ([ADR 0020](adr/0020-onboarding-uses-the-dashboard-width.md)).
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
