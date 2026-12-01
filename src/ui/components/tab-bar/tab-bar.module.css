@@ -118,7 +118,7 @@
   box-shadow: 0 0 0 2px var(--color-surface);
 }
 
-/* Glass dock in both themes (ADR 0009). The backdrop filter also brightens
+/* Glass dock in both themes (ADR 0009), with the new tab's white edge. The backdrop filter also brightens
    (light) or dims (dark) whatever is behind, so labels stay readable over
    bright cards. */
 .container {
@@ -128,7 +128,7 @@
   box-shadow:
     0 16px 40px #1414141f,
     inset 0 1px 0 #ffffffcc,
-    0 0 0 1px #8a55b54d;
+    0 0 0 1px #ffffffcc;
 }
 
 .container .item:not(.active) {
@@ -147,7 +147,7 @@
   box-shadow:
     0 16px 40px #00000099,
     inset 0 1px 0 #ffffff26,
-    0 0 0 1px #d4aeed8c;
+    0 0 0 1px #ffffff52;
 }
 
 [data-theme="dark"] .container .item:not(.active) {
