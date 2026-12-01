@@ -8,11 +8,9 @@
 
 # testing
 /coverage
-/parcel-bundle-reports
 
 # production
 .cache
-.parcel-cache
 /dist
 /build
 /out

@@ -144,10 +144,8 @@ changed files; see [`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit`
 currently reports existing errors, mostly in third-party type definitions.
 
 `yarn.lock` is listed in `.gitignore` and is not tracked, so dependency
-installs are not reproducible from the repository. A tracked `.env` file exists
-and is empty; no source file reads environment variables except `TARGET` in the
-Vite configuration. `.parcelrc` and `.terserrc` remain from an earlier Parcel
-build and are not used by Vite.
+installs are not reproducible from the repository. No source file reads
+environment variables except `TARGET` in the Vite configuration.
 
 Passing the baseline does not establish message-dispatch safety, content-script
 behavior on real sites, manifest permission effects, storage migration,

@@ -538,24 +538,26 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Help: the version and legal links sit right under the Contact
         Swash card, in its column, instead of under the taller Guides card.
 
-- [ ] **29. Repository cleanup** (2026-12-01, owner request).
+- [x] **29. Repository cleanup** (2026-12-01, owner request).
 
   Found with a TypeScript language-service pass from every entry point
   (background, content and in-page scripts, three pages) plus a reference
   search of `src` and `manifest`. Methods the in-page SDK or the `earn` site
   call by name stay, even with no typed reference.
 
-  - [ ] Ten unreachable source files (old icon, icon button, tooltip,
+  - [x] Ten unreachable source files (old icon, icon button, tooltip,
         numeric section, punched box, text adornment, verification banner
         items, three enums) and their style files.
-  - [ ] 48 public images nothing references (old icons, logos, misc
+  - [x] 48 public images nothing references (old icons, logos, misc
         illustrations, error, warning and 128px inactive app icons).
-  - [ ] Unused exports and methods: `ButtonSizes`, `padWithZero`, seven
-        unused type aliases, `AppCoordinator.unsubscribe`,
-        `PreferenceManager.pauseAd`, `AdsService.getAdHash` (also removes
-        them from the background dispatcher), and the unused static
-        `Logger.info` and `Logger.debug`.
-  - [ ] The unused `@mui/styles` package, the Parcel leftovers `.parcelrc`
+  - [x] Unused exports and methods: `ButtonSizes`, `padWithZero`, ten
+        unused type aliases (one, `ReferralInfoRes`, only became unused after
+        the others went), `AppCoordinator.unsubscribe`,
+        `AdsService.getAdHash` (also removes both from the background
+        dispatcher), and the unused static `Logger.info` and
+        `Logger.debug`. `PreferenceManager.pauseAd` stays: the ads content
+        script calls it by name.
+  - [x] The unused `@mui/styles` package, the Parcel leftovers `.parcelrc`
         and `.terserrc` with their `.gitignore` lines, and the empty tracked
         `.env`.
 
@@ -696,5 +698,6 @@ links match the five sections.
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-4. Decide the lockfile authority and track it, remove the empty tracked `.env`,
-   and remove the unused `.parcelrc` and `.terserrc`.
+4. Decide the lockfile authority and track it. The ads configuration still
+   carries `supply_register` and `supply_find`, which no code calls since
+   `getAdHash` went; drop them with the next configuration change.
