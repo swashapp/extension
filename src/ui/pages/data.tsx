@@ -16,79 +16,54 @@ import {
   siteUrlTransformer,
 } from "@/utils/transformer.util";
 import { isValidURL } from "@/utils/validator.util";
-import ClockIcon from "~/images/icons/clock.svg?react";
-import CoinsIcon from "~/images/icons/coins.svg?react";
-import SearchIcon from "~/images/icons/search.svg?react";
-import ShieldIcon from "~/images/icons/shield.svg?react";
 
 import styles from "./data.module.css";
 
-// How browsing data moves, as a compact four-step hint (ADR 0010, 0019,
-// 0021). The wording follows src/core: excluded sites are skipped, hidden
-// words are masked, and items wait for the chosen delay before they are sent.
+// How browsing data moves, as a numbered path (ADR 0010, 0022): four
+// points on one line, in order. The wording follows src/core: excluded sites
+// are skipped, hidden words are masked, and items wait for the chosen delay
+// before they are sent.
 function DataFlow({ delay }: { delay: number }): ReactNode {
-  const minutes = `${delay} ${delay === 1 ? "minute" : "minutes"}`;
   const steps = [
-    {
-      tone: styles.mint,
-      icon: <SearchIcon />,
-      title: "You browse",
-      text: "Except on sites you exclude.",
-    },
-    {
-      tone: styles.yellow,
-      icon: <ShieldIcon />,
-      title: "Words hidden",
-      text: "Your hidden words are masked.",
-    },
-    {
-      tone: styles.lilac,
-      icon: <ClockIcon />,
-      title: "You can check",
-      text:
-        delay > 0
-          ? `Waits ${minutes} below, so you can delete it.`
-          : "Sent at once. Add a delay to check first.",
-    },
-    {
-      tone: styles.lime,
-      icon: <CoinsIcon />,
-      title: "Sent and paid",
-      text: "You earn SWASH for it.",
-    },
+    { tone: styles.mint, title: "Collected", note: "not on excluded sites" },
+    { tone: styles.yellow, title: "Words masked", note: "your hidden words" },
+    delay > 0
+      ? {
+          tone: styles.lilac,
+          title: `Waits ${delay} min`,
+          note: "delete it below",
+        }
+      : {
+          tone: styles.lilac,
+          title: "Sent at once",
+          note: "add a delay to check",
+        },
+    { tone: styles.lime, title: "Sent, you earn", note: "SWASH for it" },
   ];
 
   return (
-    <figure className={styles.flowFrame}>
-      <figcaption className={styles.flowCaption}>
-        <svg viewBox={"0 0 24 24"} aria-hidden={true}>
-          <circle cx={12} cy={12} r={9} />
-          <path d={"M12 11v5M12 8h.01"} />
-        </svg>
-        How it works
-      </figcaption>
-      <ol
-        className={styles.flow}
-        aria-label={"How your data is collected and sent"}
-      >
-        {steps.map((step, index) => (
-          <li key={step.title} className={styles.step}>
-            <span
-              className={clsx(styles.stepIcon, step.tone)}
-              aria-hidden={true}
-            >
-              {step.icon}
-            </span>
-            <span className={styles.stepText}>
-              <span className={styles.stepTitle}>
-                {index + 1} · {step.title}
+    <div className={styles.flowWrap}>
+      <figure className={styles.flowFrame}>
+        <figcaption className={styles.flowCaption}>
+          <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+            <circle cx={12} cy={12} r={9} />
+            <path d={"M12 11v5M12 8h.01"} />
+          </svg>
+          How it works
+        </figcaption>
+        <ol className={styles.flow}>
+          {steps.map((step, index) => (
+            <li key={index} className={styles.step}>
+              <span className={clsx(styles.dot, step.tone)} aria-hidden={true}>
+                {index + 1}
               </span>
-              <span className={styles.stepNote}>{step.text}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </figure>
+              <span className={styles.stepTitle}>{step.title}</span>
+              <span className={styles.stepNote}>{step.note}</span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    </div>
   );
 }
 
