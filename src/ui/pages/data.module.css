@@ -24,6 +24,8 @@
    numbered points joined by one line that shows their order. */
 .flowWrap {
   container-type: inline-size;
+  /* Room between the hint and the card's own title (owner, round 14). */
+  margin-bottom: 1rem;
 }
 
 .flowFrame {
