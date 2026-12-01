@@ -123,15 +123,16 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   });
 
   useEffect(() => {
+    // Until the setting loads, keep the default; the browser's own default
+    // can be 12-hour and flashed "AM" before the setting arrived.
+    if (!datetime) return;
     const format: Intl.DateTimeFormatOptions = {
       hour: "2-digit",
       minute: "2-digit",
-    };
-    if (datetime) {
       // h23 writes midnight as 00:00; h24 would show 24:00.
-      format.hourCycle = datetime.h24 ? "h23" : "h12";
-      if (datetime.seconds) format.second = "2-digit";
-    }
+      hourCycle: datetime.h24 ? "h23" : "h12",
+    };
+    if (datetime.seconds) format.second = "2-digit";
 
     setTimeFormat(format);
 
@@ -145,7 +146,10 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   return (
     <div className={styles.clock}>
       <p className={styles.greeting}>{greeting(now)}</p>
-      <p className={styles.time}>{now.toLocaleTimeString([], timeFormat)}</p>
+      {/* Hidden until the setting loads, so the time never changes shape. */}
+      <p className={clsx(styles.time, { [styles.waiting]: !datetime })}>
+        {now.toLocaleTimeString([], timeFormat)}
+      </p>
       <p className={styles.date}>
         {now.toLocaleDateString([], {
           weekday: "long",
@@ -466,9 +470,11 @@ function App(): ReactNode {
               setHide(!hide);
             }}
           >
+            {/* An open eye while everything shows, crossed out while hidden. */}
             <svg viewBox={"0 0 24 24"} aria-hidden={true}>
               <path d={"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"} />
               <circle cx={12} cy={12} r={3} />
+              {hide ? <path d={"M4 4l16 16"} /> : null}
             </svg>
           </button>
           <button

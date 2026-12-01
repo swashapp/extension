@@ -182,6 +182,13 @@
   background-color: #ffffff26;
 }
 
+/* Hide is on: the button stays lit so its state shows. */
+.icon[aria-pressed="true"],
+.icon[aria-pressed="true"]:hover {
+  background: #ffffffe6;
+  color: var(--color-jet-black);
+}
+
 .pill:focus-visible,
 .icon:focus-visible,
 .customize:focus-visible,
@@ -225,6 +232,11 @@
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: inherit;
+  transition: opacity 200ms var(--ease-standard);
+}
+
+.time.waiting {
+  opacity: 0;
 }
 
 .date {
