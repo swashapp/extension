@@ -36,7 +36,7 @@
 
 .right::before {
   order: 1;
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
 .label :global(span),

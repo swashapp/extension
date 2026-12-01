@@ -81,16 +81,12 @@
   background: var(--color-mint);
 }
 
-.yellow {
-  background: var(--color-yellow);
-}
-
 .lilac {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
-.lime {
-  background: var(--color-soft-yellow);
+.pink {
+  background: var(--color-object-2);
 }
 
 .text {
@@ -142,7 +138,7 @@
 .fill {
   position: absolute;
   inset: 0;
-  background: #d4aeed80;
+  background: color-mix(in srgb, var(--color-object-1) 50%, transparent);
   transform-origin: left;
   transition:
     transform 1s linear,
@@ -150,7 +146,7 @@
 }
 
 .ending .fill {
-  background: #ff625859;
+  background: color-mix(in srgb, var(--color-red) 35%, transparent);
 }
 
 .time {

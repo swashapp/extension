@@ -2,7 +2,7 @@
 .steps {
   --step-done: #2e7d55;
   --step-done-ink: var(--color-white);
-  --step-pending: var(--color-yellow);
+  --step-pending: var(--color-layer);
   --step-error: #c23a3a;
   --step-error-ink: var(--color-white);
 
@@ -17,8 +17,8 @@
 :global([data-theme="dark"]) .steps {
   --step-done: var(--color-mint);
   --step-done-ink: var(--color-mint-ink);
-  --step-error: #ffccc9;
-  --step-error-ink: #7c2831;
+  --step-error: var(--color-danger-ink);
+  --step-error-ink: var(--color-danger-ink-strong);
 }
 
 .step {
@@ -87,7 +87,7 @@
 .pending .marker::after {
   position: absolute;
   inset: -2px;
-  border: 3px solid var(--step-pending);
+  border: 3px solid var(--color-control-line);
   border-radius: 50%;
   animation: pulse 1.8s var(--ease-standard) infinite;
   content: "";

@@ -57,9 +57,8 @@ const RegisterBaseFlow = [
   OnboardingPages.COMPLETED,
 ];
 
-// The brand panel beside each step (ADR 0011): a tone, an illustration and,
-// in sign-up, the step it belongs to.
-type Tone = "mint" | "lilac" | "yellow" | "lime";
+// The mint panel beside each step (ADR 0011, one colour since ADR 0026): an
+// illustration and, in sign-up, the step it belongs to.
 const SIGN_UP_STEPS = [
   "Create account",
   "Verify email",
@@ -68,35 +67,33 @@ const SIGN_UP_STEPS = [
 ];
 const PANEL: Record<
   OnboardingPages,
-  { tone: Tone; scene: SupportingScene; step?: number }
+  { scene: SupportingScene; step?: number }
 > = {
-  [OnboardingPages.WELCOME]: { tone: "mint", scene: "human" },
+  [OnboardingPages.WELCOME]: { scene: "human" },
   [OnboardingPages.PRIVACY_POLICY]: {
-    tone: "lilac",
     scene: "browser",
     step: 0,
   },
-  [OnboardingPages.CHECK_EMAIL]: { tone: "lilac", scene: "message", step: 0 },
-  [OnboardingPages.SET_PASSWORD]: { tone: "lilac", scene: "human", step: 0 },
-  [OnboardingPages.RECAPTCHA]: { tone: "yellow", scene: "browser", step: 1 },
-  [OnboardingPages.SEND_EMAIL]: { tone: "yellow", scene: "message", step: 1 },
+  [OnboardingPages.CHECK_EMAIL]: { scene: "message", step: 0 },
+  [OnboardingPages.SET_PASSWORD]: { scene: "human", step: 0 },
+  [OnboardingPages.RECAPTCHA]: { scene: "browser", step: 1 },
+  [OnboardingPages.SEND_EMAIL]: { scene: "message", step: 1 },
   [OnboardingPages.REFERRAL_CODE]: {
-    tone: "yellow",
     scene: "friends",
     step: 1,
   },
-  [OnboardingPages.VERIFY_CODE]: { tone: "yellow", scene: "mobile", step: 1 },
-  [OnboardingPages.REGISTER]: { tone: "yellow", scene: "mobile", step: 1 },
-  [OnboardingPages.ABOUT_YOU]: { tone: "lime", scene: "human", step: 2 },
-  [OnboardingPages.COMPLETED]: { tone: "mint", scene: "earn", step: 3 },
-  [OnboardingPages.LOGIN_WITH_USER_PASS]: { tone: "mint", scene: "human" },
-  [OnboardingPages.LOGIN_WITH_WALLET]: { tone: "mint", scene: "human" },
-  [OnboardingPages.RESTORE_OPTIONS]: { tone: "lilac", scene: "support" },
-  [OnboardingPages.RESTORE_BACKUP]: { tone: "lilac", scene: "support" },
-  [OnboardingPages.RESET_PASSWORD_NOTICE]: { tone: "yellow", scene: "support" },
-  [OnboardingPages.RESET_PASSWORD_EMAIL]: { tone: "yellow", scene: "message" },
-  [OnboardingPages.RESET_PASSWORD]: { tone: "yellow", scene: "mobile" },
-  [OnboardingPages.SETUP_ACCOUNT_NOTICE]: { tone: "lilac", scene: "support" },
+  [OnboardingPages.VERIFY_CODE]: { scene: "mobile", step: 1 },
+  [OnboardingPages.REGISTER]: { scene: "mobile", step: 1 },
+  [OnboardingPages.ABOUT_YOU]: { scene: "human", step: 2 },
+  [OnboardingPages.COMPLETED]: { scene: "earn", step: 3 },
+  [OnboardingPages.LOGIN_WITH_USER_PASS]: { scene: "human" },
+  [OnboardingPages.LOGIN_WITH_WALLET]: { scene: "human" },
+  [OnboardingPages.RESTORE_OPTIONS]: { scene: "support" },
+  [OnboardingPages.RESTORE_BACKUP]: { scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_NOTICE]: { scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_EMAIL]: { scene: "message" },
+  [OnboardingPages.RESET_PASSWORD]: { scene: "mobile" },
+  [OnboardingPages.SETUP_ACCOUNT_NOTICE]: { scene: "support" },
 };
 
 export function Onboarding(): ReactNode {
@@ -341,7 +338,7 @@ export function Onboarding(): ReactNode {
       }}
     >
       <div className={styles.layout}>
-        <aside className={clsx(styles.panel, styles[panel.tone])}>
+        <aside className={clsx(styles.panel, styles.mint)}>
           <div className={styles.panelHead}>
             <img
               className={styles.logo}

@@ -38,7 +38,7 @@ const base = {
   // Hover lifts the button a little; pressing pushes it back in.
   "&:hover:not(.Mui-disabled)": {
     transform: "translateY(-1px)",
-    boxShadow: "0 6px 14px #14141420",
+    boxShadow: "0 6px 14px var(--color-ink-a12)",
   },
   "&:active:not(.Mui-disabled)": {
     transform: "translateY(0) scale(0.97)",

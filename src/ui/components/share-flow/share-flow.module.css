@@ -75,15 +75,15 @@
 }
 
 .swash {
-  background: var(--color-yellow);
+  background: var(--color-object-2);
 }
 
 .swashKeeps {
-  background: #fdeda0;
+  background: color-mix(in srgb, var(--color-object-2) 55%, var(--color-white));
 }
 
 .reward {
-  background: var(--color-soft-yellow);
+  background: var(--color-object-2);
 }
 
 .you {
@@ -91,7 +91,7 @@
 }
 
 .friend {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
 /* Ribbons sit in one SVG behind the slices, coloured from source to

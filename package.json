@@ -27,6 +27,7 @@
     "format": "prettier --write '{src,subgraph}/**/*.{js,jsx,ts,tsx,css,json}' '*.{js,jsx,ts,tsx,css,json}'",
     "lint:code": "eslint src/**/*.ts --fix",
     "lint:extension": "web-ext lint dist",
+    "lint:palette": "node dev/check-palette.js",
     "subgraph:codegen": "graph codegen subgraph/subgraph.yaml --output-dir subgraph/generated",
     "subgraph:build": "graph build subgraph/subgraph.yaml --output-dir subgraph/build",
     "subgraph:deploy": "graph deploy subgraph/subgraph.yaml --node https://api.thegraph.com/deploy/ subgraph/swashdataunion --output-dir subgraph/build",

@@ -19,19 +19,30 @@
   background-color: var(--color-lightest-grey);
 }
 
+/* Checked is a selected state: graphite (off-white in dark), with the tick in
+   the switch-thumb colour so it reads in both themes and on coloured cards. */
 .checkedIcon {
+  position: relative;
   width: 18px;
   height: 18px;
-  border: 1px solid var(--color-green);
-  background-color: var(--color-green) !important;
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxMiAxMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIuMjY1NjMgNS45OTkyMkw1LjQ2NTYzIDguNzk5MjJMOS43MzIyOSAzLjE5OTIyIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjEuNCIvPgo8L3N2Zz4K");
-  background-repeat: no-repeat;
-  background-position: center;
+  border: 1px solid var(--color-switch-on);
+  background-color: var(--color-switch-on) !important;
+}
+
+.checkedIcon::after {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-switch-thumb);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.27 6L5.47 8.8L9.73 3.2' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.27 6L5.47 8.8L9.73 3.2' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  content: "";
 }
 
 .checkedIcon:hover {
-  border: 1px solid var(--color-darkest-grey);
-  background-color: var(--color-darkest-grey);
+  border: 1px solid var(--color-action-hover);
+  background-color: var(--color-action-hover) !important;
 }
 
 .label {

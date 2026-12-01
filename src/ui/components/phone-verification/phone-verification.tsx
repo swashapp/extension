@@ -160,7 +160,10 @@ export function PhoneDialog({
         />
       ) : (
         <div
-          className={clsx("bg-pink flex gap8 align-center round", styles.error)}
+          className={clsx(
+            "bg-danger flex gap8 align-center round",
+            styles.error,
+          )}
         >
           <InfoIcon />
           <p className={"small"}>

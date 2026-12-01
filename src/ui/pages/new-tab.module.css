@@ -33,13 +33,13 @@
 /* ---------- Glass ---------- */
 
 .glass {
-  background: #ffffff8c;
+  background: var(--color-glass);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   box-shadow:
-    0 16px 40px #1414141f,
-    inset 0 1px 0 #ffffffcc,
-    0 0 0 1px #ffffffcc;
+    0 16px 40px var(--color-ink-a12),
+    inset 0 1px 0 var(--color-glass-strong),
+    0 0 0 1px var(--color-glass-strong);
   color: var(--color-jet-black);
 }
 
@@ -49,9 +49,9 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   box-shadow:
-    0 16px 40px #00000099,
-    inset 0 1px 0 #ffffff26,
-    0 0 0 1px #ffffff52;
+    0 16px 40px var(--color-scrim),
+    inset 0 1px 0 var(--color-glass-faint),
+    0 0 0 1px var(--color-glass-edge);
   color: #f0f0f0;
 }
 
@@ -113,13 +113,15 @@
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
-  background: #26bc57;
-  box-shadow: 0 0 0 3px #26bc5740;
+  background: var(--color-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent);
 }
 
 .dot.off {
-  background: var(--color-yellow);
-  box-shadow: 0 0 0 3px #fbe15955;
+  background: var(--color-warning-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-warning-line),
+    0 0 0 3px color-mix(in srgb, var(--color-warning-surface) 35%, transparent);
 }
 
 .actions {
@@ -188,7 +190,7 @@
 .icon:hover,
 .customize:hover,
 .pill:hover {
-  background-color: #ffffff26;
+  background-color: var(--color-glass-faint);
 }
 
 .pill:focus-visible,
@@ -279,17 +281,17 @@
 
 .page .search.glass:focus-within {
   box-shadow:
-    0 16px 40px #1414141f,
-    inset 0 0 0 2px #684087,
-    0 0 0 5px #68408738;
+    0 16px 40px var(--color-ink-a12),
+    inset 0 0 0 2px var(--color-jet-black),
+    0 0 0 5px var(--color-ink-a20);
 }
 
 .page:not(.scene) .search.glass:focus-within,
 .scene[data-ink="light"] .search.glass:focus-within {
   box-shadow:
-    0 16px 40px #00000099,
-    inset 0 0 0 2px #d4aeed,
-    0 0 0 5px #d4aeed40;
+    0 16px 40px var(--color-scrim),
+    inset 0 0 0 2px var(--dark-action),
+    0 0 0 5px color-mix(in srgb, var(--dark-action) 25%, transparent);
 }
 
 /* ---------- Shortcut dock ---------- */
@@ -355,7 +357,7 @@
   padding: 0.5rem;
   border-radius: 1.1rem;
   background: var(--color-white);
-  box-shadow: 0 6px 16px #14141426;
+  box-shadow: 0 6px 16px var(--color-ink-a15);
   overflow: hidden;
   transition: box-shadow 160ms var(--ease-standard);
 }

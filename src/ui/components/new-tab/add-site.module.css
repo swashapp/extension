@@ -27,7 +27,7 @@
   padding: 0.5rem;
   border-radius: 1.1rem;
   background: var(--color-white);
-  box-shadow: 0 6px 16px #14141426;
+  box-shadow: 0 6px 16px var(--color-ink-a15);
   color: var(--color-jet-black);
   overflow: hidden;
 }

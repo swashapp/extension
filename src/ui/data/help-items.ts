@@ -4,7 +4,7 @@ export interface HelpItem {
   title: string;
   text: string;
   symbol: string;
-  tone: "is-attn" | "is-mint" | "is-select";
+  tone: "is-pink" | "is-mint" | "is-lilac";
   link: string;
 }
 
@@ -13,7 +13,7 @@ export const HelpItems = [
     title: "General",
     text: "What Swash is and how to get started.",
     symbol: "question-badge",
-    tone: "is-attn",
+    tone: "is-pink",
     link: SUPPORT_URLS.general,
   },
   {
@@ -27,7 +27,7 @@ export const HelpItems = [
     title: "Earn More",
     text: "Offers, ads, referrals and the mobile app.",
     symbol: "gift",
-    tone: "is-select",
+    tone: "is-lilac",
     link: SUPPORT_URLS.earnMore,
   },
   {
@@ -41,14 +41,14 @@ export const HelpItems = [
     title: "Community & Ecosystem",
     text: "The SWASH token and partners.",
     symbol: "message",
-    tone: "is-select",
+    tone: "is-lilac",
     link: SUPPORT_URLS.ecosystem,
   },
   {
     title: "Data Privacy",
     text: "What Swash collects and your controls.",
     symbol: "eye",
-    tone: "is-attn",
+    tone: "is-pink",
     link: SUPPORT_URLS.privacy,
   },
 ] as HelpItem[];

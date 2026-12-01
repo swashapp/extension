@@ -33,7 +33,7 @@ import styles from "./data.module.css";
 function DataFlow({ delay }: { delay: number }): ReactNode {
   const steps = [
     { tone: styles.mint, title: "Collected", note: "not on excluded sites" },
-    { tone: styles.yellow, title: "Words masked", note: "your hidden words" },
+    { tone: styles.pink, title: "Words masked", note: "your hidden words" },
     delay > 0
       ? {
           tone: styles.lilac,
@@ -45,7 +45,7 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
           title: "Sent at once",
           note: "add a delay to check",
         },
-    { tone: styles.lime, title: "Sent, you earn", note: "SWASH for it" },
+    { tone: styles.pink, title: "Sent, you earn", note: "SWASH for it" },
   ];
 
   return (
@@ -225,7 +225,7 @@ export function Data(): ReactNode {
         <div className={"stack span-4"}>
           <section
             className={clsx("surface-card flex col gap12", {
-              "is-lilac": active !== false,
+              "is-mint": active !== false,
               "is-attn": active === false,
             })}
             aria-labelledby={"data-swash"}

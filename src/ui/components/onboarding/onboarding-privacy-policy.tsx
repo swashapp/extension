@@ -21,7 +21,7 @@ const POINTS = [
     text: "Swash captures your data and sells it on your behalf, so you receive your share of the value it generates.",
   },
   {
-    tone: styles.yellow,
+    tone: styles.pink,
     icon: <SearchIcon />,
     title: "What Swash collects",
     text: "Clickstream, search, and some personal data. The full list of data points is in the Privacy Policy.",

@@ -45,10 +45,10 @@
   background: var(--color-mint);
 }
 
-.yellow {
-  background: var(--color-yellow);
+.pink {
+  background: var(--color-object-2);
 }
 
 .lilac {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }

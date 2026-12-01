@@ -12,7 +12,7 @@ const Bar = styled(Slider)(() => ({
   padding: "0 !important",
   borderRadius: 999,
   "& .MuiSlider-rail": {
-    backgroundColor: "var(--color-purple)",
+    backgroundColor: "var(--color-object-1)",
     opacity: 1,
     borderRadius: 999,
   },
@@ -27,7 +27,7 @@ const Bar = styled(Slider)(() => ({
     height: 40,
     backgroundColor: "var(--color-white)",
     border: "2px solid var(--color-jet-black)",
-    boxShadow: "0 4px 12px #14141433",
+    boxShadow: "0 4px 12px var(--color-ink-a20)",
     zIndex: 2,
     transition:
       "left 180ms var(--ease-standard), box-shadow 160ms var(--ease-standard)",

@@ -4,7 +4,7 @@
 - **Date:** 2026-11-30
 - **Supersedes:** None
 - **Superseded by:** [0014](0014-off-white-dark-buttons.md), dark primary
-  action colour only
+  action colour only; [0026](0026-one-job-per-colour.md), lilac selection only
 
 ## Context
 

@@ -45,11 +45,11 @@
 }
 
 .notification {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
 .integrated {
-  background: var(--color-soft-yellow);
+  background: var(--color-object-2);
 }
 
 /* Doubled to win over the shared .card-art background. */

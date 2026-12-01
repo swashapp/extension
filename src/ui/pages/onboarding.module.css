@@ -30,18 +30,6 @@
   background: var(--color-mint);
 }
 
-.lilac {
-  background: var(--color-purple);
-}
-
-.yellow {
-  background: var(--color-yellow);
-}
-
-.lime {
-  background: var(--color-soft-yellow);
-}
-
 .panelHead {
   display: flex;
   align-items: center;

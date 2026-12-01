@@ -17,18 +17,18 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   box-shadow:
-    0 24px 60px #1414142e,
-    inset 0 1px 0 #ffffffcc,
-    0 0 0 1px #ffffffcc;
+    0 24px 60px var(--color-ink-a18),
+    inset 0 1px 0 var(--color-glass-strong),
+    0 0 0 1px var(--color-glass-strong);
   color: var(--color-jet-black);
   outline: none;
   animation: panel-in 280ms var(--ease-standard) backwards;
 
   --color-ink: var(--color-jet-black);
-  --color-muted: #565e59;
+  --color-muted: var(--light-muted);
   --color-surface: var(--color-white);
-  --color-layer: #f4f4f4;
-  --color-control-line: #737d76;
+  --color-layer: var(--light-layer);
+  --color-control-line: var(--light-control-line);
   --color-action: var(--color-jet-black);
   --color-action-text: var(--color-white);
 }
@@ -37,19 +37,24 @@
   background: #262626e6;
   box-shadow:
     0 24px 60px #000000a6,
-    inset 0 1px 0 #ffffff26,
-    0 0 0 1px #ffffff52;
+    inset 0 1px 0 var(--color-glass-faint),
+    0 0 0 1px var(--color-glass-edge);
   color: #f0f0f0;
 
-  --color-ink: #fafafa;
-  --color-muted: #c7c7c7;
-  --color-surface: #272727;
-  --color-layer: #323232;
-  --color-control-line: #8f8f8f;
-  --color-select-line: #d4aeed;
-  --color-action: #f0f0f0;
+  --color-ink: var(--color-off-white);
+  --color-muted: var(--dark-muted);
+  --color-surface: var(--dark-surface);
+  --color-layer: var(--dark-layer);
+  --color-control-line: var(--dark-control-line);
+  --color-select: var(--dark-action);
+  --color-select-ink: var(--color-jet-black);
+  --color-select-line: var(--dark-action);
+  --color-switch-on: var(--dark-action);
+  --color-switch-thumb: var(--color-jet-black);
+  --color-focus: var(--dark-action);
+  --color-action: var(--dark-action);
   --color-action-text: var(--color-jet-black);
-  --color-action-hover: #d6d6d6;
+  --color-action-hover: var(--dark-action-hover);
 }
 
 .top {
@@ -98,7 +103,7 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   border-radius: 0.75rem;
-  box-shadow: inset 0 0 0 1px #14141426;
+  box-shadow: inset 0 0 0 1px var(--color-ink-a15);
 }
 
 .kind.on .thumb,
@@ -122,9 +127,17 @@
 }
 
 .scene {
-  background: radial-gradient(circle at 72% 32%, #fbe159 0 9%, transparent 10%),
+  background: radial-gradient(
+      circle at 72% 32%,
+      var(--art-accent) 0 9%,
+      transparent 10%
+    ),
     radial-gradient(120% 60% at 30% 100%, #7fcfa9 0 55%, transparent 56%),
-    radial-gradient(120% 60% at 80% 110%, #b5e8d0 0 55%, transparent 56%),
+    radial-gradient(
+      120% 60% at 80% 110%,
+      var(--color-mint) 0 55%,
+      transparent 56%
+    ),
     linear-gradient(180deg, #9fdcc4, #e9f7ef);
 }
 
@@ -160,7 +173,7 @@
 .swatch {
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #14141426;
+  box-shadow: inset 0 0 0 1px var(--color-ink-a15);
   cursor: pointer;
 }
 
@@ -208,7 +221,7 @@
   border-radius: 1.1rem;
   background: var(--color-white);
   box-shadow:
-    inset 0 0 0 1px #14141420,
+    inset 0 0 0 1px var(--color-ink-a12),
     0 4px 12px #14141414;
   cursor: pointer;
   transition:
@@ -219,8 +232,8 @@
 .engine:hover {
   transform: translateY(-2px);
   box-shadow:
-    inset 0 0 0 1px #14141420,
-    0 8px 18px #14141426;
+    inset 0 0 0 1px var(--color-ink-a12),
+    0 8px 18px var(--color-ink-a15);
 }
 
 .engine.on {

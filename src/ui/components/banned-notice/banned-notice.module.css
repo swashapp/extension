@@ -8,7 +8,7 @@
   border-radius: 1.25rem;
   background: var(--color-red);
   color: var(--color-jet-black);
-  box-shadow: 0 0 0 4px #ff625833;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-red) 20%, transparent);
   animation: notice-in 420ms var(--ease-standard) backwards;
 }
 

@@ -114,8 +114,10 @@
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
-  background: var(--color-yellow);
-  box-shadow: 0 0 0 2px var(--color-surface);
+  background: var(--color-warning-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-warning-line),
+    0 0 0 2px var(--color-surface);
 }
 
 /* Glass dock in both themes (ADR 0009), with the new tab's white edge. The backdrop filter also brightens
@@ -125,14 +127,14 @@
   /* Thinner at the top, so more of the page shows through, and the earlier
      tint behind the labels, which keeps them at 4.5:1 or more over bright
      cards (measured with the harness glass check). */
-  background: linear-gradient(180deg, #ffffff47 0%, #ffffff8c 70%);
+  background: linear-gradient(180deg, #ffffff47 0%, var(--color-glass) 70%);
   -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
   backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
   box-shadow:
-    0 16px 40px #1414141f,
+    0 16px 40px var(--color-ink-a12),
     inset 0 1px 0 #ffffff,
     inset 0 -1px 0 #ffffff59,
-    0 0 0 1px #ffffffcc;
+    0 0 0 1px var(--color-glass-strong);
 }
 
 .container .item:not(.active) {
@@ -140,7 +142,7 @@
 }
 
 .container .item:not(.active):hover {
-  background: #ffffff8c;
+  background: var(--color-glass);
   color: var(--color-jet-black);
 }
 
@@ -149,10 +151,10 @@
   -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   box-shadow:
-    0 16px 40px #00000099,
+    0 16px 40px var(--color-scrim),
     inset 0 1px 0 #ffffff40,
     inset 0 -1px 0 #ffffff14,
-    0 0 0 1px #ffffff52;
+    0 0 0 1px var(--color-glass-edge);
 }
 
 [data-theme="dark"] .container .item:not(.active) {

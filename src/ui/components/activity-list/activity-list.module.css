@@ -55,15 +55,11 @@
 }
 
 .lilac {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
-.yellow {
-  background: var(--color-yellow);
-}
-
-.lime {
-  background: var(--color-soft-yellow);
+.pink {
+  background: var(--color-object-2);
 }
 
 .text {

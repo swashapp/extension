@@ -11,7 +11,7 @@
   border-radius: 1.25rem !important;
   background: var(--color-surface) !important;
   box-shadow:
-    0 16px 40px #14141433,
+    0 16px 40px var(--color-ink-a20),
     0 0 0 1px var(--color-line) !important;
   color: var(--color-ink) !important;
   font-family: inherit !important;

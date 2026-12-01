@@ -9,7 +9,7 @@
   grid-column: span 2;
 }
 
-/* Yellow means it needs you: a dot after an unanswered question's label. */
+/* Soft-yellow means it needs you: a dot after an unanswered question's label. */
 .unanswered label::after {
   content: "";
   display: inline-block;
@@ -17,8 +17,8 @@
   height: 0.5rem;
   margin-left: 0.375rem;
   border-radius: 50%;
-  background: var(--color-yellow);
-  box-shadow: 0 0 0 2px #14141433;
+  background: var(--color-warning-surface);
+  box-shadow: 0 0 0 1.5px var(--color-warning-line);
   vertical-align: middle;
 }
 

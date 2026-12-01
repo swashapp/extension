@@ -66,72 +66,53 @@
   }
 }
 
-/* Card colours: mint is money and done, lilac is selected, yellow needs you.
-   Feature cards may also use a brand tone (ADR 0007). */
+/* Card colours, one job each (ADR 0026): mint is Swash, soft-yellow needs
+   you, purple and pink are object colours for feature cards. */
 .surface-card.is-mint {
   background: var(--color-mint);
   color: var(--color-mint-ink);
 }
 
-.surface-card.is-select {
-  background: var(--color-select);
-  color: var(--color-select-ink);
-}
-
 .surface-card.is-attn {
   background: var(--color-warning-surface);
   color: var(--color-warning-ink);
-}
-
-.surface-card.is-yellow {
-  background: var(--color-yellow);
+  box-shadow: inset 0 0 0 1px var(--color-warning-line);
 }
 
 .surface-card.is-lilac {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
-.surface-card.is-lime {
-  background: var(--color-soft-yellow);
+.surface-card.is-pink {
+  background: var(--color-object-2);
 }
 
 /* Coloured cards keep the light theme's ink and controls in both themes, so
    text and buttons on them stay dark. */
-.surface-card:is(
-    .is-mint,
-    .is-select,
-    .is-attn,
-    .is-yellow,
-    .is-lilac,
-    .is-lime
-  ) {
+.surface-card:is(.is-mint, .is-attn, .is-lilac, .is-pink) {
   --color-ink: var(--color-jet-black);
-  --color-muted: #3d4440;
+  --color-muted: var(--field-muted);
   --color-surface: var(--color-white);
-  --color-layer: #ffffff8c;
-  --color-line: #1414142e;
-  --color-control-line: #565e59;
-  --color-focus: #684087;
-  --color-switch-on: #7a46a6;
+  --color-layer: var(--color-glass);
+  --color-line: var(--color-ink-a18);
+  --color-control-line: var(--light-muted);
+  --color-select: var(--color-jet-black);
+  --color-select-ink: var(--color-white);
+  --color-select-line: var(--color-jet-black);
+  --color-focus: var(--color-jet-black);
+  --color-switch-on: var(--color-jet-black);
   --color-switch-thumb: var(--color-white);
   --color-action: var(--color-jet-black);
   --color-action-text: var(--color-white);
-  --color-action-hover: #303a34;
+  --color-action-hover: var(--light-action-hover);
 }
 
-.surface-card:is(.is-yellow, .is-lilac, .is-lime) {
+.surface-card:is(.is-lilac, .is-pink) {
   color: var(--color-ink);
 }
 
 [data-theme="dark"]
-  .surface-card:is(
-    .is-mint,
-    .is-select,
-    .is-attn,
-    .is-yellow,
-    .is-lilac,
-    .is-lime
-  )
+  .surface-card:is(.is-mint, .is-attn, .is-lilac, .is-pink)
   a {
   color: inherit;
 }
@@ -289,7 +270,7 @@
   place-items: center;
   height: 9rem;
   border-radius: 1rem;
-  background: #ffffff8c;
+  background: var(--color-glass);
   overflow: hidden;
 }
 
@@ -322,6 +303,7 @@
 
   background: var(--color-warning-surface);
   color: var(--color-warning-ink);
+  box-shadow: inset 0 0 0 1px var(--color-warning-line);
 
   font-size: 0.875rem;
   font-weight: 500;
@@ -330,16 +312,19 @@
 .chip.is-done {
   background: var(--color-success-surface);
   color: var(--color-success-ink);
+  box-shadow: none;
 }
 
 .chip.is-neutral {
   background: var(--color-layer);
   color: var(--color-ink);
+  box-shadow: none;
 }
 
 .chip.is-failed {
   background: var(--color-danger-surface);
   color: var(--color-danger-ink-strong);
+  box-shadow: inset 0 0 0 1px var(--color-danger-line);
 }
 
 /* Text link with an arrow or underline and a 44 px target. */
@@ -675,4 +660,17 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Notices: needs you (soft-yellow with its edge) and errors (red edge). */
+.bg-warning {
+  background: var(--color-warning-surface);
+  color: var(--color-warning-ink);
+  box-shadow: inset 0 0 0 1px var(--color-warning-line);
+}
+
+.bg-danger {
+  background: var(--color-danger-surface);
+  color: var(--color-danger-ink-strong);
+  box-shadow: inset 0 0 0 1px var(--color-danger-line);
 }

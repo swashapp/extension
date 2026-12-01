@@ -1,13 +1,14 @@
 # Active Project Plan
 
-- **Status:** Dashboard redesign built; awaiting owner review
-- **Date:** 2026-11-30
+- **Status:** Dashboard redesign built; colour roles changed (step 30); awaiting owner review
+- **Date:** 2026-12-02
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
   [ADR 0009](adr/0009-glass-dock-both-themes.md),
   [ADR 0010](adr/0010-dashboard-patterns-round-6.md),
   [ADR 0011](adr/0011-onboarding-and-new-tab.md),
-  [ADR 0012](adr/0012-popup-toasts-and-new-tab-controls.md)
+  [ADR 0012](adr/0012-popup-toasts-and-new-tab-controls.md),
+  [ADR 0026](adr/0026-one-job-per-colour.md)
 
 ## Outcome
 
@@ -566,6 +567,28 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   question (next step 4). `yarn.lock` is untracked, so run `yarn install`
   locally to drop `@mui/styles` from `node_modules`.
 
+- [x] **30. One job per colour** (2026-12-02, owner request after a design
+      review). The owner chose main's colours with one job each after
+      renders of every page in both themes
+      ([ADR 0026](adr/0026-one-job-per-colour.md)).
+
+  - [x] Graphite for everything selected (tabs, bottom bar, switches,
+        checkboxes, picked options, focus rings); off-white in dark.
+  - [x] Soft-yellow with a #8a8c1c edge only for "needs you" (attention
+        cards, notices, chips, dots); a running withdrawal step is neutral.
+  - [x] Purple and pink as object colours on feature cards, art frames,
+        icon tiles, vouchers and chart parts; lime, orange and yellow cards
+        are gone.
+  - [x] Onboarding keeps one mint panel at every step.
+  - [x] Errors keep the danger pair with a red edge; green and dark-grey text
+        (2.5:1 and 4.2:1) became ink and muted.
+  - [x] Clean-up: translucent tints, light and dark neutrals, and
+        coloured-card values are named once in `main.css`; scoped overrides
+        (coloured cards, the new-tab panel) reuse them.
+  - [x] `yarn lint:palette` (`dev/check-palette.js`, read-only) fails when a
+        palette colour is written as hex outside `main.css`, the new-tab
+        scene, or the background presets.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -687,17 +710,20 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 20 to 28, then a check in the loaded extension
+1. Owner review of step 30 on every page in both themes, including the
+   soft-yellow attention edge and graphite selection; then a check in the
+   loaded extension. Run `yarn lint:palette` with the baseline from now on.
+2. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-2. Owner review of steps 7 to 12 and the whole redesign on
+3. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-3. Before release, fix the SDK message-relay risk recorded in
+4. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-4. Decide the lockfile authority and track it. The ads configuration still
+5. Decide the lockfile authority and track it. The ads configuration still
    carries `supply_register` and `supply_find`, which no code calls since
    `getAdHash` went; drop them with the next configuration change.

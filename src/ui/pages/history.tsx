@@ -149,7 +149,7 @@ const REPORTS = [
     service: HistoryService.PAYMENT,
     category: PaymentHistory.REFERRAL,
     icon: <FriendsIcon />,
-    tone: "yellow" as ActivityTone,
+    tone: "pink" as ActivityTone,
   },
   {
     slug: "donations",
@@ -167,7 +167,7 @@ const REPORTS = [
     service: HistoryService.EARN,
     category: OfferStatus.ALL,
     icon: <PageIcon />,
-    tone: "lime" as ActivityTone,
+    tone: "pink" as ActivityTone,
   },
 ] as const;
 

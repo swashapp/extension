@@ -28,27 +28,60 @@
   --color-orange: #ffd1a6;
   --color-red: #ff6258;
 
+  /* Neutral values for each theme, named once so scoped overrides (coloured
+     cards, the new-tab panel) reuse them instead of repeating hex values. */
+  --light-layer: #f4f4f4;
+  --light-muted: #565e59;
+  --light-line: #d9dedb;
+  --light-control-line: #737d76;
+  --light-action-hover: #303a34;
+  --dark-canvas: #1a1a1a;
+  --dark-surface: #272727;
+  --dark-layer: #323232;
+  --dark-muted: #c7c7c7;
+  --dark-line: #474747;
+  --dark-control-line: #8f8f8f;
+  --dark-action: #f0f0f0;
+  --dark-action-hover: #d6d6d6;
+  /* Text and controls on a coloured card, which stay light in both themes. */
+  --field-muted: #3d4440;
+
+  /* Translucent tints used by glass surfaces, art frames and shadows. */
+  --color-glass: #ffffff8c;
+  --color-glass-strong: #ffffffcc;
+  --color-glass-edge: #ffffff52;
+  --color-glass-faint: #ffffff26;
+  --color-ink-a12: #1414141f;
+  --color-ink-a15: #14141426;
+  --color-ink-a18: #1414142e;
+  --color-ink-a20: #14141433;
+  --color-scrim: #00000099;
+
   /* Semantic roles from the website design system (light). See [data-theme="dark"]. */
   --color-canvas: var(--color-lightest-grey);
   --color-surface: var(--color-white);
-  --color-layer: #f4f4f4;
+  --color-layer: var(--light-layer);
   --color-ink: var(--color-jet-black);
-  --color-muted: #565e59;
-  --color-line: #d9dedb;
-  /* Main's brand colours, the same in both themes (ADR 0007). */
-  --color-select: var(--color-purple);
-  --color-select-ink: #22102e;
-  --color-select-line: #7a46a6;
-  /* A switch that is on: lilac with a 3:1 boundary on the page. */
-  --color-switch-on: #7a46a6;
+  --color-muted: var(--light-muted);
+  --color-line: var(--light-line);
+  /* One job per colour (ADR 0026). Selected: graphite tabs, bottom bar,
+     switches, checkboxes, picked options and focus rings. */
+  --color-select: var(--color-jet-black);
+  --color-select-ink: var(--color-white);
+  --color-select-line: var(--color-jet-black);
+  --color-switch-on: var(--color-jet-black);
   --color-switch-thumb: var(--color-white);
+  --color-focus: var(--color-jet-black);
+  /* Swash: soft-green, the same in both themes. */
   --color-mint: var(--color-soft-green);
   --color-mint-ink: #142b1c;
-  --color-focus: #684087;
+  /* Objects: cards, picture frames, icon tiles and chart parts. Never a state. */
+  --color-object-1: var(--color-purple);
+  --color-object-2: var(--color-pink);
   --color-action: var(--color-jet-black);
   --color-action-text: var(--color-white);
-  --color-action-hover: #303a34;
-  --color-control-line: #737d76;
+  --color-action-hover: var(--light-action-hover);
+  --color-control-line: var(--light-control-line);
   --shadow-float: 0 12px 32px #14141418;
   /* Illustration colours from the website; the art keeps them in dark theme. */
   --art-paper: #fafafa;
@@ -60,11 +93,16 @@
   /* Status chips use the same pairs in both themes, as on the website. */
   --color-success-surface: #dcf3df;
   --color-success-ink: #19472b;
-  --color-warning-surface: var(--color-yellow);
+  /* Needs you: soft-yellow. It is nearly as light as the page, so attention
+     surfaces and marks also carry a 3:1 edge (3.1:1 on the fill, 3.6:1 on white). */
+  --color-warning-surface: var(--color-soft-yellow);
   --color-warning-ink: var(--color-jet-black);
+  --color-warning-line: #8a8c1c;
   --color-danger-ink: #7c2831;
   --color-danger-surface: #ffe0df;
   --color-danger-ink-strong: #7c2831;
+  /* Errors keep a red edge so they never read as a pink object card. */
+  --color-danger-line: var(--color-red);
   /* Favourite heart, on a white backing in both themes. */
   --color-heart: #d6292b;
 
@@ -261,7 +299,7 @@ a {
   display: inline-flex;
 
   text-decoration: none;
-  color: var(--color-green);
+  color: var(--color-ink);
 
   transition: all 0.25s ease-in-out;
 }
@@ -293,19 +331,23 @@ hr {
   --data-accordion-color: var(--color-layer);
 
   /* Neutral charcoal. Brand colours keep their light values (ADR 0008). */
-  --color-canvas: #1a1a1a;
-  --color-surface: #272727;
-  --color-layer: #323232;
+  --color-canvas: var(--dark-canvas);
+  --color-surface: var(--dark-surface);
+  --color-layer: var(--dark-layer);
   --color-ink: var(--color-off-white);
-  --color-muted: #c7c7c7;
-  --color-line: #474747;
-  --color-focus: #d4aeed;
-  --color-action: #f0f0f0;
+  --color-muted: var(--dark-muted);
+  --color-line: var(--dark-line);
+  --color-action: var(--dark-action);
   --color-action-text: var(--color-jet-black);
-  --color-action-hover: #d6d6d6;
-  --color-control-line: #8f8f8f;
-  --color-switch-on: #d4aeed;
-  --color-switch-thumb: #22102e;
+  --color-action-hover: var(--dark-action-hover);
+  --color-control-line: var(--dark-control-line);
+  /* Selected is off-white in dark, like the main buttons (ADR 0014). */
+  --color-select: var(--dark-action);
+  --color-select-ink: var(--color-jet-black);
+  --color-select-line: var(--dark-action);
+  --color-switch-on: var(--dark-action);
+  --color-switch-thumb: var(--color-jet-black);
+  --color-focus: var(--dark-action);
   --shadow-float: 0 12px 32px #00000040;
   --color-danger-ink: #ffccc9;
 }

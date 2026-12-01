@@ -6,7 +6,7 @@ import { Pagination } from "@/ui/components/pagination/pagination";
 
 import styles from "./activity-list.module.css";
 
-export type ActivityTone = "mint" | "lilac" | "yellow" | "lime";
+export type ActivityTone = "mint" | "lilac" | "pink";
 
 export type ActivityItem = {
   key: string;

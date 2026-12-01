@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-30
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0026](0026-one-job-per-colour.md), lead-card tones only
 
 ## Context
 

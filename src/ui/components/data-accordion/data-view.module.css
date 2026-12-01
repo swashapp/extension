@@ -161,7 +161,7 @@
 }
 
 .key {
-  color: #d4aeed;
+  color: var(--color-purple);
 }
 
 .string {
@@ -170,7 +170,7 @@
 
 .number,
 .literal {
-  color: #fbe159;
+  color: var(--color-yellow);
 }
 
 @media (prefers-reduced-motion: reduce) {

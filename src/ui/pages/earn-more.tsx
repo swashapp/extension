@@ -8,8 +8,8 @@ import { EarnMoreItems } from "@/ui/data/earn-more-items";
 
 import styles from "./earn-more.module.css";
 
-// Each way to earn has its own brand tone, as on main (ADR 0007).
-const TONES = ["is-yellow", "is-lilac", "is-mint", "is-lime"];
+// Each way to earn has an object colour or mint (ADR 0026).
+const TONES = ["is-pink", "is-lilac", "is-mint", "is-pink"];
 
 export function EarnMore(): ReactNode {
   return (

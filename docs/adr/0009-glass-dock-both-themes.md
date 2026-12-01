@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-30
 - **Supersedes:** [0008](0008-dark-glass-dock.md)
-- **Superseded by:** None
+- **Superseded by:** [0026](0026-one-job-per-colour.md), colour roles only
 
 ## Context
 

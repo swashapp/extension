@@ -576,7 +576,7 @@ export function InviteFriends(): ReactNode {
           </Link>
         </section>
         <section
-          className={"surface-card is-lime flex col gap16"}
+          className={"surface-card is-pink flex col gap16"}
           aria-labelledby={"invite-ways"}
         >
           <h2 id={"invite-ways"} className={"card-title"}>

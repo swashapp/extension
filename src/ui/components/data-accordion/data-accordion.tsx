@@ -20,7 +20,7 @@ const CATEGORY: Record<StreamCategory, { tone: string; path: string }> = {
     path: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3C9.5 5.6 8.2 8.6 8.2 12s1.3 6.4 3.8 9",
   },
   [StreamCategory.SHOPPING]: {
-    tone: styles.yellow,
+    tone: styles.pink,
     path: "M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2",
   },
   [StreamCategory.SOCIAL]: {
@@ -28,7 +28,7 @@ const CATEGORY: Record<StreamCategory, { tone: string; path: string }> = {
     path: "M4 5h16v11H9l-5 4V5z",
   },
   [StreamCategory.MUSIC]: {
-    tone: styles.lime,
+    tone: styles.pink,
     path: "M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   },
   [StreamCategory.NEWS]: {
@@ -36,7 +36,7 @@ const CATEGORY: Record<StreamCategory, { tone: string; path: string }> = {
     path: "M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM16 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3",
   },
   [StreamCategory.BEAUTY]: {
-    tone: styles.yellow,
+    tone: styles.pink,
     path: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z",
   },
 };

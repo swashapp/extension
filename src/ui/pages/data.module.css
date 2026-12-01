@@ -168,14 +168,10 @@
   background: var(--color-mint);
 }
 
-.yellow {
-  background: var(--color-yellow);
-}
-
 .lilac {
-  background: var(--color-purple);
+  background: var(--color-object-1);
 }
 
-.lime {
-  background: var(--color-soft-yellow);
+.pink {
+  background: var(--color-object-2);
 }

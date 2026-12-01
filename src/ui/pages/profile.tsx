@@ -37,7 +37,7 @@ export function Profile(): ReactNode {
       {profileLeft === undefined ? null : (
         <section
           className={clsx("surface-card", styles.progress, {
-            "is-yellow": !done,
+            "is-attn": !done,
             "is-mint": done,
           })}
           aria-labelledby={"profile-progress"}

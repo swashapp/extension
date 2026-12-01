@@ -531,7 +531,7 @@ function MergeDialog() {
       </p>
       <div
         className={clsx(
-          "bg-soft-yellow flex gap8 align-center round",
+          "bg-warning flex gap8 align-center round",
           styles.warning,
         )}
       >
