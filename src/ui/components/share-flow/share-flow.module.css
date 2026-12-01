@@ -46,7 +46,10 @@
   overflow: hidden;
   border-radius: 1rem;
   color: var(--color-jet-black);
-  transition: flex-grow 360ms var(--ease-standard);
+  transition:
+    flex-grow 360ms var(--ease-standard),
+    opacity 200ms var(--ease-standard),
+    filter 200ms var(--ease-standard);
 }
 
 .part b {
@@ -112,6 +115,55 @@
 
 [data-theme="dark"] .funnel:nth-child(4) {
   background: linear-gradient(var(--fade), #f0f2a238, #f0f2a205);
+}
+
+/* Hovering the chart lights the path to your reward: the other slices
+   fade, and a brighter copy of each funnel fades in over it (gradients
+   cannot transition, opacity can). */
+.zoom:hover .part:not(.path) {
+  opacity: 0.35;
+}
+
+/* Faded pastels turn muddy on dark cards, so they fade to grey there. */
+[data-theme="dark"] .zoom:hover .part:not(.path) {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.zoom:hover .you {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
+.funnel {
+  position: relative;
+}
+
+.funnel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-standard);
+}
+
+.zoom:hover .funnel::after {
+  opacity: 1;
+}
+
+.funnel:nth-child(2)::after {
+  background: linear-gradient(var(--fade), #fbe159cc, #fbe15940);
+}
+
+.funnel:nth-child(4)::after {
+  background: linear-gradient(var(--fade), #f0f2a2e6, #f0f2a24d);
+}
+
+[data-theme="dark"] .funnel:nth-child(2)::after {
+  background: linear-gradient(var(--fade), #fbe15973, #fbe15914);
+}
+
+[data-theme="dark"] .funnel:nth-child(4)::after {
+  background: linear-gradient(var(--fade), #f0f2a280, #f0f2a214);
 }
 
 /* Each column opens from the left, so the money seems to flow across. */
@@ -196,7 +248,8 @@
     animation: none;
   }
 
-  .part {
+  .part,
+  .funnel::after {
     transition: none;
   }
 }

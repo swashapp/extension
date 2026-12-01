@@ -14,7 +14,14 @@ function money(value: number): string {
   return `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
 }
 
-type Part = { label: string; note: string; weight: number; tone: string };
+type Part = {
+  label: string;
+  note: string;
+  weight: number;
+  tone: string;
+  // On the path from your friend's earnings to your reward.
+  path?: boolean;
+};
 
 function Column({ parts }: { parts: Part[] }): ReactNode {
   return (
@@ -24,7 +31,9 @@ function Column({ parts }: { parts: Part[] }): ReactNode {
         .map((part) => (
           <div
             key={part.tone}
-            className={clsx(styles.part, part.tone)}
+            className={clsx(styles.part, part.tone, {
+              [styles.path]: part.path,
+            })}
             style={{ flexGrow: part.weight }}
           >
             <b>{part.label}</b>
@@ -49,7 +58,7 @@ function Funnel({ from }: { from: number }): ReactNode {
 
 // How a referral bonus is shared (ADR 0017): three columns, each zooming
 // into the slice the next one splits. The last follows `share`, the
-// referrer's percent.
+// referrer's percent. Hovering the chart highlights the path to your reward.
 export function ShareFlow({ share }: { share: number }): ReactNode {
   const you = (REWARD * share) / 100;
   const keep = EARNED - SWASH;
@@ -71,6 +80,7 @@ export function ShareFlow({ share }: { share: number }): ReactNode {
                 note: "20%",
                 weight: 20,
                 tone: styles.swash,
+                path: true,
               },
             ]}
           />
@@ -88,6 +98,7 @@ export function ShareFlow({ share }: { share: number }): ReactNode {
                 note: "25%",
                 weight: 25,
                 tone: styles.reward,
+                path: true,
               },
             ]}
           />
@@ -99,6 +110,7 @@ export function ShareFlow({ share }: { share: number }): ReactNode {
                 note: `your ${share}%`,
                 weight: share,
                 tone: styles.you,
+                path: true,
               },
               {
                 label: `Your friend ${money(REWARD - you)}`,
