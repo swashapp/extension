@@ -18,22 +18,23 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 
 ## Index
 
-| ADR                                                      | Status     | Decision                                                            |
-| -------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| [0001](0001-agent-governance.md)                         | Accepted   | Establish repository agent governance                               |
-| [0002](0002-five-tab-dashboard.md)                       | Accepted   | Reorganize the dashboard around five tabs                           |
-| [0003](0003-website-design-system.md)                    | Accepted   | Follow the website design system in the dashboard                   |
-| [0004](0004-lighter-dark-theme.md)                       | Superseded | Use a lighter dark theme in the dashboard                           |
-| [0005](0005-neutral-dark-theme.md)                       | Superseded | Use neutral greys in the dashboard dark theme                       |
-| [0006](0006-neutral-dark-controls.md)                    | Superseded | Use neutral greys and a neutral control outline in dark theme       |
-| [0007](0007-brand-colour-fields.md)                      | Superseded | Use main's brand colours as card fields in both themes              |
-| [0008](0008-dark-glass-dock.md)                          | Superseded | Use deeper charcoal and a glass dock in dark theme                  |
-| [0009](0009-glass-dock-both-themes.md)                   | Accepted   | Use a glass dock in both themes                                     |
-| [0010](0010-dashboard-patterns-round-6.md)               | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
-| [0011](0011-onboarding-and-new-tab.md)                   | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
-| [0012](0012-popup-toasts-and-new-tab-controls.md)        | Accepted   | Restyle the popup, toasts and new-tab controls                      |
-| [0013](0013-round-8-controls-and-motion.md)              | Accepted   | Use lilac switches, status steppers, a calmer popup and motion      |
-| [0014](0014-off-white-dark-buttons.md)                   | Accepted   | Use off-white main buttons in the dark theme                        |
-| [0015](0015-popup-hero-tiles.md)                         | Accepted   | Lead the popup with Wallet and Earn more tiles                      |
-| [0016](0016-round-9-fields-icons-and-pickers.md)         | Accepted   | Use accent-edge fields, one icon family and round 9 pickers         |
-| [0017](0017-round-10-bonus-flow-data-steps-and-lists.md) | Accepted   | Use a zoom-in bonus flow, one-item data steps and chip lists        |
+| ADR                                                          | Status     | Decision                                                            |
+| ------------------------------------------------------------ | ---------- | ------------------------------------------------------------------- |
+| [0001](0001-agent-governance.md)                             | Accepted   | Establish repository agent governance                               |
+| [0002](0002-five-tab-dashboard.md)                           | Accepted   | Reorganize the dashboard around five tabs                           |
+| [0003](0003-website-design-system.md)                        | Accepted   | Follow the website design system in the dashboard                   |
+| [0004](0004-lighter-dark-theme.md)                           | Superseded | Use a lighter dark theme in the dashboard                           |
+| [0005](0005-neutral-dark-theme.md)                           | Superseded | Use neutral greys in the dashboard dark theme                       |
+| [0006](0006-neutral-dark-controls.md)                        | Superseded | Use neutral greys and a neutral control outline in dark theme       |
+| [0007](0007-brand-colour-fields.md)                          | Superseded | Use main's brand colours as card fields in both themes              |
+| [0008](0008-dark-glass-dock.md)                              | Superseded | Use deeper charcoal and a glass dock in dark theme                  |
+| [0009](0009-glass-dock-both-themes.md)                       | Accepted   | Use a glass dock in both themes                                     |
+| [0010](0010-dashboard-patterns-round-6.md)                   | Accepted   | Use brand-tone lead cards, activity lists, steppers and a data flow |
+| [0011](0011-onboarding-and-new-tab.md)                       | Accepted   | Use a split-screen onboarding and an illustrated new tab            |
+| [0012](0012-popup-toasts-and-new-tab-controls.md)            | Accepted   | Restyle the popup, toasts and new-tab controls                      |
+| [0013](0013-round-8-controls-and-motion.md)                  | Accepted   | Use lilac switches, status steppers, a calmer popup and motion      |
+| [0014](0014-off-white-dark-buttons.md)                       | Accepted   | Use off-white main buttons in the dark theme                        |
+| [0015](0015-popup-hero-tiles.md)                             | Accepted   | Lead the popup with Wallet and Earn more tiles                      |
+| [0016](0016-round-9-fields-icons-and-pickers.md)             | Accepted   | Use accent-edge fields, one icon family and round 9 pickers         |
+| [0017](0017-round-10-bonus-flow-data-steps-and-lists.md)     | Accepted   | Use a zoom-in bonus flow, one-item data steps and chip lists        |
+| [0018](0018-round-11-theme-everywhere-and-calmer-new-tab.md) | Accepted   | Put the theme button everywhere and calm the new tab                |

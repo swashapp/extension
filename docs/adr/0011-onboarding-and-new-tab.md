@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-30
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0018](0018-round-11-theme-everywhere-and-calmer-new-tab.md), new-tab header buttons only
 
 ## Context
 
