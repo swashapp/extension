@@ -108,3 +108,10 @@
     padding: 0 0.5rem;
   }
 }
+
+/* Laptop and tablet: more room under the top bar (owner, round 11). */
+@media only screen and (min-width: 40rem) {
+  .container {
+    margin-top: 1rem;
+  }
+}

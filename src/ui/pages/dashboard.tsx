@@ -152,7 +152,7 @@ function App(): ReactNode {
             <div className={clsx("flex col border-box", styles.page)}>
               <TopBar key={stage} />
               {stage === AppStages.READY && banned ? (
-                <BannedNotice kind={banned} account={account} />
+                <BannedNotice kind={banned} />
               ) : null}
               {stage === AppStages.READY ? <SectionTitle /> : null}
               {stage === AppStages.READY &&

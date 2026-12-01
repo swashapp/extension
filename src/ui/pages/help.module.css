@@ -119,6 +119,16 @@
   outline-offset: 3px;
 }
 
+/* The version and legal links belong to the card above: pull them up
+   from the board's 1.5rem gap to 0.5rem. */
 .footline {
+  margin-top: -1rem;
   padding-left: 0.25rem;
+}
+
+/* Phones: the board gap is 1rem, so pull up by half of it. */
+@media only screen and (max-width: 39.99rem) {
+  .footline {
+    margin-top: -0.5rem;
+  }
 }

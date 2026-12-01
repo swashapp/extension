@@ -58,45 +58,6 @@
   color: inherit !important;
 }
 
-.ids {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 0.25rem 0 0;
-}
-
-.id {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.id dt {
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.id dd {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  min-width: 0;
-  margin: 0;
-}
-
-.id code {
-  min-width: 0;
-  font-family: inherit;
-  font-size: 1rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.id dd button {
-  flex: none;
-  color: var(--color-jet-black);
-}
-
 .support,
 .support:hover {
   display: inline-flex;

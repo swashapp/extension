@@ -1,8 +1,6 @@
 import { ReactNode } from "react";
 
 import { SUPPORT_URLS } from "@/paths";
-import { AccountInfoRes } from "@/types/api/account.type";
-import { CopyButton } from "@/ui/components/copy-button/copy-button";
 import { Link } from "@/ui/components/link/link";
 
 import styles from "./banned-notice.module.css";
@@ -18,15 +16,9 @@ export function banKindOf(error: unknown): BanKind | undefined {
   return undefined;
 }
 
-// A red banner at the top of every page: the ban comes first, then the UID
-// and wallet address so the user can quote them to support.
-export function BannedNotice({
-  kind,
-  account,
-}: {
-  kind: BanKind;
-  account: Pick<AccountInfoRes, "user_id" | "wallet">;
-}): ReactNode {
+// A red banner at the top of every page. The UID (wallet address) stays in
+// the top bar, filled from saved details when the service refuses the ban.
+export function BannedNotice({ kind }: { kind: BanKind }): ReactNode {
   return (
     <section className={styles.notice} role={"alert"}>
       <span className={styles.mark} aria-hidden={true}>
@@ -43,31 +35,9 @@ export function BannedNotice({
         </h2>
         <p className={styles.text}>
           Most of Swash will not work for this {kind}. If you think this is a
-          mistake, contact support and include the details below.
+          mistake, contact support and include your UID from the top of the
+          page.
         </p>
-        <dl className={styles.ids}>
-          {account.user_id ? (
-            <div className={styles.id}>
-              <dt>UID</dt>
-              <dd>
-                <code>{account.user_id}</code>
-                <CopyButton text={account.user_id} label={"Copy UID"} />
-              </dd>
-            </div>
-          ) : null}
-          {account.wallet ? (
-            <div className={styles.id}>
-              <dt>Wallet address</dt>
-              <dd>
-                <code>{account.wallet}</code>
-                <CopyButton
-                  text={account.wallet}
-                  label={"Copy wallet address"}
-                />
-              </dd>
-            </div>
-          ) : null}
-        </dl>
       </div>
       <Link
         url={SUPPORT_URLS.submitTicket}

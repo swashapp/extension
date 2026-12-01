@@ -35,6 +35,18 @@
   color: var(--color-warning-ink);
 }
 
+/* The bar stays yellow in both themes, so its link keeps the dark ink
+   instead of the dark theme's white link colour. */
+.off :global(.inline-link),
+.off :global(.inline-link):hover {
+  color: var(--color-warning-ink) !important;
+  text-decoration-color: currentColor;
+}
+
+.off :global(.inline-link):focus-visible {
+  outline-color: var(--color-warning-ink);
+}
+
 /* Keep running text near 65 characters a line. */
 .content :global(p) {
   max-width: 65ch;
@@ -60,5 +72,12 @@
 
     padding-top: 1rem;
     gap: 1rem;
+  }
+}
+
+/* Laptop and tablet: more room between the page title and the page. */
+@media only screen and (min-width: 40rem) {
+  .content {
+    margin-top: 0.75rem;
   }
 }
