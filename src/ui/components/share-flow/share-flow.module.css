@@ -134,6 +134,25 @@
   box-shadow: inset 0 0 0 2px var(--color-ink);
 }
 
+/* Hovering your friend's slice lights their path instead: it shares the
+   first two slices, so only the end swaps. */
+.zoom:has(.friend:hover) .you {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+[data-theme="dark"] .zoom:has(.friend:hover) .you {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.zoom:has(.friend:hover) .friend,
+[data-theme="dark"] .zoom:has(.friend:hover) .friend {
+  opacity: 1;
+  filter: none;
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+
 .funnel {
   position: relative;
 }

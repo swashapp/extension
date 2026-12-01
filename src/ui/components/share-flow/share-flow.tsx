@@ -58,7 +58,8 @@ function Funnel({ from }: { from: number }): ReactNode {
 
 // How a referral bonus is shared (ADR 0017): three columns, each zooming
 // into the slice the next one splits. The last follows `share`, the
-// referrer's percent. Hovering the chart highlights the path to your reward.
+// referrer's percent. Hovering the chart highlights the path to your
+// reward, or to your friend's when their slice is hovered.
 export function ShareFlow({ share }: { share: number }): ReactNode {
   const you = (REWARD * share) / 100;
   const keep = EARNED - SWASH;

@@ -530,6 +530,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         slices fade and the funnels on the path brighten. Hover only, so
         touch and keyboard users still see the full chart. On dark cards the
         other slices fade to grey, since faded pastels turn muddy.
+  - [x] Invite friends: hovering your friend's slice highlights their path
+        instead (Swash's 20%, the referral reward, their share).
   - [x] Help: the version and legal links sit right under the Contact
         Swash card, in its column, instead of under the taller Guides card.
 
