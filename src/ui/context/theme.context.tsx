@@ -30,6 +30,16 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
+  // Another open page (dashboard, popup or new tab) changed the theme.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "theme") return;
+      setTheme(event.newValue === "dark" ? "dark" : "light");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   // The page cross-fades between themes where the browser supports view
   // transitions and motion is not reduced; elsewhere it switches at once.
   const toggleTheme = () => {

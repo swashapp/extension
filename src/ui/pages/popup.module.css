@@ -53,6 +53,12 @@
   color: inherit;
 }
 
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
 .help {
   display: grid;
   place-items: center;
@@ -67,8 +73,10 @@
   transition: background-color 160ms var(--ease-standard);
 }
 
+/* Help turns lilac on hover, as in the dashboard header. */
 .help:hover {
-  background: var(--color-layer);
+  background: var(--color-select);
+  color: var(--color-select-ink);
 }
 
 .help svg {

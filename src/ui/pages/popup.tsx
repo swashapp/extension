@@ -11,6 +11,7 @@ import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { Switch } from "@/ui/components/switch/switch";
+import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useCountUp } from "@/ui/hooks/use-count-up";
@@ -113,14 +114,17 @@ function App() {
     <div className={styles.container}>
       <header className={styles.head}>
         <SwashLogo className={styles.logo} />
-        <button
-          type={"button"}
-          className={styles.help}
-          aria-label={"Help"}
-          onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
-        >
-          <QuestionIcon aria-hidden={true} />
-        </button>
+        <div className={styles.tools}>
+          <button
+            type={"button"}
+            className={styles.help}
+            aria-label={"Help"}
+            onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
+          >
+            <QuestionIcon aria-hidden={true} />
+          </button>
+          <DarkModeToggle />
+        </div>
       </header>
 
       <nav aria-label={"Open Swash"} className={"flex col gap8"}>
