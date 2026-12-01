@@ -405,6 +405,28 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         steps; an Add pill inside the field with chip lists; collected data
         as readable fields with a Code tab of styled JSON.
 
+- [ ] **21. Owner review round 11** (2026-12-01).
+
+  - [ ] New tab scene: the dark theme mixed 55% charcoal into the sky, so a
+        morning looked like an eclipse. Dim it lightly instead.
+  - [ ] Popup: theme button next to Help, as on the dashboard.
+  - [ ] Banned notice: drop the UID and wallet from the banner; the top bar
+        UID (the wallet address) must still show, never empty.
+  - [ ] Onboarding: walk it again in both themes and on phones; fix findings.
+  - [ ] Donations: show the charity list as a grid or a list, remembered.
+  - [ ] Help: version, Privacy policy and Terms sit close under the card.
+  - [ ] Dashboard: answer on more space between the header and the body.
+  - [ ] New tab shortcuts: keep site icons in local storage for a week, so a
+        refresh does not load them again.
+  - [ ] New tab scene: also refresh the time when the tab is shown again,
+        not only on the minute timer, which a hidden or frozen tab skips.
+  - [ ] Theme: pages follow a theme change made in another page at once
+        (storage event); add a theme button to the new tab.
+  - [ ] Add fields: the Add pill sat 2px from the top but 5px from the
+        right; even it out.
+  - [ ] Theme icons: use the website's moon and sun (Material DarkMode and
+        LightMode outlined), as DESIGN.md's header does.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -526,7 +548,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 20 (round 10).
+1. Finish step 21 (round 11), then owner review of steps 20 and 21.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
