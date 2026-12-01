@@ -97,7 +97,15 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
   ];
 
   return (
-    <div className={styles.flowFrame}>
+    <figure className={styles.flowFrame}>
+      <figcaption className={styles.flowCaption}>
+        <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+          <circle cx={12} cy={12} r={9} />
+          <path d={"M12 11v5M12 8h.01"} />
+        </svg>
+        How it works
+        <span className={styles.flowNote}>Example item, not your data</span>
+      </figcaption>
       <ol
         className={styles.flow}
         aria-label={"How your data is collected and sent"}
@@ -123,7 +131,7 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
           </li>
         ))}
       </ol>
-    </div>
+    </figure>
   );
 }
 
@@ -235,7 +243,10 @@ export function Data(): ReactNode {
               />
             </div>
             {messages.length > 0 ? (
-              <div className={clsx("flex col gap20", styles.accordion)}>
+              <ul
+                className={clsx("flex col gap12", styles.accordion)}
+                aria-label={"Items waiting to be sent"}
+              >
                 {messages.map((item: MessageRecord) => (
                   <DataAccordion
                     key={`item-${item.id}`}
@@ -244,7 +255,7 @@ export function Data(): ReactNode {
                     removeMessage={removeMessage}
                   />
                 ))}
-              </div>
+              </ul>
             ) : null}
           </section>
         </div>
