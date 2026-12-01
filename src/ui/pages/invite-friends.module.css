@@ -122,14 +122,16 @@
   background: #0a66c2;
 }
 
+/* Email in Gmail's colours: a white button with the four-colour mark. */
 .email {
-  border-color: transparent;
-  background: var(--color-yellow);
-  color: var(--color-jet-black);
+  border-color: #dadce0;
+  background: #ffffff;
+  color: #202124;
 }
 
-.email img {
-  filter: brightness(0);
+.email svg {
+  width: 1.25rem;
+  height: 0.9375rem;
 }
 
 .x:hover {
@@ -145,7 +147,11 @@
 }
 
 .email:hover {
-  background: #f2d43f;
+  background: #f1f3f4;
+}
+
+[data-theme="dark"] .email {
+  border-color: transparent;
 }
 
 [data-theme="dark"] .x {

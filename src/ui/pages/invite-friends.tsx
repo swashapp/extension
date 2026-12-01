@@ -492,7 +492,28 @@ export function InviteFriends(): ReactNode {
                 className={clsx(styles.share, styles.email)}
                 resetButtonStyle={false}
               >
-                <img src={"/images/logos/email.png"} alt={""} />
+                <svg viewBox={"0 0 24 18"} aria-hidden={true}>
+                  <path
+                    fill={"#4285f4"}
+                    d={"M1.6 18h3.8V8.7L0 4.6v11.8C0 17.3.7 18 1.6 18z"}
+                  />
+                  <path
+                    fill={"#34a853"}
+                    d={"M18.6 18h3.8c.9 0 1.6-.7 1.6-1.6V4.6l-5.4 4.1z"}
+                  />
+                  <path
+                    fill={"#fbbc04"}
+                    d={"M18.6 1.6v7.1L24 4.6V2.4c0-2-2.3-3.1-3.9-1.9z"}
+                  />
+                  <path
+                    fill={"#ea4335"}
+                    d={"M5.4 8.7V1.6L12 6.6l6.6-5v7.1L12 13.6z"}
+                  />
+                  <path
+                    fill={"#c5221f"}
+                    d={"M0 2.4v2.2l5.4 4.1V1.6L3.9.5C2.3-.7 0 .4 0 2.4z"}
+                  />
+                </svg>
                 Email
               </EmailShareButton>
             </div>
