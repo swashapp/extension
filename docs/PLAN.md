@@ -475,6 +475,30 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] "How it works": owner chose the numbered path from three mockups
         ([ADR 0022](adr/0022-data-hint-as-numbered-path.md)).
 
+- [ ] **26. Performance fixes** (2026-12-01). Owner chose all 13 items from
+      the harness review (dev build, synthetic data).
+
+  - [ ] Your data: drop expired items from the list and stop their timers
+        (3,059 live timers after a 60 s flood).
+  - [ ] Your data: one steady poll every 2 s, paused while the tab is hidden.
+  - [ ] Wallet: the pending step pulse animates a layer's scale and opacity,
+        not a box shadow (about 7% main thread at idle).
+  - [ ] Your data: countdown rings update once a second without a restarted
+        transition (about 5% main thread).
+  - [ ] Dashboard: load stage and account details once, not on every page
+        change.
+  - [ ] Balance: one shared request per dashboard instead of one per user.
+  - [ ] Toasts: at most 3 at a time.
+  - [ ] Bundle: load dashboard pages and onboarding on demand; keep
+        cron-parser out of the UI.
+  - [ ] Popup: only the balance figure re-renders while it counts up.
+  - [ ] Memory: repeat the page tour on a production build of the harness.
+  - [ ] Glass dock: measure the blur's scroll cost; lighten it only if it is
+        significant.
+  - [ ] New tab: fewer twinkling stars.
+  - [ ] Fonts: bundle Space Grotesk (OFL 1.1, licence file included) instead
+        of loading it from Google.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -596,7 +620,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 20 to 24 (rounds 10 to 13). Check that the ad
+1. Finish step 26 (performance), then owner review of steps 20 to 26.
+   Previously: owner review of steps 20 to 24 (rounds 10 to 13). Check that the ad
    server has a `300x250` zone for the Wallet ad.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
