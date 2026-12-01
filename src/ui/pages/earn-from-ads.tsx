@@ -195,9 +195,8 @@ export function EarnFromAds(): ReactNode {
           </h2>
           <p className={"small muted"}>
             If you’ve ever closed a Swash Ad by clicking ‘Forever on this site’,
-            those excluded sites will be listed here. To enable ads on those
-            sites again, simply click ‘Remove’ to remove them from your excluded
-            domains list.
+            those excluded sites will be listed here. To enable ads on a site
+            again, remove it from this list.
           </p>
           <TextListManagement
             placeholder={"Site address"}
