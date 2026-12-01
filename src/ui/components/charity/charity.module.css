@@ -37,3 +37,54 @@
 .actions {
   margin-top: auto;
 }
+
+/* List: logo, text and actions in one row; the text keeps two lines. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.rowLogo {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  background: var(--color-white);
+  object-fit: contain;
+}
+
+.rowText {
+  min-width: 0;
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rowSide {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rowSide .actions {
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+@media only screen and (max-width: 63.99rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .rowSide {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}

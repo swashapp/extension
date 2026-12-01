@@ -23,6 +23,22 @@ export function Donation(): ReactNode {
   const { safeRun } = useErrorHandler();
 
   const [charities, setCharities] = useState<GetCharityInfoRes[]>([]);
+  // Grid or list, remembered in this page's local storage.
+  const [layout, setLayout] = useState<"grid" | "list">(() => {
+    try {
+      return localStorage.getItem("charityLayout") === "list" ? "list" : "grid";
+    } catch {
+      return "grid";
+    }
+  });
+  const chooseLayout = (next: "grid" | "list") => {
+    setLayout(next);
+    try {
+      localStorage.setItem("charityLayout", next);
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit.
+    }
+  };
   const [favorite, setFavorite] = useState<string[]>([]);
   const [ongoings, setOngoings] = useState<OngoingDonationRes[]>([]);
   const [searchText, setSearchText] = useState<string>("");
@@ -134,22 +150,54 @@ export function Donation(): ReactNode {
             </Link>
           </p>
         </div>
-        <div className={styles.search}>
-          <InputBase
-            name={"search"}
-            placeholder={"Search the list of charities"}
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            endAdornment={<SearchEndAdornment />}
-            inputProps={{ "aria-label": "Search charities" }}
-          />
+        <div className={styles.tools}>
+          <div
+            className={styles.layout}
+            role={"group"}
+            aria-label={"Show charities as"}
+          >
+            {(["grid", "list"] as const).map((option) => (
+              <button
+                key={option}
+                type={"button"}
+                className={styles.layoutButton}
+                aria-pressed={layout === option}
+                aria-label={option === "grid" ? "Grid" : "List"}
+                onClick={() => chooseLayout(option)}
+              >
+                <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+                  {option === "grid" ? (
+                    <path
+                      d={"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"}
+                    />
+                  ) : (
+                    <path d={"M4 6h16M4 12h16M4 18h16"} />
+                  )}
+                </svg>
+              </button>
+            ))}
+          </div>
+          <div className={styles.search}>
+            <InputBase
+              name={"search"}
+              placeholder={"Search the list of charities"}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              endAdornment={<SearchEndAdornment />}
+              inputProps={{ "aria-label": "Search charities" }}
+            />
+          </div>
         </div>
       </div>
-      <div className={"board"}>
+      <div
+        key={layout}
+        className={layout === "grid" ? "board" : "flex col gap16"}
+      >
         {filteredCharity.map((charity) => (
           <Charity
             key={charity.id}
-            className={"span-4"}
+            className={layout === "grid" ? "span-4" : undefined}
+            layout={layout}
             charity={charity}
             favorite={favorite.includes(charity.id)}
             ongoing={ongoings.find((item) => item.charity_id === charity.id)}
