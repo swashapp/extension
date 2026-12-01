@@ -96,22 +96,22 @@
 }
 
 .funnel:nth-child(2) {
-  background: linear-gradient(var(--fade), #fbe15973, #fbe15912);
+  background: linear-gradient(var(--fade), #fbe15947, #fbe15908);
   animation-delay: 180ms;
 }
 
 .funnel:nth-child(4) {
-  background: linear-gradient(var(--fade), #f0f2a299, #f0f2a214);
+  background: linear-gradient(var(--fade), #f0f2a266, #f0f2a20a);
   animation-delay: 540ms;
 }
 
 /* On dark cards yellow turns olive, so the beams start fainter. */
 [data-theme="dark"] .funnel:nth-child(2) {
-  background: linear-gradient(var(--fade), #fbe1594d, #fbe1590d);
+  background: linear-gradient(var(--fade), #fbe1592e, #fbe15905);
 }
 
 [data-theme="dark"] .funnel:nth-child(4) {
-  background: linear-gradient(var(--fade), #f0f2a259, #f0f2a20d);
+  background: linear-gradient(var(--fade), #f0f2a238, #f0f2a205);
 }
 
 /* Each column opens from the left, so the money seems to flow across. */
