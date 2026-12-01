@@ -378,30 +378,32 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   Checked and left: no page scrolls sideways, onboarding, list add and
   remove, popup, and the dashboard bundle (no heavy libraries).
 
-- [ ] **20. Owner review round 10** (2026-12-01). Direct fixes first, then
+- [x] **20. Owner review round 10** (2026-12-01). Direct fixes first, then
       mockups for the four visual changes before building them.
 
-  - [ ] Theme button: the moon is a thin outline; draw it as a solid
+  - [x] Theme button: the moon is a thin outline; draw it as a solid
         crescent so it weighs the same as the sun.
-  - [ ] New tab: the clock showed "AM" for a moment on load. Before the
+  - [x] New tab: the clock showed "AM" for a moment on load. Before the
         saved setting arrives the clock used the browser's 12-hour default;
         it now keeps the 24-hour default and fades in once the setting loads.
-  - [ ] New tab: the Hide button looked the same in both states. It now
+  - [x] New tab: the Hide button looked the same in both states. It now
         swaps to a crossed-out eye and stays lit while things are hidden.
-  - [ ] Dashboard dock: white edge instead of lilac, like the new tab.
-  - [ ] Invite friends: the Email share button uses Gmail's colours.
-  - [ ] Referral link `//`: fixed in step 19 (`6a8dda2b`); check it again.
-  - [ ] Banned accounts: the user service rejects them with "Your account
+  - [x] Dashboard dock: white edge instead of lilac, like the new tab.
+  - [x] Invite friends: the Email share button uses Gmail's colours.
+  - [x] Referral link `//`: fixed in step 19 (`6a8dda2b`); the harness shows
+        `https://swashapp.io/download?referral_code=…`. A loaded extension
+        must be reloaded from a build made after that commit.
+  - [x] Banned accounts: the user service rejects them with "Your account
         is banned" (or "Your device is banned"). The dashboard catches
         that, keeps showing the UID and wallet from the last saved account
         details (wallet from the local wallet if none), and shows a red
         banner at the top of every page with both values and a link to
         support. The type gains the optional `is_blocked` flag the service
         already sends.
-  - [ ] Mockups, then build: "How the bonus is shared" moved to the top of
-        Invite friends in a clearer form; a livelier Your data four-step
-        diagram; the add fields on Ads and Your data; collected data shown
-        as formatted fields instead of raw JSON.
+  - [x] Owner picks from mockups (ADR 0017), all built: the zoom-in bonus
+        flow first on Invite friends; one example item through the four data
+        steps; an Add pill inside the field with chip lists; collected data
+        as readable fields with a Code tab of styled JSON.
 
 ## Current state
 
@@ -524,8 +526,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish step 20 (round 10): direct fixes, then owner picks from mockups
-   for the bonus card, data diagram, add fields and collected data.
+1. Owner review of step 20 (round 10).
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a

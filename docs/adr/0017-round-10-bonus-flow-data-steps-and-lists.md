@@ -9,8 +9,8 @@
 
 In review round 10 the owner found the bonus card uninteresting and wanted it
 at the top of Invite friends, asked for a livelier Your data diagram, and
-better add fields on Ads and Your data. They chose each design from three or
-two mockups. Banned accounts also had no message at all.
+better add fields on Ads and Your data, and formatted collected data. They
+chose each design from mockups. Banned accounts also had no message at all.
 
 ## Decision
 
@@ -27,6 +27,11 @@ two mockups. Banned accounts also had no message at all.
   says why a value cannot be added. Items are removable chips with a count.
   Sites show without `https://`; no favicons are fetched, so excluded sites
   never reach an icon service.
+- **Collected data.** A waiting item opens on readable fields (what was
+  collected, the profile values sent with it, the time and privacy level);
+  a Code tab shows the exact item as styled JSON with a copy button. The
+  chosen tab is remembered in the page's local storage.
+  `react-json-view-lite` is no longer used and is removed.
 - **Banned accounts.** When the user service refuses an account or device as
   banned, a red banner leads every dashboard page with the UID and wallet
   address and a support link.
