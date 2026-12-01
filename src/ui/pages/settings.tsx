@@ -373,10 +373,10 @@ function BackupDialog() {
         share your private key or saved file with anyone and make sure to store
         it securely offline.
       </p>
-      <div className={"flex gap12 wrap"}>
+      <div className={styles.backupGrid}>
         <BackupOption
           text={"Local file"}
-          icon={<FileIcon className={styles.icon} />}
+          icon={<FileIcon />}
           type={2}
           onClick={() => {
             safeRun(async () => {
@@ -390,14 +390,14 @@ function BackupDialog() {
         />
         <BackupOption
           text={"Dropbox"}
-          icon={<DropboxIcon className={styles.icon} />}
+          icon={<DropboxIcon />}
           type={2}
           loading={loading === "Dropbox"}
           onClick={() => upload(CloudServices.DROPBOX, "Dropbox")}
         />
         <BackupOption
           text={"Google Drive"}
-          icon={<GoogleDriveIcon className={styles.icon} width={27} />}
+          icon={<GoogleDriveIcon />}
           type={2}
           loading={loading === "Google Drive"}
           onClick={() => upload(CloudServices.GOOGLE_DRIVE, "Google Drive")}
@@ -405,7 +405,7 @@ function BackupDialog() {
         <CopyToClipboard text={privateKey}>
           <BackupOption
             text={"Copy private key"}
-            icon={<DragNDropIcon className={styles.icon} />}
+            icon={<DragNDropIcon />}
             type={2}
             onClick={
               privateKey

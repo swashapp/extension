@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
@@ -117,7 +116,7 @@ function LocalFile({
   };
 
   return (
-    <div className={"col-10"}>
+    <>
       <BackupOption text={"Local file"} icon={<FileIcon />} onClick={onClick} />
       <input
         type={"file"}
@@ -125,7 +124,7 @@ function LocalFile({
         style={{ display: "none" }}
         onChange={handleFileChange}
       />
-    </div>
+    </>
   );
 }
 
@@ -233,65 +232,56 @@ export function RestoreMenu({
   onPrivateKey: (privateKey: string) => void;
   onBackupFile: (backup: string) => void;
 }): ReactNode {
+  // Four options in an even two-by-two grid (one column on narrow screens).
   return (
-    <div className={"flex col gap20"}>
-      <div className={clsx("flex gap32", styles.row)}>
-        <div className={"col-10"}>
-          <BackupOption
-            text={"Paste private key"}
-            icon={<DragNDropIcon />}
-            onClick={() =>
-              showPopup({
-                closable: true,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: <PrivateKey onSubmit={onPrivateKey} />,
-              })
-            }
-          />
-        </div>
-        <LocalFile onSelect={onBackupFile} />
-      </div>
-      <div className={clsx("flex gap32", styles.row)}>
-        <div className={"col-10"}>
-          <BackupOption
-            text={"Dropbox"}
-            icon={<DropboxIcon />}
-            onClick={() => {
-              showPopup({
-                closable: true,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: (
-                  <CloudFile
-                    cloud={CloudServices.DROPBOX}
-                    onSelect={onBackupFile}
-                  />
-                ),
-              });
-            }}
-          />
-        </div>
-        <div className={"col-10"}>
-          <BackupOption
-            text={"Google Drive"}
-            icon={<GoogleDriveIcon width={27} />}
-            onClick={() => {
-              showPopup({
-                closable: true,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: (
-                  <CloudFile
-                    cloud={CloudServices.GOOGLE_DRIVE}
-                    onSelect={onBackupFile}
-                  />
-                ),
-              });
-            }}
-          />
-        </div>
-      </div>
+    <div className={styles.grid}>
+      <BackupOption
+        text={"Paste private key"}
+        icon={<DragNDropIcon />}
+        onClick={() =>
+          showPopup({
+            closable: true,
+            closeOnBackDropClick: true,
+            size: "custom",
+            content: <PrivateKey onSubmit={onPrivateKey} />,
+          })
+        }
+      />
+      <LocalFile onSelect={onBackupFile} />
+      <BackupOption
+        text={"Dropbox"}
+        icon={<DropboxIcon />}
+        onClick={() => {
+          showPopup({
+            closable: true,
+            closeOnBackDropClick: true,
+            size: "custom",
+            content: (
+              <CloudFile
+                cloud={CloudServices.DROPBOX}
+                onSelect={onBackupFile}
+              />
+            ),
+          });
+        }}
+      />
+      <BackupOption
+        text={"Google Drive"}
+        icon={<GoogleDriveIcon />}
+        onClick={() => {
+          showPopup({
+            closable: true,
+            closeOnBackDropClick: true,
+            size: "custom",
+            content: (
+              <CloudFile
+                cloud={CloudServices.GOOGLE_DRIVE}
+                onSelect={onBackupFile}
+              />
+            ),
+          });
+        }}
+      />
     </div>
   );
 }
