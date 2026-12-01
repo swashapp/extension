@@ -1,5 +1,10 @@
 import { MouseEvent, useCallback, useEffect, useRef } from "react";
-import { Id, ToastContainer as TContainer, toast } from "react-toastify";
+import {
+  cssTransition,
+  Id,
+  ToastContainer as TContainer,
+  toast,
+} from "react-toastify";
 import { injectStyle } from "react-toastify/dist/inject-style";
 
 import styles from "./toast-container.module.css";
@@ -22,6 +27,13 @@ function CloseButton({
     </button>
   );
 }
+
+// A quick slide and fade instead of the default bounce. The transition plays
+// a toast's timer when it has entered, so the order is set again after it.
+const Quick = cssTransition({
+  enter: styles.enter,
+  exit: styles.exit,
+});
 
 // Toasts stack into one deck, newest in front (ADR 0021). Only the front
 // toast runs its
@@ -81,6 +93,7 @@ export function ToastContainer() {
         autoClose={10000}
         closeButton={CloseButton}
         icon={false}
+        transition={Quick}
         // Stacked mode puts the newest toast in front; newestOnTop would
         // reverse that and leave the running toast hidden behind.
         stacked

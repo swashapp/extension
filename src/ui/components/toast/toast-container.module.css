@@ -58,7 +58,10 @@
 
 /* Collapsed toasts behind the front one take its height (set in
    toast-container.tsx), so only an even sliver of each shows. */
-.stack :global(.Toastify__toast--stacked[data-collapsed="true"]) {
+/* Only toasts that are behind: the library leaves the marker on a toast that
+   moves to the front, and the front must keep its own height. */
+.stack
+  :global(.Toastify__toast--stacked[data-collapsed="true"]:not(:last-child)) {
   height: var(--front-h) !important;
   min-height: 0 !important;
 }
@@ -86,4 +89,46 @@
 
 .container :global(.Toastify__progress-bar.Toastify__progress-bar) {
   opacity: 1;
+}
+
+/* Faster stacking than the library's 0.3s. */
+.stack :global(.Toastify__toast--stacked) {
+  transition: transform 200ms var(--ease-standard) !important;
+}
+
+.enter {
+  animation: toast-in 220ms var(--ease-standard) both;
+}
+
+.exit {
+  animation: toast-out 180ms var(--ease-standard) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--y) - 12px), 0) scale(var(--s, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, var(--y), 0) scale(var(--s, 1));
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate3d(1.5rem, var(--y), 0) scale(var(--s, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .exit {
+    animation-duration: 1ms;
+  }
+
+  .stack :global(.Toastify__toast--stacked) {
+    transition: none !important;
+  }
 }
