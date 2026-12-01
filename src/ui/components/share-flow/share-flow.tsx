@@ -1,4 +1,5 @@
-import { ReactNode } from "react";
+import clsx from "clsx";
+import { CSSProperties, ReactNode } from "react";
 
 import styles from "./share-flow.module.css";
 
@@ -13,59 +14,105 @@ function money(value: number): string {
   return `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
 }
 
-// How a referral bonus is shared, as three bars that grow in turn; the last
-// one follows `share`, the referrer's percent.
+type Part = { label: string; note: string; weight: number; tone: string };
+
+function Column({ parts }: { parts: Part[] }): ReactNode {
+  return (
+    <div className={styles.column}>
+      {parts
+        .filter((part) => part.weight > 0)
+        .map((part) => (
+          <div
+            key={part.tone}
+            className={clsx(styles.part, part.tone)}
+            style={{ flexGrow: part.weight }}
+          >
+            <b>{part.label}</b>
+            <small>{part.note}</small>
+          </div>
+        ))}
+    </div>
+  );
+}
+
+// The funnel from a column's last slice (`from` percent along) to the whole
+// next column; the shape is a CSS clip-path, so narrow cards can turn it.
+function Funnel({ from }: { from: number }): ReactNode {
+  return (
+    <div
+      className={styles.funnel}
+      style={{ "--from": `${from}%` } as CSSProperties}
+      aria-hidden={true}
+    />
+  );
+}
+
+// How a referral bonus is shared (ADR 0017): three columns, each zooming
+// into the slice the next one splits. The last follows `share`, the
+// referrer's percent.
 export function ShareFlow({ share }: { share: number }): ReactNode {
   const you = (REWARD * share) / 100;
   const keep = EARNED - SWASH;
 
   return (
     <figure className={styles.flow}>
-      <ol className={styles.steps}>
-        <li className={styles.step}>
-          <p className={styles.caption}>
-            Your friend earns <b>{money(EARNED)}</b>
-          </p>
-          <div className={styles.bar}>
-            <span className={styles.friendKeeps} style={{ flexGrow: keep }}>
-              They keep {money(keep)}
-            </span>
-            <span className={styles.swash} style={{ flexGrow: SWASH }}>
-              Swash {money(SWASH)}
-            </span>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.link} aria-hidden={true}>
-            <i />
-          </span>
-          <p className={styles.caption}>
-            A quarter of Swash’s share is the reward: <b>{money(REWARD)}</b>
-          </p>
-          <div className={styles.bar}>
-            <span className={styles.reward}>Referral reward</span>
-          </div>
-        </li>
-        <li className={styles.step}>
-          <span className={styles.link} aria-hidden={true}>
-            <i />
-          </span>
-          <p className={styles.caption}>
-            Shared by your link’s ratio, {share}:{100 - share}
-          </p>
-          <div className={styles.bar}>
-            <span className={styles.you} style={{ flexGrow: share }}>
-              You {money(you)}
-            </span>
-            <span className={styles.friend} style={{ flexGrow: 100 - share }}>
-              Friend {money(REWARD - you)}
-            </span>
-          </div>
-        </li>
-      </ol>
+      <div className={styles.frame}>
+        <div className={styles.zoom}>
+          <Column
+            parts={[
+              {
+                label: `They keep ${money(keep)}`,
+                note: "80% of what your friend earns",
+                weight: 80,
+                tone: styles.keep,
+              },
+              {
+                label: `Swash ${money(SWASH)}`,
+                note: "20%",
+                weight: 20,
+                tone: styles.swash,
+              },
+            ]}
+          />
+          <Funnel from={80} />
+          <Column
+            parts={[
+              {
+                label: `Swash keeps ${money(SWASH - REWARD)}`,
+                note: "75% of Swash’s share",
+                weight: 75,
+                tone: styles.swashKeeps,
+              },
+              {
+                label: `Referral reward ${money(REWARD)}`,
+                note: "25%",
+                weight: 25,
+                tone: styles.reward,
+              },
+            ]}
+          />
+          <Funnel from={75} />
+          <Column
+            parts={[
+              {
+                label: `You ${money(you)}`,
+                note: `your ${share}%`,
+                weight: share,
+                tone: styles.you,
+              },
+              {
+                label: `Your friend ${money(REWARD - you)}`,
+                note: `their ${100 - share}%`,
+                weight: 100 - share,
+                tone: styles.friend,
+              },
+            ]}
+          />
+        </div>
+      </div>
       <figcaption className={"small muted"}>
-        Example amounts from the Swash website. Real rewards depend on what your
-        friends earn.
+        Example amounts from the Swash website when your friend earns{" "}
+        {money(EARNED)}. Real rewards depend on what your friends earn.
       </figcaption>
     </figure>
   );

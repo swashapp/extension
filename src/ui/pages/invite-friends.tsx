@@ -433,6 +433,20 @@ export function InviteFriends(): ReactNode {
 
   return (
     <div className={"board"}>
+      <section
+        className={"surface-card flex col gap16"}
+        aria-labelledby={"invite-flow"}
+      >
+        <div className={"flex col gap8"}>
+          <p className={"eyebrow"}>How the bonus is shared</p>
+          <h2 id={"invite-flow"} className={"card-title"}>
+            From your friend’s earnings to your bonus
+          </h2>
+        </div>
+        <ShareFlow
+          share={preview ?? summary.default_link?.referral_share ?? 50}
+        />
+      </section>
       <div className={"stack span-8"}>
         <section
           className={"surface-card flex col gap16 full-fields"}
@@ -526,17 +540,6 @@ export function InviteFriends(): ReactNode {
           <ReferralLinks
             onDefaultChange={updateSummary}
             onPreview={setPreview}
-          />
-        </section>
-        <section
-          className={"surface-card flex col gap16"}
-          aria-labelledby={"invite-flow"}
-        >
-          <h2 id={"invite-flow"} className={"card-title"}>
-            How the bonus is shared
-          </h2>
-          <ShareFlow
-            share={preview ?? summary.default_link?.referral_share ?? 50}
           />
         </section>
       </div>
