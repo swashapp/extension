@@ -1,6 +1,13 @@
 import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter as Router,
@@ -32,6 +39,10 @@ import { TopBar } from "@/ui/components/top-bar/top-bar";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { SidebarLinks, SidebarMigrationLinks } from "@/ui/data/sidebar-links";
+import {
+  BalanceProvider,
+  useAccountBalance,
+} from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { Onboarding } from "@/ui/pages/onboarding";
 
@@ -59,6 +70,11 @@ function App(): ReactNode {
   const [profileLeft, setProfileLeft] = useState<number>();
   const [banned, setBanned] = useState<BanKind>();
 
+  // `navigate` changes on every page change; keep it in a ref so `update`
+  // (stage and account details) runs once at start, not on each page.
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+
   const update = useCallback(
     async (path?: string) => {
       await safeRun(async () => {
@@ -85,15 +101,21 @@ function App(): ReactNode {
           }
         }
         setStage(stage);
-        if (path) navigate(path);
+        if (path) navigateRef.current(path);
       });
     },
-    [navigate, safeRun],
+    [safeRun],
   );
 
   useEffect(() => {
     update().then();
   }, [update]);
+
+  // The shared balance loads once the app is ready.
+  const { updateBalance } = useAccountBalance();
+  useEffect(() => {
+    if (stage === AppStages.READY) updateBalance();
+  }, [stage, updateBalance]);
 
   useEffect(() => {
     if (stage !== AppStages.READY) return;
@@ -122,6 +144,13 @@ function App(): ReactNode {
     [safeRun],
   );
 
+  // A stable value, so pages that read the context re-render only when one
+  // of these changes.
+  const context = useMemo(
+    () => ({ account, update, active, setActive, profileLeft, refreshProfile }),
+    [account, update, active, setActive, profileLeft, refreshProfile],
+  );
+
   return (
     <div
       className={clsx(
@@ -129,16 +158,7 @@ function App(): ReactNode {
         styles.container,
       )}
     >
-      <DashboardContext.Provider
-        value={{
-          account,
-          update,
-          active,
-          setActive,
-          profileLeft,
-          refreshProfile,
-        }}
-      >
+      <DashboardContext.Provider value={context}>
         {stage === AppStages.ONBOARDING ? (
           <Routes>
             <Route path={DASHBOARD_PATHS.onboarding} element={<Onboarding />} />
@@ -208,8 +228,10 @@ root.render(
   <Router>
     <StyledEngineProvider injectFirst>
       <ThemeProvider>
-        <App />
-        <Popup />
+        <BalanceProvider>
+          <App />
+          <Popup />
+        </BalanceProvider>
         <ToastContainer />
       </ThemeProvider>
     </StyledEngineProvider>
