@@ -51,7 +51,6 @@ import { purgeString } from "@/utils/string.util";
 import { isValidPassword } from "@/utils/validator.util";
 import DragNDropIcon from "~/images/icons/drag-n-drop.svg?react";
 import FileIcon from "~/images/icons/file.svg?react";
-import InfoIcon from "~/images/icons/hexagon-info.svg?react";
 import DropboxIcon from "~/images/icons/logos/dropbox.svg?react";
 import GoogleDriveIcon from "~/images/icons/logos/google-drive.svg?react";
 
@@ -531,11 +530,11 @@ function MergeDialog() {
       </p>
       <div
         className={clsx(
-          "bg-warning flex gap8 align-center round",
+          "bg-warning flex gap8 align-start round",
           styles.warning,
         )}
       >
-        <InfoIcon />
+        <span className={"attn-mark"} aria-hidden={true} />
         <p className={"small"}>
           Please note that in the new version, it is no longer possible to
           create multiple accounts using a single email.

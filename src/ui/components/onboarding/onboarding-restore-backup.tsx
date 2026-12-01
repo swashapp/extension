@@ -9,7 +9,6 @@ import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { closePopup } from "@/ui/components/popup/popup";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
-import InfoIcon from "~/images/icons/hexagon-info.svg?react";
 
 import styles from "./onboarding-restore-backup.module.css";
 
@@ -59,8 +58,8 @@ export function OnboardingRestoreBackup(): ReactNode {
           with one of the options below:
         </p>
       </div>
-      <div className={clsx("flex gap8 align-center", styles.error)}>
-        <InfoIcon />
+      <div className={clsx("flex gap8 align-start", styles.error)}>
+        <span className={"attn-mark"} aria-hidden={true} />
         <p className={"small"}>
           If you had an account before February 13, 2025, please register and
           merge your old account via extension settings.

@@ -2,12 +2,17 @@
   width: min(32rem, calc(100vw - 6rem));
 }
 
+/* Wide enough for a 65-character line, so its text fills the width. */
 .body.wide {
-  width: min(52rem, calc(100vw - 6rem));
+  width: min(42rem, calc(100vw - 6rem));
 }
 
 .body p {
   max-width: 65ch;
+}
+
+.body.wide p {
+  max-width: none;
 }
 
 .footer {

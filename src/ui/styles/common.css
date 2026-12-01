@@ -681,14 +681,19 @@
   font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1;
-  vertical-align: -0.2em;
+  /* Middle alone sits about 2 px under the letters' centre (measured). */
+  vertical-align: middle;
+  position: relative;
+  top: -0.125rem;
 }
 
 .attn-mark::before {
   content: "!";
 }
 
+/* In a row the gap spaces it and the row aligns it to the first line. */
 .flex > .attn-mark {
+  top: 0;
   margin-right: 0;
 }
 

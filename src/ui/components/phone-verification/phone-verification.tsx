@@ -161,7 +161,7 @@ export function PhoneDialog({
       ) : (
         <div
           className={clsx(
-            "bg-danger flex gap8 align-center round",
+            "bg-danger flex gap8 align-start round",
             styles.error,
           )}
         >
