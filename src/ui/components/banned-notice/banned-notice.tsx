@@ -34,9 +34,11 @@ export function BannedNotice({ kind }: { kind: BanKind }): ReactNode {
             : "Your account is banned"}
         </h2>
         <p className={styles.text}>
-          Most of Swash will not work for this {kind}. If you think this is a
-          mistake, contact support and include your UID from the top of the
-          page.
+          {kind === "device"
+            ? "Swash has blocked this device, so most of Swash won’t work on it."
+            : "Swash has blocked this account, so withdrawals and account changes won’t work."}{" "}
+          If you think this is a mistake, contact support with your UID, shown
+          at the top of this page.
         </p>
       </div>
       <Link
