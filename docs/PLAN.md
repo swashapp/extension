@@ -475,29 +475,39 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] "How it works": owner chose the numbered path from three mockups
         ([ADR 0022](adr/0022-data-hint-as-numbered-path.md)).
 
-- [ ] **26. Performance fixes** (2026-12-01). Owner chose all 13 items from
+- [x] **26. Performance fixes** (2026-12-01). Owner chose all 13 items from
       the harness review (dev build, synthetic data).
 
-  - [ ] Your data: drop expired items from the list and stop their timers
+  - [x] Your data: drop expired items from the list and stop their timers
         (3,059 live timers after a 60 s flood).
-  - [ ] Your data: one steady poll every 2 s, paused while the tab is hidden.
-  - [ ] Wallet: the pending step pulse animates a layer's scale and opacity,
+  - [x] Your data: one steady poll every 2 s, paused while the tab is hidden.
+  - [x] Wallet: the pending step pulse animates a layer's scale and opacity,
         not a box shadow (about 7% main thread at idle).
-  - [ ] Your data: countdown rings update once a second without a restarted
+  - [x] Your data: countdown rings update once a second without a restarted
         transition (about 5% main thread).
-  - [ ] Dashboard: load stage and account details once, not on every page
+  - [x] Dashboard: load stage and account details once, not on every page
         change.
-  - [ ] Balance: one shared request per dashboard instead of one per user.
-  - [ ] Toasts: at most 3 at a time.
-  - [ ] Bundle: load dashboard pages and onboarding on demand; keep
+  - [x] Balance: one shared request per dashboard instead of one per user.
+  - [x] Toasts: at most 3 at a time.
+  - [x] Bundle: load dashboard pages and onboarding on demand; keep
         cron-parser out of the UI.
-  - [ ] Popup: only the balance figure re-renders while it counts up.
-  - [ ] Memory: repeat the page tour on a production build of the harness.
-  - [ ] Glass dock: measure the blur's scroll cost; lighten it only if it is
+  - [x] Popup: only the balance figure re-renders while it counts up.
+  - [x] Memory: repeat the page tour on a production build of the harness.
+  - [x] Glass dock: measure the blur's scroll cost; lighten it only if it is
         significant.
-  - [ ] New tab: fewer twinkling stars.
-  - [ ] Fonts: bundle Space Grotesk (OFL 1.1, licence file included) instead
+  - [x] New tab: fewer twinkling stars.
+  - [x] Fonts: bundle Space Grotesk (OFL 1.1, licence file included) instead
         of loading it from Google.
+
+  Results (harness, 10 s idle unless noted): Your data flood 3,059 live
+  timers and 3.3 s script per 5 s → 1 timer and 33 ms; Your data idle
+  475 → about 60 ms; Wallet idle 745 → 80 ms; balance requests on Wallet
+  load 3 → 1; page changes no longer refetch stage and account; dashboard
+  entry file 458 → 68 KB (pages 4–32 KB each); onboarding heap 33.8 →
+  9.4 MB (dev build). Production-build page tours: 5.3 MB, then about
+  0.1 MB per tour of ten pages, no leak. Glass blur: no measurable scroll
+  cost here, kept. Also: more space under "How it works" (owner).
+  [ADR 0023](adr/0023-performance-budget-choices.md).
 
 ## Current state
 
@@ -620,8 +630,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish step 26 (performance), then owner review of steps 20 to 26.
-   Previously: owner review of steps 20 to 24 (rounds 10 to 13). Check that the ad
+1. Owner review of steps 20 to 26, then a check in the loaded extension
+   (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
