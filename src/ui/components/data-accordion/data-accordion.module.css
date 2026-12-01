@@ -124,34 +124,41 @@
   transform: rotate(180deg);
 }
 
-/* Time left: a ring that empties, with the minutes and seconds. */
+/* Time left: a pill whose lilac fill drains (ADR 0024). The fill moves by
+   transform, so its one-second steps stay on the compositor. */
 .timer {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
   flex: none;
-  align-items: center;
-  gap: 0.5rem;
+  place-items: center;
+  width: 4.5rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: #d4aeed80;
+  transform-origin: left;
+  transition:
+    transform 1s linear,
+    background-color 300ms var(--ease-standard);
+}
+
+.ending .fill {
+  background: #ff625859;
+}
+
+.time {
+  position: relative;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--color-ink);
-}
-
-.timer svg {
-  width: 1.75rem;
-  height: 1.75rem;
-  transform: rotate(-90deg);
-  fill: none;
-  stroke-width: 4;
-}
-
-.timer circle:first-child {
-  stroke: var(--color-line);
-}
-
-.timer circle:last-child {
-  stroke: var(--color-select-line);
-  stroke-dasharray: 94.25;
-  stroke-linecap: round;
 }
 
 /* The shared remove button shows its hover on the surface colour here. */
@@ -195,7 +202,8 @@
     animation: none;
   }
 
-  .chevron {
+  .chevron,
+  .fill {
     transition: none;
   }
 }

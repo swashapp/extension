@@ -140,17 +140,18 @@ export function DataAccordion({
             <path d={"M6 9l6 6 6-6"} />
           </svg>
         </button>
-        <span className={styles.timer} title={"Time left before it is sent"}>
-          <svg viewBox={"0 0 36 36"} aria-hidden={true}>
-            <circle cx={18} cy={18} r={15} />
-            <circle
-              cx={18}
-              cy={18}
-              r={15}
-              style={{ strokeDashoffset: 94.25 * (1 - seconds / total) }}
-            />
-          </svg>
-          <span>
+        {/* A pill that drains as the time runs out; soft red in the last
+            30 s. Only the time shows, so a long list stays quiet. */}
+        <span
+          className={clsx(styles.timer, { [styles.ending]: seconds <= 30 })}
+          title={"Time left before it is sent"}
+        >
+          <i
+            className={styles.fill}
+            style={{ transform: `scaleX(${seconds / total})` }}
+            aria-hidden={true}
+          />
+          <span className={styles.time}>
             <span className={"sr-only"}>Sends in </span>
             {time}
           </span>
