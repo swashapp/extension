@@ -538,6 +538,32 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Help: the version and legal links sit right under the Contact
         Swash card, in its column, instead of under the taller Guides card.
 
+- [ ] **29. Repository cleanup** (2026-12-01, owner request).
+
+  Found with a TypeScript language-service pass from every entry point
+  (background, content and in-page scripts, three pages) plus a reference
+  search of `src` and `manifest`. Methods the in-page SDK or the `earn` site
+  call by name stay, even with no typed reference.
+
+  - [ ] Ten unreachable source files (old icon, icon button, tooltip,
+        numeric section, punched box, text adornment, verification banner
+        items, three enums) and their style files.
+  - [ ] 48 public images nothing references (old icons, logos, misc
+        illustrations, error, warning and 128px inactive app icons).
+  - [ ] Unused exports and methods: `ButtonSizes`, `padWithZero`, seven
+        unused type aliases, `AppCoordinator.unsubscribe`,
+        `PreferenceManager.pauseAd`, `AdsService.getAdHash` (also removes
+        them from the background dispatcher), and the unused static
+        `Logger.info` and `Logger.debug`.
+  - [ ] The unused `@mui/styles` package, the Parcel leftovers `.parcelrc`
+        and `.terserrc` with their `.gitignore` lines, and the empty tracked
+        `.env`.
+
+  Not removed: exports used only in their own file (dropping `export` is
+  churn, not cleanup), `@emotion/*` (MUI needs them), and the lockfile
+  question (next step 4). `yarn.lock` is untracked, so run `yarn install`
+  locally to drop `@mui/styles` from `node_modules`.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
