@@ -1,5 +1,12 @@
 import clsx from "clsx";
-import { ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { helper } from "@/helper";
 import { WEBSITE_URLs } from "@/paths";
@@ -72,7 +79,6 @@ export function Data(): ReactNode {
   const { active, setActive } = useContext(DashboardContext);
 
   const [messages, setMessages] = useState<MessageRecord[]>([]);
-  const [lastMessageId, setLastMessageId] = useState<number>(0);
   const [delay, setDelay] = useState<number>(2);
   const [masks, setMasks] = useState<string[]>([]);
   const [filters, setFilters] = useState<string[]>([]);
@@ -89,26 +95,49 @@ export function Data(): ReactNode {
     [safeRun],
   );
 
-  const loadMessages = useCallback(async () => {
-    await safeRun(async () => {
-      const records = await helper("message").getGreaterThan(lastMessageId);
+  // Expired items are sent by the background; drop them here too, so the
+  // list (and its timers) does not grow while the page stays open.
+  const expireMessage = useCallback((record: MessageRecord) => {
+    setMessages((prevMessages) =>
+      prevMessages.filter((dp) => dp.id !== record.id),
+    );
+  }, []);
 
-      const newMessages = records.filter(
-        ({ id }) => !messages.some((dp) => dp.id === id),
-      );
-
-      if (newMessages.length > 0) {
-        setLastMessageId(newMessages.at(-1)?.id || 0);
-        setMessages((prevMessages) => [...prevMessages, ...newMessages]);
-      }
-    });
-  }, [lastMessageId, messages, safeRun]);
-
+  // One steady poll for new items every 2 s, paused while the tab is hidden.
+  const lastMessageId = useRef<number>(0);
   useEffect(() => {
-    loadMessages();
-    const interval = setInterval(loadMessages, 1000);
-    return () => clearInterval(interval);
-  }, [loadMessages]);
+    let timer: ReturnType<typeof setInterval> | undefined;
+    const load = () =>
+      safeRun(async () => {
+        const records = await helper("message").getGreaterThan(
+          lastMessageId.current,
+        );
+        if (records.length === 0) return;
+        lastMessageId.current = records.at(-1)?.id || lastMessageId.current;
+        setMessages((prevMessages) => {
+          const known = new Set(prevMessages.map(({ id }) => id));
+          const fresh = records.filter(({ id }) => !known.has(id));
+          return fresh.length ? [...prevMessages, ...fresh] : prevMessages;
+        });
+      });
+    const start = () => {
+      if (timer || document.visibilityState === "hidden") return;
+      load();
+      timer = setInterval(load, 2000);
+    };
+    const stop = () => {
+      clearInterval(timer);
+      timer = undefined;
+    };
+    const onVisibility = () =>
+      document.visibilityState === "hidden" ? stop() : start();
+    start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [safeRun]);
 
   useEffect(() => {
     safeRun(async () => {
@@ -185,6 +214,7 @@ export function Data(): ReactNode {
                     item={item}
                     delayMinutes={delay}
                     removeMessage={removeMessage}
+                    onExpire={expireMessage}
                   />
                 ))}
               </ul>

@@ -152,7 +152,6 @@
   stroke: var(--color-select-line);
   stroke-dasharray: 94.25;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear;
 }
 
 /* The shared remove button shows its hover on the surface colour here. */
@@ -196,8 +195,7 @@
     animation: none;
   }
 
-  .chevron,
-  .timer circle:last-child {
+  .chevron {
     transition: none;
   }
 }

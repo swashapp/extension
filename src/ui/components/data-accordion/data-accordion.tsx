@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { StreamCategory } from "@/enums/stream.enum";
 import { MessageRecord } from "@/types/message.type";
@@ -49,13 +49,24 @@ function hostOf(origin?: string): string {
   }
 }
 
-// Seconds left until `end`, ticking once a second.
-function useSecondsLeft(end: number): number {
+// Seconds left until `end`, ticking once a second; the timer stops at zero
+// and `onEnd` runs once.
+function useSecondsLeft(end: number, onEnd: () => void): number {
   const left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
   const [seconds, setSeconds] = useState<number>(left);
+  const ended = useRef(onEnd);
+  ended.current = onEnd;
   useEffect(() => {
-    setSeconds(left());
-    const timer = setInterval(() => setSeconds(left()), 1000);
+    const tick = () => {
+      const next = left();
+      setSeconds(next);
+      if (next <= 0) {
+        clearInterval(timer);
+        ended.current();
+      }
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [end]);
@@ -68,11 +79,14 @@ export function DataAccordion({
   item,
   delayMinutes,
   removeMessage,
+  onExpire,
 }: {
   item: MessageRecord;
   // The send delay preference, in minutes as the Your data page shows it.
   delayMinutes: number;
   removeMessage: (record: MessageRecord) => void;
+  // Runs once when the item's time is up, so the page can drop it.
+  onExpire: (record: MessageRecord) => void;
 }): ReactNode {
   const id = useId();
   const [expanded, setExpanded] = useState<boolean>(false);
@@ -88,7 +102,9 @@ export function DataAccordion({
 
   // The timestamp is in milliseconds (R02).
   const total = Math.max(1, delayMinutes * 60);
-  const seconds = useSecondsLeft(item.timestamp + delayMinutes * 60000);
+  const seconds = useSecondsLeft(item.timestamp + delayMinutes * 60000, () =>
+    onExpire(item),
+  );
   if (seconds <= 0) return null;
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
