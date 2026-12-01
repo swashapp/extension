@@ -43,3 +43,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md)   | Accepted   | Stack toasts, shorten the data hint and size the Wallet ad          |
 | [0022](0022-data-hint-as-numbered-path.md)                   | Accepted   | Show the data hint as a numbered path                               |
 | [0023](0023-performance-budget-choices.md)                   | Accepted   | Load pages on demand, share data and bundle the font                |
+| [0024](0024-waiting-item-draining-pill.md)                   | Accepted   | Show a waiting item's time as a draining pill                       |

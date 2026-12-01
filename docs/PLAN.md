@@ -509,14 +509,15 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   cost here, kept. Also: more space under "How it works" (owner).
   [ADR 0023](adr/0023-performance-budget-choices.md).
 
-- [ ] **27. Owner review round 15** (2026-12-01).
+- [x] **27. Owner review round 15** (2026-12-01).
 
   - [x] Restore backup: option icons were jet black on dark buttons; option
         icons now take the button's text colour (also fixes Account's Backup
         dialog).
   - [x] Restore backup and Account backup: options in an even two-by-two
         grid of same-size buttons (one column on phones).
-  - [ ] Waiting items: a more engaging timer, chosen from mockups.
+  - [x] Waiting items: a draining pill with only the time, soft red in the
+        last 30 s ([ADR 0024](adr/0024-waiting-item-draining-pill.md)).
 
 ## Current state
 

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** [0017](0017-round-10-bonus-flow-data-steps-and-lists.md), data-step styling only
-- **Superseded by:** [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md), data-step layout only
+- **Superseded by:** [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md), data-step layout only; [0024](0024-waiting-item-draining-pill.md), item timer only
 
 ## Context
 
