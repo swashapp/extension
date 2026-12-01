@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** [0013](0013-round-8-controls-and-motion.md), pickers only
-- **Superseded by:** None
+- **Superseded by:** [0017](0017-round-10-bonus-flow-data-steps-and-lists.md), Invite friends bonus card only
 
 ## Context
 
