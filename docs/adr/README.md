@@ -41,3 +41,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0019](0019-your-data-hint-frame-and-waiting-items.md)       | Accepted   | Frame the data steps as a hint and restyle waiting items            |
 | [0020](0020-onboarding-uses-the-dashboard-width.md)          | Accepted   | Give onboarding the dashboard's width                               |
 | [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md)   | Accepted   | Stack toasts, shorten the data hint and size the Wallet ad          |
+| [0022](0022-data-hint-as-numbered-path.md)                   | Accepted   | Show the data hint as a numbered path                               |

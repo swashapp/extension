@@ -464,6 +464,17 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         zone leaves the slot empty.
   - [x] New tab: a press outside Customize closes it; the button toggles it.
 
+- [x] **25. Toast and hint fixes** (2026-12-01).
+
+  - [x] Stacked toasts: `newestOnTop` showed the oldest toast in front while
+        the hidden newest one ran; it is off, so the running toast is in
+        front. A promoted toast kept the library's collapsed marker and was
+        clipped, spilling its timer bar; the height match now applies only
+        to toasts behind. The timer is an inset rounded bar; entry is a
+        220ms slide and fade instead of the bounce.
+  - [x] "How it works": owner chose the numbered path from three mockups
+        ([ADR 0022](adr/0022-data-hint-as-numbered-path.md)).
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
