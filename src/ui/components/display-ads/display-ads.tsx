@@ -24,7 +24,8 @@ export function DisplayAds({
   useEffect(() => {
     safeRun(async () => {
       const { uuid } = await helper("ads").getAdSlot(width, height);
-      setUuid(uuid);
+      // No zone of this size: show nothing instead of a lasting spinner.
+      setUuid(uuid ?? "");
     });
   }, [height, safeRun, width]);
 

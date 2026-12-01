@@ -15,7 +15,6 @@
 
 .frame {
   flex: none;
-  width: 320px;
   transform-origin: top center;
 }
 

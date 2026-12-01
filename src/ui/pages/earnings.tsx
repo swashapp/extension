@@ -489,6 +489,9 @@ export function Earnings(): ReactNode {
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<WithdrawInfoRes>();
   const [ongoing, setOngoing] = useState<OngoingWithdrawRes>();
+  // Whether the latest withdrawal has been asked for once; the ad's size
+  // waits for it, so it does not swap after the page shows.
+  const [ongoingChecked, setOngoingChecked] = useState<boolean>(false);
   const [forcePolling, setForcePolling] = useState<boolean>(false);
   const [countries, setCountries] = useState<SelectItem[]>([]);
   const [country, setCountry] = useState<string>("");
@@ -541,18 +544,21 @@ export function Earnings(): ReactNode {
     };
 
     const pollOngoing = async () => {
-      await safeRun(async () => {
-        const ongoingData = await helper("payment").getOngoingPayment();
-        setOngoing(ongoingData);
+      await safeRun(
+        async () => {
+          const ongoingData = await helper("payment").getOngoingPayment();
+          setOngoing(ongoingData);
 
-        const interval =
-          isActive(ongoingData, info) || forcePolling ? 10000 : 300000;
+          const interval =
+            isActive(ongoingData, info) || forcePolling ? 10000 : 300000;
 
-        if (!isActive(ongoingData, info) && forcePolling)
-          setForcePolling(false);
+          if (!isActive(ongoingData, info) && forcePolling)
+            setForcePolling(false);
 
-        timer = setTimeout(pollOngoing, interval);
-      });
+          timer = setTimeout(pollOngoing, interval);
+        },
+        { finally: () => setOngoingChecked(true) },
+      );
     };
 
     pollOngoing();
@@ -931,7 +937,12 @@ export function Earnings(): ReactNode {
             </div>
           </section>
         ) : null}
-        <PageAd />
+        {/* No latest withdrawal leaves room for the larger ad. */}
+        {ongoingChecked ? (
+          <PageAd
+            size={ongoing && info?.withdrawStates ? "banner" : "rectangle"}
+          />
+        ) : null}
       </div>
       <section
         className={"surface-card span-8"}
