@@ -159,6 +159,11 @@
   max-width: 28rem;
 }
 
+/* On the wide About you step the note lines up with the wider form. */
+.footer.wide {
+  max-width: 44rem;
+}
+
 .footer a {
   color: inherit;
   text-decoration: underline;
@@ -167,8 +172,10 @@
 
 /* Phone: the panel becomes a coloured band above the step. */
 @media only screen and (max-width: 47.99rem) {
+  /* The band keeps its height; leftover height goes to the step. */
   .layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
   }
 
   .panel {

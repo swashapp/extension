@@ -389,7 +389,11 @@ export function Onboarding(): ReactNode {
               </div>
             ))}
           </MultiPageView>
-          <p className={clsx("small muted", styles.footer)}>
+          <p
+            className={clsx("small muted", styles.footer, {
+              [styles.wide]: pages[page] === OnboardingPages.ABOUT_YOU,
+            })}
+          >
             This site is protected by reCAPTCHA and the{" "}
             <a href={WEBSITE_URLs.privacy} target={"_blank"} rel={"noreferrer"}>
               Swash Privacy Policy

@@ -9,7 +9,7 @@ export function OnboardingVerifyCode(): ReactNode {
 
   return (
     <VerifyCode
-      className={""}
+      page
       text={email}
       nextButtonText={"Submit"}
       onBack={() => back()}

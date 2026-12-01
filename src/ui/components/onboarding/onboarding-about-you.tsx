@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { ReactNode, useContext } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
@@ -5,6 +6,8 @@ import { Button } from "@/ui/components/button/button";
 import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { ProfileQuestions } from "@/ui/components/profile-questions/profile-questions";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
+
+import styles from "./onboarding-about-you.module.css";
 
 // A skippable step: the seven profile questions, asked once after sign-up.
 // The wording is a draft for the owner to review.
@@ -21,7 +24,7 @@ export function OnboardingAboutYou(): ReactNode {
     >
       <ProfileQuestions
         footer={({ save, saving, complete }) => (
-          <div className={"flex row align-center justify-between gap12 wrap"}>
+          <div className={clsx("flex row align-center gap12", styles.actions)}>
             <Button
               text={"Skip for now"}
               color={ButtonColors.SECONDARY}
