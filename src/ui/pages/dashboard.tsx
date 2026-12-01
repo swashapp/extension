@@ -18,6 +18,11 @@ import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { AccountInfoRes } from "@/types/api/account.type";
+import {
+  BanKind,
+  BannedNotice,
+  banKindOf,
+} from "@/ui/components/banned-notice/banned-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
@@ -52,13 +57,33 @@ function App(): ReactNode {
   const [stage, setStage] = useState<AppStages>(AppStages.INITIAL);
   const [active, setActiveState] = useState<boolean>();
   const [profileLeft, setProfileLeft] = useState<number>();
+  const [banned, setBanned] = useState<BanKind>();
 
   const update = useCallback(
     async (path?: string) => {
       await safeRun(async () => {
         const stage = (await helper("coordinator").get("stage")) as AppStages;
-        if (stage === AppStages.READY)
-          setAccount(await helper("user").getAccountDetails());
+        if (stage === AppStages.READY) {
+          try {
+            const details = await helper("user").getAccountDetails();
+            setAccount(details);
+            setBanned(details.is_blocked ? "account" : undefined);
+          } catch (error) {
+            const kind = banKindOf(error);
+            if (!kind) throw error;
+            // The service refuses a banned account, so show the last saved
+            // details; the wallet address is also known locally.
+            const saved = (await helper("cache").getData(
+              "account",
+            )) as Partial<AccountInfoRes>;
+            setAccount({
+              ...InitialAccountInfoRes,
+              ...saved,
+              wallet: saved?.wallet || (await helper("wallet").getAddress()),
+            });
+            setBanned(kind);
+          }
+        }
         setStage(stage);
         if (path) navigate(path);
       });
@@ -126,8 +151,12 @@ function App(): ReactNode {
           <>
             <div className={clsx("flex col border-box", styles.page)}>
               <TopBar key={stage} />
+              {stage === AppStages.READY && banned ? (
+                <BannedNotice kind={banned} account={account} />
+              ) : null}
               {stage === AppStages.READY ? <SectionTitle /> : null}
               {stage === AppStages.READY &&
+              !banned &&
               active === false &&
               location.pathname !== DASHBOARD_PATHS.data ? (
                 <div className={styles.off} role={"status"}>

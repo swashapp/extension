@@ -46,6 +46,8 @@ export type AccountInfoRes = GetVerifiedInfoRes & {
   wallet: string;
   is_verified: boolean;
   is_active: boolean;
+  // Sent by the user service; optional because older cached details lack it.
+  is_blocked?: boolean;
   last_activity: number;
 };
 
