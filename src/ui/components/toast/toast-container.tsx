@@ -97,6 +97,8 @@ export function ToastContainer() {
         // Stacked mode puts the newest toast in front; newestOnTop would
         // reverse that and leave the running toast hidden behind.
         stacked
+        // At most three at a time; more wait their turn.
+        limit={3}
         pauseOnHover
         pauseOnFocusLoss={false}
       />
