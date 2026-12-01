@@ -549,8 +549,9 @@ function App(): ReactNode {
             type={"button"}
             className={styles.customize}
             aria-expanded={customizing}
+            data-customize-toggle={""}
             onClick={() => {
-              setCustomizing(true);
+              setCustomizing((open) => !open);
             }}
           >
             <svg viewBox={"0 0 24 24"} aria-hidden={true}>
@@ -573,6 +574,9 @@ function App(): ReactNode {
           >
             <input
               type={"search"}
+              // Chrome keeps the cursor in the address bar for a new tab;
+              // the field takes it as soon as the page has focus.
+              autoFocus
               id={searchEngine?.params || "q"}
               name={searchEngine?.params || "q"}
               autoComplete={"off"}

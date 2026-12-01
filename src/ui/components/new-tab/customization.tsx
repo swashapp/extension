@@ -94,8 +94,26 @@ export function CustomizePanel({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
+    // A press outside the panel closes it, except inside a dialog or menu
+    // the panel opened (they render outside it).
+    const onPress = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target || ref.current?.contains(target)) return;
+      // The Customize button toggles the panel itself.
+      if (
+        target.closest(
+          '[role="dialog"], [role="presentation"], [data-customize-toggle]',
+        )
+      )
+        return;
+      onClose();
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPress);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPress);
+    };
   }, [onClose]);
 
   const kinds = [
