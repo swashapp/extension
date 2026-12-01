@@ -122,12 +122,16 @@
    (light) or dims (dark) whatever is behind, so labels stay readable over
    bright cards. */
 .container {
-  background: #ffffff8c;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
-  backdrop-filter: blur(24px) saturate(180%) brightness(1.08);
+  /* Thinner at the top, so more of the page shows through, and the earlier
+     tint behind the labels, which keeps them at 4.5:1 or more over bright
+     cards (measured with the harness glass check). */
+  background: linear-gradient(180deg, #ffffff47 0%, #ffffff8c 70%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
+  backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
   box-shadow:
     0 16px 40px #1414141f,
-    inset 0 1px 0 #ffffffcc,
+    inset 0 1px 0 #ffffff,
+    inset 0 -1px 0 #ffffff59,
     0 0 0 1px #ffffffcc;
 }
 
@@ -141,12 +145,13 @@
 }
 
 [data-theme="dark"] .container {
-  background: #2626267a;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
-  backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
+  background: linear-gradient(180deg, #3a3a3a5c 0%, #1a1a1a40 100%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
+  backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   box-shadow:
     0 16px 40px #00000099,
-    inset 0 1px 0 #ffffff26,
+    inset 0 1px 0 #ffffff40,
+    inset 0 -1px 0 #ffffff14,
     0 0 0 1px #ffffff52;
 }
 

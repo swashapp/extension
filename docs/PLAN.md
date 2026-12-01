@@ -518,6 +518,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         grid of same-size buttons (one column on phones).
   - [x] Waiting items: a draining pill with only the time, soft red in the
         last 30 s ([ADR 0024](adr/0024-waiting-item-draining-pill.md)).
+  - [x] Dashboard dock glassier in both themes: a tint that thins towards
+        the top, a top and bottom highlight, a 20px blur. Worst label
+        contrast over real pages 4.54:1 (was 5.32:1); a thinner tint fell
+        to 2.27:1 and was rejected.
 
 ## Current state
 
