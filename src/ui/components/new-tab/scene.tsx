@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { CSSProperties, ReactNode } from "react";
 
 import styles from "./scene.module.css";
@@ -130,7 +131,9 @@ export function Scene({ now, dark }: { now: Date; dark: boolean }): ReactNode {
         ? STARS.map((star, i) => (
             <span
               key={i}
-              className={styles.star}
+              className={clsx(styles.star, {
+                [styles.twinkle]: i % 3 === 0,
+              })}
               style={{
                 left: `${star.x}%`,
                 top: `${star.y}%`,

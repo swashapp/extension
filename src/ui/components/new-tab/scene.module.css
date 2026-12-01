@@ -45,6 +45,10 @@
   position: absolute;
   border-radius: 50%;
   background: #ffffff;
+}
+
+/* One star in three twinkles; the rest stay still (20 animations, not 60). */
+.twinkle {
   animation: twinkle 4s ease-in-out infinite;
 }
 
@@ -65,7 +69,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .star,
+  .twinkle,
   .clouds {
     animation: none;
   }
