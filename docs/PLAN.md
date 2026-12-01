@@ -438,13 +438,13 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] New tab: shortcut names follow the glass ink, not the dark theme's
         link colour (pale on a light dock after the lighter dark scene).
 
-- [ ] **22. Owner review round 12** (2026-12-01).
+- [x] **22. Owner review round 12** (2026-12-01).
 
-  - [ ] Invite friends: fade the funnels further.
-  - [ ] Your data: make the four-step diagram read as an explanation, not
+  - [x] Invite friends: fade the funnels further.
+  - [x] Your data: make the four-step diagram read as an explanation, not
         controls: a "How it works" frame with a dashed edge, flat example
         cards marked "Example", and no outline that looks like selection.
-  - [ ] Your data: restyle the waiting items in the new style: a brand-tone
+  - [x] Your data: restyle the waiting items in the new style: a brand-tone
         category tile, the site and module, a countdown ring with the time
         left, the shared remove button and a chevron that opens the data.
 
@@ -569,7 +569,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish step 22 (round 12), then owner review of steps 20 to 22.
+1. Owner review of steps 20 to 22 (rounds 10 to 12).
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
