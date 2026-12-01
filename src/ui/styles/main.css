@@ -1,4 +1,12 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap");
+/* Space Grotesk ships with the extension (SIL OFL 1.1, see
+   public/fonts/OFL.txt), so pages do not fetch it from Google. */
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/SpaceGrotesk-VariableFont_wght.woff2") format("woff2");
+}
 
 :root {
   --color-white: white;
