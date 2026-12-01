@@ -191,6 +191,7 @@
   border: 0;
   border-radius: 1rem;
   background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
   color: var(--color-ink);
   font: inherit;
   cursor: pointer;
@@ -242,6 +243,7 @@
   padding: 0.5rem 0.75rem 0.5rem 1rem;
   border-radius: 1rem;
   background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
 
 .statusText {

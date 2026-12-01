@@ -44,6 +44,9 @@ export function Profile(): ReactNode {
         >
           <div className={"flex col gap12"}>
             <h2 id={"profile-progress"} className={"card-title"}>
+              {done ? null : (
+                <span className={"attn-mark"} aria-hidden={true} />
+              )}
               {done ? "Your profile is complete" : "Finish your profile"}
             </h2>
             <p>

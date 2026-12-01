@@ -13,7 +13,7 @@
   border-radius: 1.75rem;
   overflow-y: auto;
   box-sizing: border-box;
-  background: #ffffffe0;
+  background: var(--glass-light-panel);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   box-shadow:
@@ -34,12 +34,12 @@
 }
 
 [data-theme="dark"] .panel {
-  background: #262626e6;
+  background: var(--glass-dark-panel);
   box-shadow:
-    0 24px 60px #000000a6,
+    0 24px 60px var(--glass-dark-shadow),
     inset 0 1px 0 var(--color-glass-faint),
     0 0 0 1px var(--color-glass-edge);
-  color: #f0f0f0;
+  color: var(--glass-dark-ink);
 
   --color-ink: var(--color-off-white);
   --color-muted: var(--dark-muted);

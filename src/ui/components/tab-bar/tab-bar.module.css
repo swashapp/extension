@@ -127,18 +127,22 @@
   /* Thinner at the top, so more of the page shows through, and the earlier
      tint behind the labels, which keeps them at 4.5:1 or more over bright
      cards (measured with the harness glass check). */
-  background: linear-gradient(180deg, #ffffff47 0%, var(--color-glass) 70%);
+  background: linear-gradient(
+    180deg,
+    var(--glass-light-top) 0%,
+    var(--color-glass) 70%
+  );
   -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
   backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
   box-shadow:
     0 16px 40px var(--color-ink-a12),
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 #ffffff59,
+    inset 0 1px 0 var(--color-white),
+    inset 0 -1px 0 var(--glass-light-lowlight),
     0 0 0 1px var(--color-glass-strong);
 }
 
 .container .item:not(.active) {
-  color: #2b302d;
+  color: var(--glass-light-ink);
 }
 
 .container .item:not(.active):hover {
@@ -147,22 +151,26 @@
 }
 
 [data-theme="dark"] .container {
-  background: linear-gradient(180deg, #3a3a3a5c 0%, #1a1a1a40 100%);
+  background: linear-gradient(
+    180deg,
+    var(--glass-dark-top) 0%,
+    var(--glass-dark-bottom) 100%
+  );
   -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   box-shadow:
     0 16px 40px var(--color-scrim),
-    inset 0 1px 0 #ffffff40,
-    inset 0 -1px 0 #ffffff14,
+    inset 0 1px 0 var(--glass-dark-highlight),
+    inset 0 -1px 0 var(--glass-dark-lowlight),
     0 0 0 1px var(--color-glass-edge);
 }
 
 [data-theme="dark"] .container .item:not(.active) {
-  color: #f0f0f0;
+  color: var(--glass-dark-ink);
 }
 
 [data-theme="dark"] .container .item:not(.active):hover {
-  background: #ffffff1a;
+  background: var(--glass-dark-hover);
   color: var(--color-white);
 }
 
@@ -174,7 +182,7 @@
   }
 
   [data-theme="dark"] .container {
-    background: #3d3d3d;
+    background: var(--glass-dark-solid);
   }
 }
 

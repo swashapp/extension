@@ -620,6 +620,9 @@ export function Settings(): ReactNode {
           <div className={clsx("flex col gap8", styles.phoneText)}>
             <div className={"flex align-center gap12 wrap"}>
               <h2 id={"account-phone"} className={"card-title"}>
+                {account.is_verified ? null : (
+                  <span className={"attn-mark"} aria-hidden={true} />
+                )}
                 Phone verification
               </h2>
               <span className={clsx("chip", styles.onCard)}>

@@ -232,6 +232,9 @@ export function Data(): ReactNode {
           >
             <div className={"card-head"}>
               <h2 id={"data-swash"} className={"card-title"}>
+                {active === false ? (
+                  <span className={"attn-mark"} aria-hidden={true} />
+                ) : null}
                 {active === false ? "Swash is off" : "Swash is on"}
               </h2>
               <div className={"flex align-center gap12"}>

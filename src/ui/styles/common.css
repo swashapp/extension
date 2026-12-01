@@ -58,6 +58,7 @@
   border-radius: var(--border-radius);
   background: var(--color-surface);
   color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
 
 @media only screen and (max-width: 39.99rem) {
@@ -71,6 +72,7 @@
 .surface-card.is-mint {
   background: var(--color-mint);
   color: var(--color-mint-ink);
+  box-shadow: none;
 }
 
 .surface-card.is-attn {
@@ -81,10 +83,12 @@
 
 .surface-card.is-lilac {
   background: var(--color-object-1);
+  box-shadow: none;
 }
 
 .surface-card.is-pink {
   background: var(--color-object-2);
+  box-shadow: none;
 }
 
 /* Coloured cards keep the light theme's ink and controls in both themes, so
@@ -660,6 +664,32 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Needs you: a "!" mark beside soft-yellow notices and cards, so colour is
+   never the only signal (ADR 0027). */
+.attn-mark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-jet-black);
+  color: var(--color-warning-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: -0.2em;
+}
+
+.attn-mark::before {
+  content: "!";
+}
+
+.flex > .attn-mark {
+  margin-right: 0;
 }
 
 /* Notices: needs you (soft-yellow with its edge) and errors (red edge). */

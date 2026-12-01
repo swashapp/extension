@@ -296,7 +296,10 @@ function WithdrawCrypto({
     <div className={clsx("flex col gap24 full-fields", styles.form)}>
       {account.is_verified ? null : (
         <div className={clsx("flex align-center gap16 wrap", styles.notice)}>
-          <p className={"bold"}>Verify your phone to withdraw to crypto.</p>
+          <p className={"bold"}>
+            <span className={"attn-mark"} aria-hidden={true} />
+            Verify your phone to withdraw to crypto.
+          </p>
           <Button
             text={"Verify phone"}
             color={ButtonColors.SECONDARY}
@@ -778,6 +781,7 @@ export function Earnings(): ReactNode {
               className={clsx("chip", {
                 "is-done": finished,
                 "is-failed": !finished && ongoing.isError,
+                "is-neutral": !finished && !ongoing.isError,
               })}
             >
               {finished
@@ -885,6 +889,7 @@ export function Earnings(): ReactNode {
             className={clsx("surface-card is-attn", styles.reminder)}
           >
             <span>
+              <span className={"attn-mark"} aria-hidden={true} />
               <strong>Finish your profile</strong> · {profileLeft} left
             </span>
             <NextIcon
@@ -906,6 +911,7 @@ export function Earnings(): ReactNode {
                 className={clsx("chip", {
                   "is-done": finished,
                   "is-failed": !finished && ongoing.isError,
+                  "is-neutral": !finished && !ongoing.isError,
                 })}
               >
                 {finished

@@ -29,7 +29,7 @@
 }
 
 .error {
-  background: #ffccc9;
+  background: var(--color-danger-soft);
 }
 
 .title {
@@ -58,5 +58,5 @@
 }
 
 .progressError {
-  background: #ffccc9 !important;
+  background: var(--color-danger-soft) !important;
 }

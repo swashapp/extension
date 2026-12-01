@@ -1,9 +1,9 @@
 /* Status colours keep 3:1 against the card in both themes (ADR 0003). */
 .steps {
-  --step-done: #2e7d55;
+  --step-done: var(--color-success-strong);
   --step-done-ink: var(--color-white);
   --step-pending: var(--color-layer);
-  --step-error: #c23a3a;
+  --step-error: var(--color-danger-strong);
   --step-error-ink: var(--color-white);
 
   display: grid;
@@ -131,7 +131,7 @@
 
 @container (max-width: 22rem) {
   .text {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 }
 

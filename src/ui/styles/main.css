@@ -56,6 +56,26 @@
   --color-ink-a18: #1414142e;
   --color-ink-a20: #14141433;
   --color-scrim: #00000099;
+  /* Glass for the bottom bar, the new tab and its panel (ADR 0009). Values
+     are tuned for label contrast over real pages; change them only with a
+     contrast check. */
+  --glass-light-top: #ffffff47;
+  --glass-light-lowlight: #ffffff59;
+  --glass-light-panel: #ffffffe0;
+  --glass-light-hover: #ffffff2e;
+  --glass-light-ink: #2b302d;
+  --glass-dark-top: #3a3a3a5c;
+  --glass-dark-bottom: #1a1a1a40;
+  --glass-dark-solid: #3d3d3d;
+  --glass-dark-field: #2626267a;
+  --glass-dark-panel: #262626e6;
+  --glass-dark-highlight: #ffffff40;
+  --glass-dark-lowlight: #ffffff14;
+  --glass-dark-hover: #ffffff1a;
+  --glass-dark-shadow: #000000a6;
+  --glass-dark-ink: #f0f0f0;
+  /* Card edge: none in light; a faint light line in dark (ADR 0027). */
+  --color-card-edge: transparent;
 
   /* Semantic roles from the website design system (light). See [data-theme="dark"]. */
   --color-canvas: var(--color-lightest-grey);
@@ -101,6 +121,10 @@
   --color-danger-ink: #7c2831;
   --color-danger-surface: #ffe0df;
   --color-danger-ink-strong: #7c2831;
+  /* Stronger status marks: withdrawal steps and toast icons. */
+  --color-success-strong: #2e7d55;
+  --color-danger-strong: #c23a3a;
+  --color-danger-soft: #ffccc9;
   /* Errors keep a red edge so they never read as a pink object card. */
   --color-danger-line: var(--color-red);
   /* Favourite heart, on a white backing in both themes. */
@@ -348,8 +372,9 @@ hr {
   --color-switch-on: var(--dark-action);
   --color-switch-thumb: var(--color-jet-black);
   --color-focus: var(--dark-action);
+  --color-card-edge: #ffffff1a;
   --shadow-float: 0 12px 32px #00000040;
-  --color-danger-ink: #ffccc9;
+  --color-danger-ink: var(--color-danger-soft);
 }
 
 [data-theme="dark"] body {

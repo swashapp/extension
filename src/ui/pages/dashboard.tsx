@@ -208,6 +208,7 @@ function App(): ReactNode {
               active === false &&
               location.pathname !== DASHBOARD_PATHS.data ? (
                 <div className={styles.off} role={"status"}>
+                  <span className={"attn-mark"} aria-hidden={true} />
                   <strong>Swash is off.</strong> Nothing is collected and you
                   earn nothing.{" "}
                   <Link to={DASHBOARD_PATHS.data} className={"inline-link"}>

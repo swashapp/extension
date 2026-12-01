@@ -46,3 +46,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0024](0024-waiting-item-draining-pill.md)                   | Accepted   | Show a waiting item's time as a draining pill                       |
 | [0025](0025-bonus-chart-split-ribbons.md)                    | Accepted   | Join the bonus chart with split ribbons                             |
 | [0026](0026-one-job-per-colour.md)                           | Accepted   | Give each colour one job                                            |
+| [0027](0027-colour-follow-ups.md)                            | Accepted   | Mark attention, edge dark cards and derive the night sky            |

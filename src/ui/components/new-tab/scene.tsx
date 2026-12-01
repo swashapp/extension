@@ -9,27 +9,73 @@ import styles from "./scene.module.css";
 
 type Rgb = [number, number, number];
 
-// Colours at key minutes of the day: sky top, sky bottom, near hill, far hill.
-const KEYS: { at: number; sky: [string, string]; hills: [string, string] }[] = [
-  { at: 0, sky: ["#141026", "#2a2140"], hills: ["#211a38", "#2e2547"] },
-  { at: 330, sky: ["#2a2140", "#6b4f8a"], hills: ["#2c2442", "#3a2f55"] },
-  { at: 390, sky: ["#d4aeed", "#fbd38a"], hills: ["#7fb8a0", "#a7cdb4"] },
-  { at: 480, sky: ["#9fdcc4", "#e9f7ef"], hills: ["#7fcfa9", "#b5e8d0"] },
-  { at: 780, sky: ["#8fd3e0", "#f0f2a2"], hills: ["#8ccf9f", "#c3e6b0"] },
-  { at: 1020, sky: ["#f6c77a", "#fbe159"], hills: ["#9fbf7f", "#d3d690"] },
-  { at: 1110, sky: ["#8a5fa8", "#f2a27a"], hills: ["#7c6596", "#a689b8"] },
-  { at: 1200, sky: ["#3d2a52", "#6b4f8a"], hills: ["#2f2643", "#3d3257"] },
-  { at: 1290, sky: ["#1a1530", "#2a2140"], hills: ["#211a38", "#2e2547"] },
-  { at: 1440, sky: ["#141026", "#2a2140"], hills: ["#211a38", "#2e2547"] },
-];
-
-const SUNRISE = 360;
-const SUNSET = 1110;
-
 function hex(value: string): Rgb {
   const n = parseInt(value.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
+
+// Night and dusk come from main's palette (ADR 0027): its deeper purple
+// shaded toward black for the night sky and hills, its lilac for dawn and the
+// dusk hills, and pink, orange and yellow for the warm horizon. Day keys keep
+// the mint-family greens of the original scene.
+const PURPLE = "#d4aeed";
+const DEEP_PURPLE = "#cc88f9";
+const PINK = "#ffc5c5";
+const ORANGE = "#ffd1a6";
+const YELLOW = "#fbe159";
+
+// Scale a colour toward black (k = 1 keeps it), or blend two colours.
+function shade(value: string, k: number): string {
+  const [r, g, b] = hex(value).map((v) => Math.round(v * k));
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function blend(a: string, b: string, t: number): string {
+  const [x, y] = [hex(a), hex(b)];
+  const c = x.map((v, i) => Math.round(v + (y[i] - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const NIGHT = {
+  sky: [shade(DEEP_PURPLE, 0.12), shade(DEEP_PURPLE, 0.22)] as [string, string],
+  hills: [shade(DEEP_PURPLE, 0.17), shade(DEEP_PURPLE, 0.22)] as [
+    string,
+    string,
+  ],
+};
+
+// Colours at key minutes of the day: sky top, sky bottom, near hill, far hill.
+const KEYS: { at: number; sky: [string, string]; hills: [string, string] }[] = [
+  { at: 0, ...NIGHT },
+  {
+    at: 330,
+    sky: [shade(DEEP_PURPLE, 0.22), shade(DEEP_PURPLE, 0.55)],
+    hills: [shade(DEEP_PURPLE, 0.21), shade(DEEP_PURPLE, 0.27)],
+  },
+  {
+    at: 390,
+    sky: [PURPLE, blend(PINK, YELLOW, 0.5)],
+    hills: ["#7fb8a0", "#a7cdb4"],
+  },
+  { at: 480, sky: ["#9fdcc4", "#e9f7ef"], hills: ["#7fcfa9", "#b5e8d0"] },
+  { at: 780, sky: ["#8fd3e0", "#f0f2a2"], hills: ["#8ccf9f", "#c3e6b0"] },
+  { at: 1020, sky: ["#f6c77a", YELLOW], hills: ["#9fbf7f", "#d3d690"] },
+  {
+    at: 1110,
+    sky: [shade(DEEP_PURPLE, 0.6), shade(blend(PINK, ORANGE, 0.6), 0.95)],
+    hills: [shade(PURPLE, 0.58), shade(PURPLE, 0.78)],
+  },
+  {
+    at: 1200,
+    sky: [shade(DEEP_PURPLE, 0.32), shade(DEEP_PURPLE, 0.55)],
+    hills: [shade(DEEP_PURPLE, 0.22), shade(DEEP_PURPLE, 0.29)],
+  },
+  { at: 1290, ...NIGHT },
+  { at: 1440, ...NIGHT },
+];
+
+const SUNRISE = 360;
+const SUNSET = 1110;
 
 function mix(a: string, b: string, t: number): string {
   const [x, y] = [hex(a), hex(b)];

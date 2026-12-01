@@ -589,6 +589,23 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         palette colour is written as hex outside `main.css`, the new-tab
         scene, or the background presets.
 
+- [x] **31. Colour follow-ups** (2026-12-02, owner chose items 1 to 6 of
+      the improvement list after step 30;
+      [ADR 0027](adr/0027-colour-follow-ups.md)).
+
+  - [x] Dark cards get a faint edge so they separate from the page.
+  - [x] Every "needs you" notice and card shows an attention icon, not only
+        soft-yellow; a running "Processing" chip is neutral.
+  - [x] Pre-existing accessibility gaps: Facebook share button contrast,
+        13 px withdrawal step labels, and the 21 px "Ask Swash not to share
+        my data" target.
+  - [x] Glass tints of the bottom bar, new tab and popup, and the remaining
+        status values, are named once in `main.css`.
+  - [x] The website design guide records the extension's colour jobs as a
+        product palette (website repository, uncommitted there by its rules).
+  - [x] The new-tab night and dusk sky derive from purple, pink, yellow and
+        charcoal instead of separate purples.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -710,7 +727,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of step 30 on every page in both themes, including the
+1. Finish step 31, then owner review of steps 30 and 31 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
 2. Owner review of steps 20 to 28, then a check in the loaded extension

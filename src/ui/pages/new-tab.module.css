@@ -45,14 +45,14 @@
 
 .page:not(.scene) .glass,
 .scene[data-ink="light"] .glass {
-  background: #2626267a;
+  background: var(--glass-dark-field);
   -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
   box-shadow:
     0 16px 40px var(--color-scrim),
     inset 0 1px 0 var(--color-glass-faint),
     0 0 0 1px var(--color-glass-edge);
-  color: #f0f0f0;
+  color: var(--glass-dark-ink);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -154,7 +154,7 @@
   gap: 0.5rem;
   margin-left: 0.25rem;
   padding: 0 1.125rem 0 0.875rem;
-  background: #ffffff2e;
+  background: var(--glass-light-hover);
   font-size: 0.9375rem;
   letter-spacing: 0.01em;
 }
