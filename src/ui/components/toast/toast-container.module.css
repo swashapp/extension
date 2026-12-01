@@ -7,7 +7,7 @@
   align-items: flex-start !important;
   min-height: 0 !important;
   margin-bottom: 0.75rem !important;
-  padding: 1rem 0.5rem 1.125rem 1rem !important;
+  padding: 1rem 0.5rem 1.5rem 1rem !important;
   border-radius: 1.25rem !important;
   background: var(--color-surface) !important;
   box-shadow:
@@ -54,4 +54,36 @@
   stroke: currentColor;
   stroke-width: 2.25;
   stroke-linecap: round;
+}
+
+/* Collapsed toasts behind the front one take its height (set in
+   toast-container.tsx), so only an even sliver of each shows. */
+.stack :global(.Toastify__toast--stacked[data-collapsed="true"]) {
+  height: var(--front-h) !important;
+  min-height: 0 !important;
+}
+
+/* The timer is a short rounded bar inside the card, clear of its rounded
+   corners, on a faint track. */
+.container :global(.Toastify__progress-bar--wrp) {
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.625rem;
+  width: auto;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.container :global(.Toastify__progress-bar--bg) {
+  background: var(--color-line) !important;
+  opacity: 1 !important;
+}
+
+.container :global(.Toastify__progress-bar) {
+  border-radius: 999px;
+}
+
+.container :global(.Toastify__progress-bar.Toastify__progress-bar) {
+  opacity: 1;
 }

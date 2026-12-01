@@ -14,10 +14,13 @@ new tab, and a larger Wallet ad when there is no withdrawal to show.
 
 ## Decision
 
-- **Toasts.** react-toastify's `stacked` mode with the newest on top. Only the
+- **Toasts.** react-toastify's `stacked` mode, which puts the newest toast in
+  front (`newestOnTop` is off: with it the oldest showed in front). Only the
   top toast runs its timer; the container pauses the others with
   `toast.pause` and plays the next when the top one closes, and re-applies
   this after the entry animation and after hover. `pauseOnFocusLoss` is off.
+  While collapsed, toasts behind take the front toast's height; the timer is a
+  rounded bar inside the card.
 - **Data hint.** "How it works" is one compact row of four steps (icon, title,
   one short line) in the dashed frame; the example cards are gone.
 - **Onboarding.** The theme button sits beside the logo in the brand panel,

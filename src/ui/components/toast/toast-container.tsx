@@ -23,11 +23,32 @@ function CloseButton({
   );
 }
 
-// Toasts stack into one deck (ADR 0021). Only the toast on top runs its
-// timer; the ones under it wait their turn. Timers keep running when the
+// Toasts stack into one deck, newest in front (ADR 0021). Only the front
+// toast runs its
+// timer; the ones behind it wait their turn. Timers keep running when the
 // window loses focus.
 export function ToastContainer() {
   const ids = useRef<Id[]>([]);
+  const deck = useRef<HTMLDivElement>(null);
+
+  // While collapsed, the toasts behind take the front toast's height, so a
+  // taller one never sticks out below it (the library offsets them by a
+  // share of their own height).
+  useEffect(() => {
+    const element = deck.current;
+    if (!element) return;
+    const update = () => {
+      const toasts = element.querySelectorAll<HTMLElement>(
+        '.Toastify__toast[data-in="true"]',
+      );
+      const front = toasts[toasts.length - 1];
+      if (front)
+        element.style.setProperty("--front-h", `${front.offsetHeight}px`);
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(element, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const runTopOnly = useCallback(() => {
     const top = ids.current[ids.current.length - 1];
@@ -44,15 +65,14 @@ export function ToastContainer() {
         ids.current = ids.current.filter((id) => id !== item.id);
       // Once mounted, and again after the entry animation, which restarts a
       // toast's timer when it ends.
-      setTimeout(runTopOnly, 0);
-      setTimeout(runTopOnly, 1000);
+      [0, 300, 1000].forEach((delay) => setTimeout(runTopOnly, delay));
     });
   }, [runTopOnly]);
 
   return (
     // Hovering the deck pauses every toast; leaving it plays them all, so
     // set the order back afterwards.
-    <div onMouseLeave={() => setTimeout(runTopOnly, 50)}>
+    <div ref={deck} onMouseLeave={() => setTimeout(runTopOnly, 50)}>
       <TContainer
         className={styles.stack}
         toastClassName={styles.container}
@@ -61,8 +81,9 @@ export function ToastContainer() {
         autoClose={10000}
         closeButton={CloseButton}
         icon={false}
+        // Stacked mode puts the newest toast in front; newestOnTop would
+        // reverse that and leave the running toast hidden behind.
         stacked
-        newestOnTop
         pauseOnHover
         pauseOnFocusLoss={false}
       />
