@@ -18,14 +18,16 @@ import {
 import { isValidURL } from "@/utils/validator.util";
 import ClockIcon from "~/images/icons/clock.svg?react";
 import CoinsIcon from "~/images/icons/coins.svg?react";
+import RemoveIcon from "~/images/icons/remove.svg?react";
 import SearchIcon from "~/images/icons/search.svg?react";
 import ShieldIcon from "~/images/icons/shield.svg?react";
 
 import styles from "./data.module.css";
 
-// How browsing data moves, in four short steps (ADR 0010). The wording follows
-// src/core: excluded sites are skipped, hidden words are masked, and items wait
-// for the chosen delay before they are sent. Draft copy for owner review.
+// How browsing data moves, in four short steps (ADR 0010, ADR 0017). One
+// example item is shown at each step, so masking and the delay are visible.
+// The wording follows src/core: excluded sites are skipped, hidden words are
+// masked, and items wait for the chosen delay before they are sent.
 function DataFlow({ delay }: { delay: number }): ReactNode {
   const minutes = `${delay} ${delay === 1 ? "minute" : "minutes"}`;
   const steps = [
@@ -34,12 +36,29 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
       icon: <SearchIcon />,
       title: "You browse",
       text: "Swash collects what you search and visit, except on sites you exclude.",
+      sample: (
+        <>
+          <b>google.com</b>
+          <span>flights to lisbon for Alex</span>
+        </>
+      ),
     },
     {
       tone: styles.yellow,
       icon: <ShieldIcon />,
       title: "Hidden words masked",
       text: "Words and numbers you hide are masked before anything is sent.",
+      sample: (
+        <>
+          <b>google.com</b>
+          <span>
+            flights to lisbon for{" "}
+            <span className={styles.masked}>
+              <span>Alex</span>
+            </span>
+          </span>
+        </>
+      ),
     },
     {
       tone: styles.lilac,
@@ -49,32 +68,62 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
         delay > 0
           ? `Each item waits here for ${minutes}, so you can delete it.`
           : "Items are sent right away. Add a delay to check them first.",
+      sample: (
+        <span className={styles.waiting}>
+          <svg className={styles.timer} viewBox={"0 0 36 36"}>
+            <circle cx={18} cy={18} r={15} />
+            <circle cx={18} cy={18} r={15} />
+          </svg>
+          <span className={"flex col"}>
+            <b>google.com</b>
+            <span>{delay > 0 ? `Sends in ${minutes}` : "Sends now"}</span>
+          </span>
+          <RemoveIcon className={styles.bin} />
+        </span>
+      ),
     },
     {
       tone: styles.lime,
       icon: <CoinsIcon />,
       title: "Sent and paid",
       text: "Items join the Swash dataset, and you earn SWASH for them.",
+      sample: (
+        <span className={styles.paid}>
+          <span className={styles.coin} />
+          <b>+ SWASH</b>
+        </span>
+      ),
     },
   ];
 
   return (
-    <ol
-      className={styles.flow}
-      aria-label={"How your data is collected and sent"}
-    >
-      {steps.map((step, index) => (
-        <li key={step.title} className={styles.step}>
-          <span className={clsx(styles.stepIcon, step.tone)} aria-hidden={true}>
-            {step.icon}
-          </span>
-          <p className={"bold"}>
-            {index + 1} · {step.title}
-          </p>
-          <p className={"small muted"}>{step.text}</p>
-        </li>
-      ))}
-    </ol>
+    <div className={styles.flowFrame}>
+      <ol
+        className={styles.flow}
+        aria-label={"How your data is collected and sent"}
+      >
+        {steps.map((step, index) => (
+          <li key={step.title} className={styles.step}>
+            <p className={clsx("bold", styles.stepHead)}>
+              <span
+                className={clsx(styles.stepIcon, step.tone)}
+                aria-hidden={true}
+              >
+                {step.icon}
+              </span>
+              {index + 1} · {step.title}
+            </p>
+            <div
+              className={clsx(styles.sample, { [styles.lime]: index === 3 })}
+              aria-hidden={true}
+            >
+              {step.sample}
+            </div>
+            <p className={"small muted"}>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -246,6 +295,7 @@ export function Data(): ReactNode {
             </p>
             <TextListManagement
               placeholder={"Word or number"}
+              kind={"word"}
               items={masks}
               onAdd={(value: string) => {
                 safeRun(async () => {
