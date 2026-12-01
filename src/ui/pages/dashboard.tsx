@@ -4,6 +4,8 @@ import {
   ReactNode,
   useCallback,
   useEffect,
+  lazy,
+  Suspense,
   useMemo,
   useRef,
   useState,
@@ -19,7 +21,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import { InitialAccountInfoRes } from "@/core/data/initial-cache";
+import { InitialAccountInfoRes } from "@/core/data/initial-account";
 import { AppStages } from "@/enums/app.enum";
 import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
@@ -38,19 +40,29 @@ import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { TopBar } from "@/ui/components/top-bar/top-bar";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { ThemeProvider } from "@/ui/context/theme.context";
-import { SidebarLinks, SidebarMigrationLinks } from "@/ui/data/sidebar-links";
+import {
+  preloadPages,
+  SidebarLinks,
+  SidebarMigrationLinks,
+} from "@/ui/data/sidebar-links";
 import {
   BalanceProvider,
   useAccountBalance,
 } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
-import { Onboarding } from "@/ui/pages/onboarding";
 
 import styles from "./dashboard.module.css";
 
 import "../styles/main.css";
 import "../styles/common.css";
 import "../styles/devices.css";
+
+// Onboarding loads only for people who are signing up or logging in.
+const Onboarding = lazy(() =>
+  import("@/ui/pages/onboarding").then((module) => ({
+    default: module.Onboarding,
+  })),
+);
 
 declare global {
   interface Window {
@@ -111,6 +123,15 @@ function App(): ReactNode {
     update().then();
   }, [update]);
 
+  // Once the first page is up, fetch the other pages' code in idle time.
+  useEffect(() => {
+    if (stage !== AppStages.READY) return;
+    const idle =
+      window.requestIdleCallback ??
+      ((run: () => void) => setTimeout(run, 1500));
+    idle(() => preloadPages());
+  }, [stage]);
+
   // The shared balance loads once the app is ready.
   const { updateBalance } = useAccountBalance();
   useEffect(() => {
@@ -161,7 +182,14 @@ function App(): ReactNode {
       <DashboardContext.Provider value={context}>
         {stage === AppStages.ONBOARDING ? (
           <Routes>
-            <Route path={DASHBOARD_PATHS.onboarding} element={<Onboarding />} />
+            <Route
+              path={DASHBOARD_PATHS.onboarding}
+              element={
+                <Suspense fallback={null}>
+                  <Onboarding />
+                </Suspense>
+              }
+            />
             <Route
               path={"*"}
               element={<Navigate to={DASHBOARD_PATHS.onboarding} replace />}
@@ -191,26 +219,28 @@ function App(): ReactNode {
                 {/* Routes wait for the stage, so an early redirect cannot
                     send an onboarding or upgrade address to Wallet. */}
                 {stage === AppStages.INITIAL ? null : (
-                  <div key={location.pathname} className={"page-enter"}>
-                    <Routes>
-                      {(stage === AppStages.MIGRATING
-                        ? SidebarMigrationLinks
-                        : SidebarLinks
-                      ).map((link) => (
+                  <Suspense fallback={null}>
+                    <div key={location.pathname} className={"page-enter"}>
+                      <Routes>
+                        {(stage === AppStages.MIGRATING
+                          ? SidebarMigrationLinks
+                          : SidebarLinks
+                        ).map((link) => (
+                          <Route
+                            key={link.title}
+                            path={link.route}
+                            element={<link.component />}
+                          />
+                        ))}
                         <Route
-                          key={link.title}
-                          path={link.route}
-                          element={<link.component />}
+                          path={"*"}
+                          element={
+                            <Navigate to={DASHBOARD_PATHS.earnings} replace />
+                          }
                         />
-                      ))}
-                      <Route
-                        path={"*"}
-                        element={
-                          <Navigate to={DASHBOARD_PATHS.earnings} replace />
-                        }
-                      />
-                    </Routes>
-                  </div>
+                      </Routes>
+                    </div>
+                  </Suspense>
                 )}
               </main>
             </div>

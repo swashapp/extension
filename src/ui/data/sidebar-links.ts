@@ -1,23 +1,50 @@
-import { ComponentType } from "react";
+import { ComponentType, lazy } from "react";
 
 import { DASHBOARD_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
-import { Data } from "@/ui/pages/data";
-import { Donation } from "@/ui/pages/donation";
-import { EarnFromAds } from "@/ui/pages/earn-from-ads";
-import { EarnMore } from "@/ui/pages/earn-more";
-import { Earnings } from "@/ui/pages/earnings";
-import { Help } from "@/ui/pages/help";
-import { History } from "@/ui/pages/history";
-import { InviteFriends } from "@/ui/pages/invite-friends";
-import { Profile } from "@/ui/pages/profile";
-import { Settings } from "@/ui/pages/settings";
-import { UpgradeToV3 } from "@/ui/pages/upgrade-to-v3";
 import CoinsIcon from "~/images/icons/coins.svg?react";
 import DonateIcon from "~/images/icons/heart.svg?react";
 import AccountIcon from "~/images/icons/id.svg?react";
 import DataIcon from "~/images/icons/shield.svg?react";
 import WalletIcon from "~/images/icons/wallet.svg?react";
+
+// Each page loads when it is first opened, so opening the dashboard does not
+// download every page's code. `preloadPages` fetches the rest once the first
+// page has shown, so later page changes do not wait.
+const loaders: (() => Promise<unknown>)[] = [];
+
+function page<K extends string>(
+  load: () => Promise<Record<K, ComponentType<Any>>>,
+  name: K,
+): ComponentType<Any> {
+  loaders.push(load);
+  return lazy(() => load().then((module) => ({ default: module[name] })));
+}
+
+export function preloadPages(): void {
+  loaders.forEach((load) => load().catch(() => undefined));
+}
+
+const Data = page(() => import("@/ui/pages/data"), "Data");
+const Donation = page(() => import("@/ui/pages/donation"), "Donation");
+const EarnFromAds = page(
+  () => import("@/ui/pages/earn-from-ads"),
+  "EarnFromAds",
+);
+const EarnMore = page(() => import("@/ui/pages/earn-more"), "EarnMore");
+const Earnings = page(() => import("@/ui/pages/earnings"), "Earnings");
+const Help = page(() => import("@/ui/pages/help"), "Help");
+const History = page(() => import("@/ui/pages/history"), "History");
+const InviteFriends = page(
+  () => import("@/ui/pages/invite-friends"),
+  "InviteFriends",
+);
+const Profile = page(() => import("@/ui/pages/profile"), "Profile");
+const Settings = page(() => import("@/ui/pages/settings"), "Settings");
+const UpgradeToV3 = page(
+  () => import("@/ui/pages/upgrade-to-v3"),
+  "UpgradeToV3",
+);
 
 export interface SidebarLink {
   title: string;

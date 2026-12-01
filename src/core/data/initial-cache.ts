@@ -4,15 +4,9 @@ import { GetIpLocationRes } from "@/types/api/ip.type";
 import { CacheStorage, TimeBasedCache } from "@/types/storage/cache.type";
 import { uuid } from "@/utils/id.util";
 
-export const InitialAccountInfoRes = {
-  email: "",
-  phone: "",
-  user_id: "",
-  wallet: "",
-  is_verified: false,
-  is_active: false,
-  last_activity: 0,
-};
+import { InitialAccountInfoRes } from "./initial-account";
+
+export { InitialAccountInfoRes };
 
 export const InitialAdditionalInfoRes = {
   birth: "",
