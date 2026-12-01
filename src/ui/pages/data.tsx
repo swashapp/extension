@@ -18,16 +18,14 @@ import {
 import { isValidURL } from "@/utils/validator.util";
 import ClockIcon from "~/images/icons/clock.svg?react";
 import CoinsIcon from "~/images/icons/coins.svg?react";
-import RemoveIcon from "~/images/icons/remove.svg?react";
 import SearchIcon from "~/images/icons/search.svg?react";
 import ShieldIcon from "~/images/icons/shield.svg?react";
 
 import styles from "./data.module.css";
 
-// How browsing data moves, in four short steps (ADR 0010, ADR 0017). One
-// example item is shown at each step, so masking and the delay are visible.
-// The wording follows src/core: excluded sites are skipped, hidden words are
-// masked, and items wait for the chosen delay before they are sent.
+// How browsing data moves, as a compact four-step hint (ADR 0010, 0019,
+// 0021). The wording follows src/core: excluded sites are skipped, hidden
+// words are masked, and items wait for the chosen delay before they are sent.
 function DataFlow({ delay }: { delay: number }): ReactNode {
   const minutes = `${delay} ${delay === 1 ? "minute" : "minutes"}`;
   const steps = [
@@ -35,30 +33,13 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
       tone: styles.mint,
       icon: <SearchIcon />,
       title: "You browse",
-      text: "Swash collects what you search and visit, except on sites you exclude.",
-      sample: (
-        <>
-          <b>google.com</b>
-          <span>flights to lisbon for Alex</span>
-        </>
-      ),
+      text: "Except on sites you exclude.",
     },
     {
       tone: styles.yellow,
       icon: <ShieldIcon />,
-      title: "Hidden words masked",
-      text: "Words and numbers you hide are masked before anything is sent.",
-      sample: (
-        <>
-          <b>google.com</b>
-          <span>
-            flights to lisbon for{" "}
-            <span className={styles.masked}>
-              <span>Alex</span>
-            </span>
-          </span>
-        </>
-      ),
+      title: "Words hidden",
+      text: "Your hidden words are masked.",
     },
     {
       tone: styles.lilac,
@@ -66,33 +47,14 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
       title: "You can check",
       text:
         delay > 0
-          ? `Each item waits here for ${minutes}, so you can delete it.`
-          : "Items are sent right away. Add a delay to check them first.",
-      sample: (
-        <span className={styles.waiting}>
-          <svg className={styles.timer} viewBox={"0 0 36 36"}>
-            <circle cx={18} cy={18} r={15} />
-            <circle cx={18} cy={18} r={15} />
-          </svg>
-          <span className={"flex col"}>
-            <b>google.com</b>
-            <span>{delay > 0 ? `Sends in ${minutes}` : "Sends now"}</span>
-          </span>
-          <RemoveIcon className={styles.bin} />
-        </span>
-      ),
+          ? `Waits ${minutes} below, so you can delete it.`
+          : "Sent at once. Add a delay to check first.",
     },
     {
       tone: styles.lime,
       icon: <CoinsIcon />,
       title: "Sent and paid",
-      text: "Items join the Swash dataset, and you earn SWASH for them.",
-      sample: (
-        <span className={styles.paid}>
-          <span className={styles.coin} />
-          <b>+ SWASH</b>
-        </span>
-      ),
+      text: "You earn SWASH for it.",
     },
   ];
 
@@ -104,7 +66,6 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
           <path d={"M12 11v5M12 8h.01"} />
         </svg>
         How it works
-        <span className={styles.flowNote}>Example item, not your data</span>
       </figcaption>
       <ol
         className={styles.flow}
@@ -112,22 +73,18 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
       >
         {steps.map((step, index) => (
           <li key={step.title} className={styles.step}>
-            <p className={clsx("bold", styles.stepHead)}>
-              <span
-                className={clsx(styles.stepIcon, step.tone)}
-                aria-hidden={true}
-              >
-                {step.icon}
-              </span>
-              {index + 1} · {step.title}
-            </p>
-            <div
-              className={clsx(styles.sample, { [styles.lime]: index === 3 })}
+            <span
+              className={clsx(styles.stepIcon, step.tone)}
               aria-hidden={true}
             >
-              {step.sample}
-            </div>
-            <p className={"small muted"}>{step.text}</p>
+              {step.icon}
+            </span>
+            <span className={styles.stepText}>
+              <span className={styles.stepTitle}>
+                {index + 1} · {step.title}
+              </span>
+              <span className={styles.stepNote}>{step.text}</span>
+            </span>
           </li>
         ))}
       </ol>
