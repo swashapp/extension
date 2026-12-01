@@ -451,6 +451,14 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 - [x] **23. Onboarding width** (2026-12-01): owner agreed to cap onboarding at
       the dashboard's width, centred ([ADR 0020](adr/0020-onboarding-uses-the-dashboard-width.md)).
 
+- [ ] **24. Owner review round 13** (2026-12-01).
+
+  - [ ] Onboarding: theme button in the brand panel, beside the logo.
+  - [ ] Toasts: use react-toastify's stacked mode; keep counting when the
+        window loses focus; only the toast on top runs its timer, the ones
+        under it wait.
+  - [ ] New tab: put focus in the search field.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
