@@ -43,50 +43,75 @@ export function Help(): ReactNode {
         </Link>
       ))}
 
-      <section
-        className={"surface-card span-6 flex col gap16"}
-        aria-labelledby={"help-contact"}
-      >
-        <h2 id={"help-contact"} className={"card-title"}>
-          Contact Swash
-        </h2>
-        <p>
-          Can’t find your answer? Submit a support request and someone will get
-          back to you within 48 hours.
-        </p>
-        <div>
-          <Button
-            text={"Send a support request"}
-            color={ButtonColors.PRIMARY}
-            link={{
-              url: SUPPORT_URLS.submitTicket,
-              external: true,
-              newTab: true,
-            }}
-          />
-        </div>
-        {account.wallet ? (
-          <p className={clsx("small muted flex align-center gap4 wrap")}>
-            Add your wallet address to the request:{" "}
-            <span className={styles.wallet}>{purgeString(account.wallet)}</span>
-            <CopyToClipboard text={account.wallet}>
-              <button
-                type={"button"}
-                className={styles.copy}
-                aria-label={"Copy wallet address"}
-                onClick={() =>
-                  toastMessage(
-                    "success",
-                    SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
-                  )
-                }
-              >
-                <CopyIcon aria-hidden={true} />
-              </button>
-            </CopyToClipboard>
+      {/* The version and legal links sit right under the Contact card. */}
+      <div className={clsx("span-6", styles.contactColumn)}>
+        <section
+          className={"surface-card flex col gap16"}
+          aria-labelledby={"help-contact"}
+        >
+          <h2 id={"help-contact"} className={"card-title"}>
+            Contact Swash
+          </h2>
+          <p>
+            Can’t find your answer? Submit a support request and someone will
+            get back to you within 48 hours.
           </p>
-        ) : null}
-      </section>
+          <div>
+            <Button
+              text={"Send a support request"}
+              color={ButtonColors.PRIMARY}
+              link={{
+                url: SUPPORT_URLS.submitTicket,
+                external: true,
+                newTab: true,
+              }}
+            />
+          </div>
+          {account.wallet ? (
+            <p className={clsx("small muted flex align-center gap4 wrap")}>
+              Add your wallet address to the request:{" "}
+              <span className={styles.wallet}>
+                {purgeString(account.wallet)}
+              </span>
+              <CopyToClipboard text={account.wallet}>
+                <button
+                  type={"button"}
+                  className={styles.copy}
+                  aria-label={"Copy wallet address"}
+                  onClick={() =>
+                    toastMessage(
+                      "success",
+                      SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS,
+                    )
+                  }
+                >
+                  <CopyIcon aria-hidden={true} />
+                </button>
+              </CopyToClipboard>
+            </p>
+          ) : null}
+        </section>
+        <p className={clsx("small muted", styles.footline)}>
+          Swash {getAppVersion()} ·{" "}
+          <Link
+            url={WEBSITE_URLs.privacy}
+            external
+            newTab
+            className={"inline-link"}
+          >
+            Privacy Policy
+          </Link>{" "}
+          ·{" "}
+          <Link
+            url={WEBSITE_URLs.terms}
+            external
+            newTab
+            className={"inline-link"}
+          >
+            Terms of Service
+          </Link>
+        </p>
+      </div>
 
       <section
         className={"surface-card span-6 flex col gap8"}
@@ -109,27 +134,6 @@ export function Help(): ReactNode {
           ))}
         </ul>
       </section>
-
-      <p className={clsx("small muted", styles.footline)}>
-        Swash {getAppVersion()} ·{" "}
-        <Link
-          url={WEBSITE_URLs.privacy}
-          external
-          newTab
-          className={"inline-link"}
-        >
-          Privacy Policy
-        </Link>{" "}
-        ·{" "}
-        <Link
-          url={WEBSITE_URLs.terms}
-          external
-          newTab
-          className={"inline-link"}
-        >
-          Terms of Service
-        </Link>
-      </p>
     </div>
   );
 }

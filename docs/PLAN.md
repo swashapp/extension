@@ -523,6 +523,16 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         contrast over real pages 4.54:1 (was 5.32:1); a thinner tint fell
         to 2.27:1 and was rejected.
 
+- [x] **28. Owner review round 16** (2026-12-01).
+
+  - [x] Invite friends: hovering the bonus chart highlights the path to
+        your reward (Swash's 20%, the referral reward, your share); other
+        slices fade and the funnels on the path brighten. Hover only, so
+        touch and keyboard users still see the full chart. On dark cards the
+        other slices fade to grey, since faded pastels turn muddy.
+  - [x] Help: the version and legal links sit right under the Contact
+        Swash card, in its column, instead of under the taller Guides card.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -644,7 +654,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 20 to 26, then a check in the loaded extension
+1. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
 2. Owner review of steps 7 to 12 and the whole redesign on
