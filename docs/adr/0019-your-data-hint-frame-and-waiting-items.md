@@ -26,4 +26,5 @@ old accordion look.
 
 ## Consequences
 
-- The coloured stream icons in `public/images/icons/streams` are unused.
+- The coloured stream icons in `public/images/icons/streams` were unused and
+  are deleted.
