@@ -81,12 +81,14 @@
   background: var(--step-pending);
 }
 
-/* A running step pulses gently. */
+/* A running step pulses gently: an outline ring that grows and fades. Scale and
+   opacity run on the compositor, unlike an animated box shadow, which
+   repainted every frame. */
 .pending .marker::after {
   position: absolute;
   inset: -2px;
+  border: 3px solid var(--step-pending);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 var(--step-pending);
   animation: pulse 1.8s var(--ease-standard) infinite;
   content: "";
 }
@@ -98,11 +100,14 @@
 }
 
 @keyframes pulse {
+  /* Starts just outside the marker's outline, then grows and fades. */
   from {
-    box-shadow: 0 0 0 0 var(--step-pending);
+    opacity: 0.9;
+    transform: scale(1.35);
   }
   to {
-    box-shadow: 0 0 0 10px transparent;
+    opacity: 0;
+    transform: scale(1.9);
   }
 }
 
