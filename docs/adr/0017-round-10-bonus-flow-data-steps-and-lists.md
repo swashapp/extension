@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** [0016](0016-round-9-fields-icons-and-pickers.md), Invite friends bonus card only
-- **Superseded by:** [0019](0019-your-data-hint-frame-and-waiting-items.md), data-step styling only
+- **Superseded by:** [0019](0019-your-data-hint-frame-and-waiting-items.md), data-step styling only; [0025](0025-bonus-chart-split-ribbons.md), bonus chart funnels only
 
 ## Context
 

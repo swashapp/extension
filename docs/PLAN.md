@@ -532,6 +532,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         other slices fade to grey, since faded pastels turn muddy.
   - [x] Invite friends: hovering your friend's slice highlights their path
         instead (Swash's 20%, the referral reward, their share).
+  - [x] Invite friends: split ribbons replace the funnels (owner chose C of
+        three mockups); ribbons join only the straight part of each slice
+        edge ([ADR 0025](adr/0025-bonus-chart-split-ribbons.md)).
   - [x] Help: the version and legal links sit right under the Contact
         Swash card, in its column, instead of under the taller Guides card.
 

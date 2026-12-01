@@ -1,5 +1,5 @@
-/* How a referral bonus is shared (ADR 0017): three columns joined by
-   funnels, each zooming into the slice the next column splits. */
+/* How a referral bonus is shared (ADR 0017, 0025): three columns joined by
+   ribbons, each slice splitting into the slices of the next column. */
 .flow {
   display: flex;
   flex-direction: column;
@@ -12,6 +12,10 @@
 }
 
 .zoom {
+  --ribbon-rest: 0.6;
+  --ribbon-lit: 0.95;
+  --ribbon-faded: 0.15;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4.5rem minmax(0, 1fr) 4.5rem minmax(
       0,
@@ -21,6 +25,7 @@
 }
 
 .column {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -28,11 +33,11 @@
   animation: reveal 520ms var(--ease-standard) backwards;
 }
 
-.column:nth-child(3) {
+.column:nth-child(4) {
   animation-delay: 360ms;
 }
 
-.column:nth-child(5) {
+.column:nth-child(6) {
   animation-delay: 720ms;
 }
 
@@ -89,37 +94,38 @@
   background: var(--color-purple);
 }
 
-/* Funnels fade from the slice's colour toward the next column, so they
-   read as a light beam rather than a solid shape. */
-.funnel {
-  --fade: to right;
-  clip-path: polygon(0 var(--from), 100% 0, 100% 100%, 0 100%);
-  transform-origin: left;
-  animation: funnel-in 520ms var(--ease-standard) backwards;
+/* Ribbons sit in one SVG behind the slices, coloured from source to
+   target. Their opacity carries the hover state. */
+.ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.funnel:nth-child(2) {
-  background: linear-gradient(var(--fade), #fbe15947, #fbe15908);
-  animation-delay: 180ms;
+.ribbon {
+  opacity: var(--ribbon-rest);
+  transition: opacity 200ms var(--ease-standard);
+  animation: ribbon-in 520ms var(--ease-standard) backwards;
 }
 
-.funnel:nth-child(4) {
-  background: linear-gradient(var(--fade), #f0f2a266, #f0f2a20a);
-  animation-delay: 540ms;
+/* On dark cards the pastels glare, so the ribbons sit fainter. */
+[data-theme="dark"] .zoom {
+  --ribbon-rest: 0.42;
+  --ribbon-lit: 0.85;
+  --ribbon-faded: 0.12;
 }
 
-/* On dark cards yellow turns olive, so the beams start fainter. */
-[data-theme="dark"] .funnel:nth-child(2) {
-  background: linear-gradient(var(--fade), #fbe1592e, #fbe15905);
-}
-
-[data-theme="dark"] .funnel:nth-child(4) {
-  background: linear-gradient(var(--fade), #f0f2a238, #f0f2a205);
+@keyframes ribbon-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* Hovering the chart lights the path to your reward: the other slices
-   fade, and a brighter copy of each funnel fades in over it (gradients
-   cannot transition, opacity can). */
+   and ribbons fade, and the ribbons on the path brighten. */
 .zoom:hover .part:not(.path) {
   opacity: 0.35;
 }
@@ -153,36 +159,17 @@
   box-shadow: inset 0 0 0 2px var(--color-ink);
 }
 
-.funnel {
-  position: relative;
+.zoom:hover .ribbon {
+  opacity: var(--ribbon-faded);
 }
 
-.funnel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 200ms var(--ease-standard);
+.zoom:hover .ribbonPath,
+.zoom:has(.friend:hover) .ribbonFriend {
+  opacity: var(--ribbon-lit);
 }
 
-.zoom:hover .funnel::after {
-  opacity: 1;
-}
-
-.funnel:nth-child(2)::after {
-  background: linear-gradient(var(--fade), #fbe159cc, #fbe15940);
-}
-
-.funnel:nth-child(4)::after {
-  background: linear-gradient(var(--fade), #f0f2a2e6, #f0f2a24d);
-}
-
-[data-theme="dark"] .funnel:nth-child(2)::after {
-  background: linear-gradient(var(--fade), #fbe15973, #fbe15914);
-}
-
-[data-theme="dark"] .funnel:nth-child(4)::after {
-  background: linear-gradient(var(--fade), #f0f2a280, #f0f2a214);
+.zoom:has(.friend:hover) .ribbonYou {
+  opacity: var(--ribbon-faded);
 }
 
 /* Each column opens from the left, so the money seems to flow across. */
@@ -196,7 +183,7 @@
 }
 
 /* Narrow cards: the columns become rows, the slice that the next row
-   splits has a fixed width, and the funnels point down from it. */
+   splits has a fixed width, and the ribbons run down from it. */
 @container (max-width: 40rem) {
   .zoom {
     grid-template-columns: minmax(0, 1fr);
@@ -222,33 +209,8 @@
     flex: 0 0 8rem;
   }
 
-  .funnel {
-    --fade: to bottom;
-    clip-path: polygon(calc(100% - 8rem) 0, 100% 0, 100% 100%, 0 100%);
-  }
-
   .column {
     animation-name: reveal-down;
-  }
-
-  .funnel {
-    transform-origin: top;
-    animation-name: funnel-in-down;
-  }
-}
-
-/* The funnel has its own clip-path, so it grows instead of unclipping. */
-@keyframes funnel-in {
-  from {
-    opacity: 0;
-    transform: scaleX(0.2);
-  }
-}
-
-@keyframes funnel-in-down {
-  from {
-    opacity: 0;
-    transform: scaleY(0.2);
   }
 }
 
@@ -263,12 +225,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .column,
-  .funnel {
+  .ribbon {
     animation: none;
   }
 
   .part,
-  .funnel::after {
+  .ribbon {
     transition: none;
   }
 }
