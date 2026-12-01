@@ -86,21 +86,32 @@
   background: var(--color-purple);
 }
 
-/* Solid pastels, so the funnels keep their colour on dark cards. */
+/* Funnels fade from the slice's colour toward the next column, so they
+   read as a light beam rather than a solid shape. */
 .funnel {
+  --fade: to right;
   clip-path: polygon(0 var(--from), 100% 0, 100% 100%, 0 100%);
   transform-origin: left;
   animation: funnel-in 520ms var(--ease-standard) backwards;
 }
 
 .funnel:nth-child(2) {
-  background: #fdf3bd;
+  background: linear-gradient(var(--fade), #fbe15973, #fbe15912);
   animation-delay: 180ms;
 }
 
 .funnel:nth-child(4) {
-  background: #f5f6c1;
+  background: linear-gradient(var(--fade), #f0f2a299, #f0f2a214);
   animation-delay: 540ms;
+}
+
+/* On dark cards yellow turns olive, so the beams start fainter. */
+[data-theme="dark"] .funnel:nth-child(2) {
+  background: linear-gradient(var(--fade), #fbe1594d, #fbe1590d);
+}
+
+[data-theme="dark"] .funnel:nth-child(4) {
+  background: linear-gradient(var(--fade), #f0f2a259, #f0f2a20d);
 }
 
 /* Each column opens from the left, so the money seems to flow across. */
@@ -141,6 +152,7 @@
   }
 
   .funnel {
+    --fade: to bottom;
     clip-path: polygon(calc(100% - 8rem) 0, 100% 0, 100% 100%, 0 100%);
   }
 
