@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** None
-- **Superseded by:** [0013](0013-round-8-controls-and-motion.md), popup
+- **Superseded by:** [0013](0013-round-8-controls-and-motion.md), popup; [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md), toast layout only
   layout only
 
 ## Context

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** [0017](0017-round-10-bonus-flow-data-steps-and-lists.md), data-step styling only
-- **Superseded by:** None
+- **Superseded by:** [0021](0021-stacked-toasts-compact-hints-and-wallet-ad.md), data-step layout only
 
 ## Context
 

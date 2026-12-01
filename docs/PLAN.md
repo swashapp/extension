@@ -451,13 +451,18 @@ accounts, production services, or the onboarding and upgrade flows end to end.
 - [x] **23. Onboarding width** (2026-12-01): owner agreed to cap onboarding at
       the dashboard's width, centred ([ADR 0020](adr/0020-onboarding-uses-the-dashboard-width.md)).
 
-- [ ] **24. Owner review round 13** (2026-12-01).
+- [x] **24. Owner review round 13** (2026-12-01).
 
-  - [ ] Onboarding: theme button in the brand panel, beside the logo.
-  - [ ] Toasts: use react-toastify's stacked mode; keep counting when the
+  - [x] Onboarding: theme button in the brand panel, beside the logo.
+  - [x] Toasts: use react-toastify's stacked mode; keep counting when the
         window loses focus; only the toast on top runs its timer, the ones
         under it wait.
-  - [ ] New tab: put focus in the search field.
+  - [x] New tab: put focus in the search field.
+  - [x] Your data: a compact "How it works" (one row of icon, title and one
+        line per step).
+  - [x] Wallet: a 300×250 ad when there is no latest withdrawal; a missing ad
+        zone leaves the slot empty.
+  - [x] New tab: a press outside Customize closes it; the button toggles it.
 
 ## Current state
 
@@ -580,7 +585,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Owner review of steps 20 to 22 (rounds 10 to 12).
+1. Owner review of steps 20 to 24 (rounds 10 to 13). Check that the ad
+   server has a `300x250` zone for the Wallet ad.
 2. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
