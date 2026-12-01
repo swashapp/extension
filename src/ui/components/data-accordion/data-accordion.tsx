@@ -2,17 +2,16 @@ import { Accordion, AccordionDetails, AccordionSummary } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
-import { defaultStyles, JsonView } from "react-json-view-lite";
 
 import { StreamCategory } from "@/enums/stream.enum";
 import { Any } from "@/types/any.type";
 import { Message, MessageRecord } from "@/types/message.type";
 import { RemoveButton } from "@/ui/components/button/remove";
+import { DataView } from "@/ui/components/data-accordion/data-view";
 import { TimeProgressBar } from "@/ui/components/progress/time-progress";
 import { Logger } from "@/utils/log.util";
 import ExpandIcon from "~/images/icons/arrow-1.svg?react";
 
-import "react-json-view-lite/dist/index.css";
 import styles from "./data-accordion.module.css";
 
 const Icons: Record<StreamCategory, string> = {
@@ -50,7 +49,7 @@ const StyledAccordionSummary = styled(AccordionSummary)(() => ({
 
 const StyledAccordionDetails = styled(AccordionDetails)(() => ({
   margin: 0,
-  padding: 24,
+  padding: "4px 20px 20px",
   overflow: "auto",
 }));
 
@@ -137,15 +136,9 @@ export function DataAccordion({
           </div>
         </StyledAccordionSummary>
         <StyledAccordionDetails>
-          <JsonView
-            data={message}
-            style={{
-              ...defaultStyles,
-              container: styles.content,
-            }}
-            shouldExpandNode={(level) => level < 2}
-            clickToExpandNode
-          />
+          {expanded ? (
+            <DataView message={message} timestamp={item.timestamp} />
+          ) : null}
         </StyledAccordionDetails>
       </StyledAccordion>
     </div>

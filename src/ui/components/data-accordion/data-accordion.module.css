@@ -36,12 +36,6 @@
   margin-top: 16px;
 }
 
-.content pre {
-  font-size: 12px;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 /* Dark theme */
 
 [data-theme="dark"] .summary {
@@ -50,8 +44,4 @@
 
 [data-theme="dark"] .expand path {
   stroke: var(--color-light-grey);
-}
-
-[data-theme="dark"] .content span {
-  color: var(--color-grey);
 }

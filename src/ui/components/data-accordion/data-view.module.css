@@ -1,0 +1,180 @@
+/* A waiting item: readable fields or styled code (ADR 0017). */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+}
+
+.tab {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-standard);
+}
+
+.tab:hover {
+  background: var(--color-layer);
+}
+
+.tab.on {
+  background: var(--color-select);
+  box-shadow: inset 0 0 0 2px var(--color-select-line);
+  color: var(--color-select-ink);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+  animation: view-in 200ms var(--ease-standard) backwards;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.heading {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+}
+
+.fields > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 30%) minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.fields dt {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.fields dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0.3125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.chip span {
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.meta {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* Code: the exact item, in brand colours on a dark panel in both themes. */
+.code {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow: auto;
+  border-radius: 0.75rem;
+  background: #1f1f1f;
+  color: #8f8f8f;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] .code {
+  background: #141414;
+}
+
+/* Global text rules set the brand font on every span; code stays mono. */
+.code,
+.code * {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace !important;
+  font-size: 0.875rem !important;
+}
+
+.key {
+  color: #d4aeed;
+}
+
+.string {
+  color: #b3e8cf;
+}
+
+.number,
+.literal {
+  color: #fbe159;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
