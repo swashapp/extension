@@ -172,6 +172,15 @@
   flex: none;
 }
 
+/* The theme icons are filled shapes (the website's Material icons). */
+.themeIcon svg {
+  stroke: none;
+}
+
+.themeIcon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
 .customizeText {
   white-space: nowrap;
 }
@@ -180,13 +189,6 @@
 .customize:hover,
 .pill:hover {
   background-color: #ffffff26;
-}
-
-/* Hide is on: the button stays lit so its state shows. */
-.icon[aria-pressed="true"],
-.icon[aria-pressed="true"]:hover {
-  background: #ffffffe6;
-  color: var(--color-jet-black);
 }
 
 .pill:focus-visible,
@@ -333,6 +335,11 @@
 }
 
 /* Hover and press change the shadow only, so icons keep their size. */
+/* Names follow the glass, not the dark theme's global link colour. */
+.dock .appLink {
+  color: inherit;
+}
+
 .appLink:hover .fav {
   box-shadow: 0 8px 22px #14141440;
 }
@@ -387,7 +394,7 @@
   font-weight: 600 !important;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: inherit;
+  color: inherit !important;
 }
 
 /* Remove: a small round button on the tile's corner, shown on hover or focus. */

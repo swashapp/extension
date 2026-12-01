@@ -37,7 +37,9 @@ import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
+import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
+import SunIcon from "~/images/icons/sun.svg?react";
 import SwashMark from "~/images/icons/swash.svg?react";
 
 import styles from "./new-tab.module.css";
@@ -59,6 +61,78 @@ const MAX_RETRIES = 5;
 // size than the stored 64 px link (ADR 0012).
 function sharpIcon(logo: string): string {
   return logo.replace(/([?&]sz=)64\b/, "$1128");
+}
+
+// Remote site icons are kept in this page's local storage for a week, so a
+// refresh shows them at once instead of asking the favicon service again.
+const ICONS = "newTabIcons";
+const ICON_TTL = 7 * 24 * 60 * 60 * 1000;
+type IconCache = Record<string, { data: string; at: number }>;
+
+function readIcons(): IconCache {
+  try {
+    return JSON.parse(localStorage.getItem(ICONS) || "{}") as IconCache;
+  } catch {
+    return {};
+  }
+}
+
+function cachedIcon(src: string): string | undefined {
+  if (!/^https?:/.test(src)) return src;
+  const hit = readIcons()[src];
+  return hit && Date.now() - hit.at < ICON_TTL ? hit.data : undefined;
+}
+
+function saveIcon(src: string, data: string) {
+  try {
+    const now = Date.now();
+    const icons = Object.fromEntries(
+      Object.entries(readIcons()).filter(([, hit]) => now - hit.at < ICON_TTL),
+    );
+    icons[src] = { data, at: now };
+    localStorage.setItem(ICONS, JSON.stringify(icons));
+  } catch {
+    // Storage is full or blocked; the icon then loads on each visit.
+  }
+}
+
+function SiteIcon({ src }: { src: string }): ReactNode {
+  const [shown, setShown] = useState<string | undefined>(() => cachedIcon(src));
+
+  useEffect(() => {
+    const hit = cachedIcon(src);
+    if (hit) {
+      setShown(hit);
+      return;
+    }
+    let live = true;
+    fetch(src)
+      .then((response) =>
+        response.ok ? response.blob() : Promise.reject(response.status),
+      )
+      .then(
+        (blob) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          }),
+      )
+      .then((data) => {
+        saveIcon(src, data);
+        if (live) setShown(data);
+      })
+      .catch(() => {
+        // Fall back to a plain image request.
+        if (live) setShown(src);
+      });
+    return () => {
+      live = false;
+    };
+  }, [src]);
+
+  return shown ? <img src={shown} alt={""} /> : null;
 }
 
 // A small JPEG copy of the last photo shown, for the Photo tile in
@@ -175,7 +249,6 @@ function App(): ReactNode {
   const [searchEngine, setSearchEngine] = useState<NewTabSearchEngine>();
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
   const [datetime, setDatetime] = useState<NewTabDateTime>();
-  const [hide, setHide] = useState(false);
   const [customizing, setCustomizing] = useState(false);
   // Which parts show is a per-device choice kept in this page's storage.
   const [show, setShow] = useState<NewTabShow>(() => {
@@ -201,13 +274,26 @@ function App(): ReactNode {
   }, []);
   const [active, setActive] = useState<boolean>();
   const [now, setNow] = useState<Date>(new Date());
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { balance } = useAccountBalance();
 
-  // The scene moves with the clock, once a minute.
+  // The scene moves with the clock, once a minute, and catches up at once
+  // when the tab is shown again (hidden or frozen tabs skip timers).
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000);
-    return () => clearInterval(timer);
+    const tick = () => setNow(new Date());
+    const timer = setInterval(tick, 60000);
+    const onShow = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("focus", tick);
+    window.addEventListener("pageshow", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("focus", tick);
+      window.removeEventListener("pageshow", tick);
+    };
   }, []);
 
   useEffect(() => {
@@ -320,7 +406,7 @@ function App(): ReactNode {
               <li key={`site-${id}`} className={styles.app}>
                 <a href={site.url} className={styles.appLink}>
                   <span className={styles.fav}>
-                    <img src={sharpIcon(site.logo)} alt={""} />
+                    <SiteIcon src={sharpIcon(site.logo)} />
                   </span>
                   <span className={styles.appName}>{site.title}</span>
                 </a>
@@ -445,37 +531,19 @@ function App(): ReactNode {
         <div className={clsx(styles.glass, styles.actions)}>
           <button
             type={"button"}
-            className={styles.icon}
-            aria-label={"Full screen"}
-            onClick={async () => {
-              if (!document.fullscreenElement) {
-                await document.documentElement.requestFullscreen();
-              } else if (document.exitFullscreen) {
-                await document.exitFullscreen();
-              }
-            }}
-          >
-            <svg viewBox={"0 0 24 24"} aria-hidden={true}>
-              <path d={"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
-            </svg>
-          </button>
-          <button
-            type={"button"}
-            className={styles.icon}
+            className={clsx(styles.icon, styles.themeIcon)}
             aria-label={
-              hide ? "Show search and shortcuts" : "Hide search and shortcuts"
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
             }
-            aria-pressed={hide}
-            onClick={() => {
-              setHide(!hide);
-            }}
+            onClick={() => toggleTheme()}
           >
-            {/* An open eye while everything shows, crossed out while hidden. */}
-            <svg viewBox={"0 0 24 24"} aria-hidden={true}>
-              <path d={"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"} />
-              <circle cx={12} cy={12} r={3} />
-              {hide ? <path d={"M4 4l16 16"} /> : null}
-            </svg>
+            {theme === "dark" ? (
+              <SunIcon aria-hidden={true} />
+            ) : (
+              <MoonIcon aria-hidden={true} />
+            )}
           </button>
           <button
             type={"button"}
@@ -495,29 +563,27 @@ function App(): ReactNode {
         </div>
       </header>
 
-      {hide ? null : (
-        <main className={styles.hero}>
-          {show.clock ? <DateTimeDisplay datetime={datetime} /> : null}
-          {show.search ? (
-            <form
-              className={clsx(styles.glass, styles.search)}
-              role={"search"}
-              action={searchEngine?.url}
-            >
-              <input
-                type={"search"}
-                id={searchEngine?.params || "q"}
-                name={searchEngine?.params || "q"}
-                autoComplete={"off"}
-                aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
-                placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
-              />
-            </form>
-          ) : null}
-        </main>
-      )}
+      <main className={styles.hero}>
+        {show.clock ? <DateTimeDisplay datetime={datetime} /> : null}
+        {show.search ? (
+          <form
+            className={clsx(styles.glass, styles.search)}
+            role={"search"}
+            action={searchEngine?.url}
+          >
+            <input
+              type={"search"}
+              id={searchEngine?.params || "q"}
+              name={searchEngine?.params || "q"}
+              autoComplete={"off"}
+              aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
+              placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
+            />
+          </form>
+        ) : null}
+      </main>
 
-      {hide || !show.shortcuts ? null : (
+      {!show.shortcuts ? null : (
         <nav
           className={clsx(styles.glass, styles.dock)}
           aria-label={"Shortcuts"}

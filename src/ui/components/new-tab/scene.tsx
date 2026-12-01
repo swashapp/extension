@@ -57,14 +57,20 @@ export function sceneColours(minute: number, dark: boolean) {
   let bottom = mix(a.sky[1], b.sky[1], t);
   let near = mix(a.hills[0], b.hills[0], t);
   let far = mix(a.hills[1], b.hills[1], t);
-  // The dark theme dims the scene toward charcoal.
+  // The dark theme dims the scene a little toward charcoal; enough to calm
+  // a bright day, not so much that a morning reads as an eclipse.
   if (dark) {
-    const dim = (c: string) => {
+    const dim = (c: string, by: number) => {
       const v = (c.match(/\d+/g) || []).map(Number);
       const h = `#${v.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
-      return mix(h, "#141414", 0.55);
+      return mix(h, "#141414", by);
     };
-    [top, bottom, near, far] = [dim(top), dim(bottom), dim(near), dim(far)];
+    [top, bottom, near, far] = [
+      dim(top, 0.2),
+      dim(bottom, 0.2),
+      dim(near, 0.3),
+      dim(far, 0.3),
+    ];
   }
   // Text sits on the upper sky: pick the ink with the higher contrast.
   const l = luminance(top);
@@ -168,7 +174,7 @@ export function Scene({ now, dark }: { now: Date; dark: boolean }): ReactNode {
           <g
             className={styles.clouds}
             fill={"#ffffff"}
-            opacity={dark ? 0.16 : 0.55}
+            opacity={dark ? 0.35 : 0.55}
           >
             <ellipse cx={58} cy={14} rx={6} ry={2.2} />
             <ellipse cx={62} cy={12.5} rx={4} ry={2.6} />
