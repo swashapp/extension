@@ -39,6 +39,7 @@ import { OnboardingWaitForDone } from "@/ui/components/onboarding/onboarding-wai
 import { OnboardingWelcome } from "@/ui/components/onboarding/onboarding-welcome";
 import { showPopup } from "@/ui/components/popup/popup";
 import { toastMessage } from "@/ui/components/toast/toast-message";
+import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
 
 import styles from "./onboarding.module.css";
@@ -341,11 +342,14 @@ export function Onboarding(): ReactNode {
     >
       <div className={styles.layout}>
         <aside className={clsx(styles.panel, styles[panel.tone])}>
-          <img
-            className={styles.logo}
-            src={"/images/logos/swash-dark.svg"}
-            alt={"Swash"}
-          />
+          <div className={styles.panelHead}>
+            <img
+              className={styles.logo}
+              src={"/images/logos/swash-dark.svg"}
+              alt={"Swash"}
+            />
+            <DarkModeToggle />
+          </div>
           <p className={styles.claim}>
             {flow === OnboardingFlows.REGISTER &&
             current !== OnboardingPages.WELCOME

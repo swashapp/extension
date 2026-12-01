@@ -42,9 +42,28 @@
   background: var(--color-soft-yellow);
 }
 
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: -0.5rem -0.5rem 0 0;
+}
+
 .logo {
-  align-self: flex-start;
   height: 28px;
+}
+
+/* The panel is always a light brand colour, so the theme button keeps the
+   dark ink there; hover still shows the main-button pair. */
+.panelHead button {
+  color: var(--color-jet-black);
+}
+
+.panelHead button:hover,
+.panelHead button:focus-visible {
+  background: var(--color-jet-black);
+  color: var(--color-white);
 }
 
 .claim {
