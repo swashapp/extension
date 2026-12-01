@@ -37,12 +37,6 @@ export type Message = {
 
 export type CollectedMessage = Omit<Message, "identity">;
 
-export type MessageStats = {
-  module: string;
-  count: number;
-  sent: number;
-};
-
 export type MessageRecord = {
   id: number;
   timestamp: number;

@@ -24,7 +24,3 @@ export function purgeString(str: string, len = 10): string {
     ? str
     : str.slice(0, len) + "..." + str.slice(-len);
 }
-
-export function padWithZero(num: number): string {
-  return String(num).padStart(2, "0");
-}

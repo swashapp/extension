@@ -35,10 +35,6 @@ export class Logger {
     this.print("info", ...args);
   }
 
-  static info(...args: Any[]) {
-    this.defaultLogger.info(...args);
-  }
-
   error(...args: Any[]) {
     this.print("error", ...args);
   }
@@ -57,9 +53,5 @@ export class Logger {
 
   debug(...args: Any[]) {
     this.print("debug", ...args);
-  }
-
-  static debug(...args: Any[]) {
-    this.defaultLogger.debug(...args);
   }
 }

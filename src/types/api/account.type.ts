@@ -5,9 +5,7 @@ import { EncryptedWallet } from "../wallet.type";
 import { GetIpLocationRes } from "./ip.type";
 import { VerifyCodeReq } from "./verification.type";
 
-import type { OngoingDonationRes } from "./donation.type";
-import type { GetAdditionalInfoRes, GetVerifiedInfoRes } from "./info.type";
-import type { ReferralInfoRes } from "./referral.type";
+import type { GetVerifiedInfoRes } from "./info.type";
 
 export type RegisterAccountReq = VerifyCodeReq &
   EncryptedWallet & {
@@ -15,10 +13,6 @@ export type RegisterAccountReq = VerifyCodeReq &
   };
 
 export type ResetAccountReq = VerifyCodeReq & EncryptedWallet;
-
-export type ResetWalletReq = VerifyCodeReq;
-
-export type DeleteAccountReq = VerifyCodeReq;
 
 export type MergeAccountReq = {
   wallet: string;
@@ -30,11 +24,6 @@ export type MigrateAccountReq = EncryptedWallet;
 
 export type GetAccountDetailsQuery = {
   detail: AccountDetailsEnum[];
-};
-
-export type GetAccountsDetailsQuery = GetAccountDetailsQuery & {
-  id?: string[];
-  wallet?: string[];
 };
 
 export type GetEncryptedDataRes = {
@@ -70,10 +59,4 @@ export type GetMigrationRes =
 export type GetMergeHistoryRes = {
   timestamp: string;
   wallet: string;
-};
-
-export type GetAccountDetailsRes = AccountInfoRes & {
-  referral?: ReferralInfoRes;
-  donations?: OngoingDonationRes[];
-  info?: GetAdditionalInfoRes;
 };

@@ -59,24 +59,6 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
     this.logger.info(`${key} has a new subscriber`, this.observers.get(key));
   }
 
-  public unsubscribe<K extends keyof AppStates>(
-    key: K,
-    callback: CoordinatorCallback<AppStates[K]>,
-  ): void {
-    this.logger.info(`A new unsubscribe request for ${key} arrived`);
-    const observers = this.observers.get(key);
-    if (observers) {
-      this.observers.set(
-        key,
-        observers.filter((observer) => observer !== callback),
-      );
-      this.logger.info(
-        `${key} subscriber list updated`,
-        this.observers.get(key),
-      );
-    }
-  }
-
   public async set<K extends keyof AppStates>(
     key: K,
     value: AppStates[K],
