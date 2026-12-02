@@ -6,8 +6,6 @@ import { uuid } from "@/utils/id.util";
 
 import { InitialAccountInfoRes } from "./initial-account";
 
-export { InitialAccountInfoRes };
-
 export const InitialAdditionalInfoRes = {
   birth: "",
   gender: "",

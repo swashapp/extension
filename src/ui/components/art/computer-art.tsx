@@ -3,7 +3,7 @@
 import type { SVGProps } from "react";
 
 /** The screen coordinates are shared with the animated browsing scene. */
-export function ComputerShell() {
+function ComputerShell() {
   return (
     <g
       stroke="var(--art-ink)"

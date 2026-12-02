@@ -723,6 +723,20 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Verify with the baseline, the palette check and the harness pages
         (26 page renders in both themes, no errors; tsc unchanged at 8).
 
+- [x] **37. Unexport what the redesign left used only in its own file**
+      (2026-12-02). Owner rule: this branch removes only what the redesign
+      made dead; the 26 exports already unused elsewhere on `main` wait for a
+      cleanup branch after the merge. `src/paths.ts` is left alone.
+
+  - [x] Unexport `PAGE_SIZES`, `ComputerShell`, `BalanceStatus`,
+        `SidebarLink`, `NavPage`, `NavSection` and `HelpSection`, and drop the
+        `InitialAccountInfoRes` re-export from `initial-cache.ts`.
+  - [x] Prove no runtime change: a production build before and after in a
+        throwaway worktree gives byte-identical output.
+  - [x] ESLint, Prettier, tsc against the base count, `--noUnusedLocals`,
+        and the harness pages in both themes (152 build files identical; tsc
+        unchanged at 8; 26 renders, no errors).
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page

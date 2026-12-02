@@ -14,7 +14,7 @@ import { BalanceRes } from "@/types/api/balance.type";
 
 import { useErrorHandler } from "./use-error-handler";
 
-export type BalanceStatus = "loading" | "ready" | "unavailable";
+type BalanceStatus = "loading" | "ready" | "unavailable";
 
 type Balance = BalanceRes & {
   status: BalanceStatus;

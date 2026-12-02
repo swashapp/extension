@@ -5,7 +5,7 @@ import ArrowIcon from "~/images/icons/arrow-1.svg?react";
 
 import styles from "./pagination.module.css";
 
-export const PAGE_SIZES = [10, 25, 50];
+const PAGE_SIZES = [10, 25, 50];
 
 // Page numbers to show: the first, the last, and the current one with its
 // neighbours; gaps become an ellipsis.

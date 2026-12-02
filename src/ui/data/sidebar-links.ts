@@ -46,7 +46,7 @@ const UpgradeToV3 = page(
   "UpgradeToV3",
 );
 
-export interface SidebarLink {
+interface SidebarLink {
   title: string;
   route: string;
   component: ComponentType<Any>;
@@ -82,12 +82,12 @@ export const SidebarMigrationLinks: SidebarLink[] = [
   },
 ];
 
-export interface NavPage {
+interface NavPage {
   title: string;
   route: string;
 }
 
-export interface NavSection {
+interface NavSection {
   title: string;
   shortTitle: string;
   icon?: ComponentType<{ className?: string }>;
@@ -139,7 +139,7 @@ export const NavSections: NavSection[] = [
 ];
 
 // Reached from the "?" button in the top bar, not from a tab.
-export const HelpSection: NavSection = {
+const HelpSection: NavSection = {
   title: "Help",
   shortTitle: "Help",
   pages: [{ title: "Help", route: DASHBOARD_PATHS.help }],
