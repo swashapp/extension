@@ -697,12 +697,31 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         473 KB of script and 92 to 45 KB of styles; Settings 533 to 436 KB
         and 91 to 43 KB). The harness found no duplicate account or balance
         calls and no long tasks.
-  - [x] A local video, 5:09 at 1920 × 1080, 30 fps, H.264, 77 MB, of every
-        flow, path and state in both themes, from the stubbed harness:
+  - [x] A local video, 5:00 of a 1920 × 1080 screen at 720p, 30 fps,
+        H.264, 32 MB, of every flow, path and state in both themes, from the
+        stubbed harness, captured with Chrome's screencast so the dock stays
+        still while scrolling:
         `extension-redesign-handoff/video/swash-dashboard-walkthrough.mp4`.
         Not committed.
   - [ ] Owner check in Chrome Dev, including a real reCAPTCHA challenge,
         which the harness cannot load.
+
+- [x] **36. Remove unused code** (2026-12-02, owner chose the safe items
+      from a read-only inventory of files, exports, CSS classes, assets,
+      enum members, helper methods and packages).
+
+  - [x] Delete the unimported `styles/packages/react-tel-input.css` and
+        `public/images/icons/diamond.svg`.
+  - [x] Drop 30 unused utility classes from `common.css` and `subHeader1`
+        and `overline` from `main.css`.
+  - [x] Drop four unused `SystemMessage` entries and
+        `ButtonColors.TRANSPARENT`.
+  - [x] Delete History's `.linked .chip` rule, which never applied (owner).
+  - [x] Keep names built at run time (`inactive-*` icons, `color*`
+        classes), enum members that mirror the API, MUI's Emotion peers and
+        all dev tools.
+  - [x] Verify with the baseline, the palette check and the harness pages
+        (26 page renders in both themes, no errors; tsc unchanged at 8).
 
 ## Current state
 

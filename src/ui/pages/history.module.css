@@ -14,11 +14,6 @@
   color: inherit;
 }
 
-.linked .chip {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 .linked:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
