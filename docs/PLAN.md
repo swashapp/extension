@@ -646,6 +646,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         offline shows it at once, and a repeated toast shows once with a
         "×N" badge (owner)
         ([ADR 0031](adr/0031-connection-errors-from-any-page.md)).
+  - [x] The notice uses the attention yellow so it draws the eye (owner;
+        [ADR 0032](adr/0032-connection-notice-attention.md)).
   - [ ] Owner check in Chrome Dev.
 
 - [ ] **34. One illustration level across the dashboard**

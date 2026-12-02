@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { ReactNode } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
@@ -65,7 +66,7 @@ const Copy: Record<ConnectionProblem, { title: string; text: string }> = {
   },
 };
 
-// A calm status card under the page title, for when the Swash service does
+// An attention card under the page title, for when the Swash service does
 // not answer. The UID stays in the top bar from the saved details.
 export function ConnectionNotice({
   problem,
@@ -79,7 +80,7 @@ export function ConnectionNotice({
   const copy = Copy[problem];
   return (
     <section
-      className={styles.notice}
+      className={clsx("surface-card is-attn", styles.notice)}
       role={"status"}
       aria-labelledby={"connection-title"}
     >

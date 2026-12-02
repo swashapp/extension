@@ -4,7 +4,8 @@
 - **Date:** 2026-12-02
 - **Supersedes:** None
 - **Superseded by:** [0031](0031-connection-errors-from-any-page.md), notice
-  raised by the account call only
+  raised by the account call only; [0032](0032-connection-notice-attention.md),
+  colour
 
 ## Context
 

@@ -1,15 +1,11 @@
-/* Service or connection problem: a neutral card, calmer than the attention
-   yellow and the banned red, because the user has nothing to fix. */
+/* Service or connection problem: the attention yellow (the shared
+   .surface-card.is-attn), as it blocks most of the dashboard (owner). The
+   banned red stays the strongest notice. */
 .notice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 1rem 1.25rem;
-  padding: 1.25rem 1.5rem;
-  border-radius: 1.25rem;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px var(--color-card-edge);
   animation: notice-in 420ms var(--ease-standard) backwards;
 }
 
@@ -27,8 +23,8 @@
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
-  background: var(--color-mint);
-  color: var(--color-mint-ink);
+  background: var(--color-jet-black);
+  color: var(--color-warning-surface);
 }
 
 .mark svg {
@@ -69,7 +65,6 @@
 @media only screen and (max-width: 47.99rem) {
   .notice {
     grid-template-columns: auto minmax(0, 1fr);
-    padding: 1rem;
   }
 
   .retry {
