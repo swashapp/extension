@@ -362,7 +362,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - Withdrawal stepper names collided below 1280 px; it now shrinks, then
     stacks vertically, by its own width.
   - Report tabs wrapped into a tall pill on phones; they now scroll in one
-    row with faded ends.
+    row. The faded ends were removed on 2026-12-02: they read as a glow on
+    the selected tab; the cut-off last tab shows there is more.
   - History amounts show "12.5" instead of "12.5000"; rows without a
     charity or module get a title.
   - Invite links table was squeezed at 1024 px; cards now show below
@@ -703,6 +704,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         still while scrolling:
         `extension-redesign-handoff/video/swash-dashboard-walkthrough.mp4`.
         Not committed.
+  - [x] The same film on a phone (2026-12-02): 4:57 of a 390 × 844 screen
+        at 3× (1170 × 2532) shown at 720 × 1558, 30 fps, H.264, 77 MB:
+        `swash-dashboard-walkthrough-mobile.mp4` in the same folder. The
+        recording scripts are in `video/scripts`. Not committed.
   - [ ] Owner check in Chrome Dev, including a real reCAPTCHA challenge,
         which the harness cannot load.
 
