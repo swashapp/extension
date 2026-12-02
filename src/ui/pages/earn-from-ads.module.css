@@ -31,7 +31,6 @@
   place-items: center;
   width: 5.5rem;
   height: 4rem;
-  border-radius: 1rem;
 }
 
 .artSvg {
@@ -40,22 +39,8 @@
   height: 100%;
 }
 
-.fullscreen {
-  background: var(--color-mint);
-}
-
-.notification {
-  background: var(--color-object-1);
-}
-
-.integrated {
-  background: var(--color-object-2);
-}
-
-/* Doubled to win over the shared .card-art background. */
-.sideArt.sideArt {
+.sideArt {
   height: 8rem;
-  background: var(--color-mint);
 }
 
 /* Phones: drawing and switch share the top line, the text runs below. */

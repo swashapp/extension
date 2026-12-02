@@ -23,9 +23,6 @@
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 999px;
-  background: var(--color-white);
-  overflow: hidden;
 }
 
 .topicTitle {

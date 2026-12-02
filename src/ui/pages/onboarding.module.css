@@ -27,6 +27,7 @@
 }
 
 .mint {
+  --art-mark: var(--light-muted);
   background: var(--color-mint);
 }
 
@@ -69,8 +70,6 @@
   place-items: center;
   min-height: 9rem;
   max-height: 18rem;
-  border-radius: 1.5rem;
-  background: #ffffff73;
   overflow: hidden;
 }
 

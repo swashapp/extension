@@ -109,6 +109,8 @@
   --art-secondary: #b5e8d0;
   --art-ink: #24382d;
   --art-shadow: #87b5a0;
+  /* Loose marks in art (sparks, dashed links): light on dark surfaces. */
+  --art-mark: var(--light-muted);
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   /* Status chips use the same pairs in both themes, as on the website. */
   --color-success-surface: #dcf3df;
@@ -373,6 +375,7 @@ hr {
   --color-switch-thumb: var(--color-jet-black);
   --color-focus: var(--dark-action);
   --color-card-edge: #ffffff1a;
+  --art-mark: var(--dark-muted);
   --shadow-float: 0 12px 32px #00000040;
   --color-danger-ink: var(--color-danger-soft);
 }

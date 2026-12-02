@@ -15,8 +15,6 @@
   display: grid;
   place-items: center;
   aspect-ratio: 13 / 9;
-  border-radius: 0.75rem;
-  background: var(--color-glass);
   overflow: hidden;
 }
 

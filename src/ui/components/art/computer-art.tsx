@@ -75,7 +75,8 @@ export function ComputerArt(props: SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 764 547" aria-hidden="true" focusable="false" {...props}>
       <ComputerShell />
       <image
-        href="/static/images/logo/swash/s-logo.svg"
+        // The website path (/static/...) does not exist in the extension.
+        href="/images/icons/swash.svg"
         x="290"
         y="159"
         width="100"

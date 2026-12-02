@@ -47,3 +47,6 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0025](0025-bonus-chart-split-ribbons.md)                    | Accepted   | Join the bonus chart with split ribbons                             |
 | [0026](0026-one-job-per-colour.md)                           | Accepted   | Give each colour one job                                            |
 | [0027](0027-colour-follow-ups.md)                            | Accepted   | Mark attention, edge dark cards and derive the night sky            |
+| [0028](0028-website-art-format.md)                           | Accepted   | Show illustrations in the website's art field                       |
+| [0029](0029-connection-notice.md)                            | Accepted   | Keep the UID and explain a service outage                           |
+| [0030](0030-one-art-level.md)                                | Accepted   | Draw every illustration at one level, straight on its card          |

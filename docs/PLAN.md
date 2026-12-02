@@ -606,6 +606,58 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] The new-tab night and dusk sky derive from purple, pink, yellow and
         charcoal instead of separate purples.
 
+- [ ] **32. Illustrations in the website's format, audit, live check**
+      (2026-12-02, owner: "not OK with illustrations, specially invite
+      friends ones"; [ADR 0028](adr/0028-website-art-format.md)).
+
+  - [x] One art field everywhere, as on the website: mint with 12 px corners
+        (#193c30 in dark), the art contained; on a mint card or panel the art
+        sits on the mint. Replaces the translucent white frames, Help's white
+        circles and the Ads tiles coloured per type.
+  - [x] Invite friends: the bonus card and Earn more's Invite friends card use
+        the website's invite artwork, ported unchanged; "Ways to earn" stays
+        text only (owner).
+  - [x] Update the contrast audit (graphite selection rule, `color-mix()`
+        colours) and keep it with the handoff files
+        (`extension-redesign-handoff/audit/`): 9,920 checks, 0 failures.
+  - [x] Fix found in the live check: a failed account call (a server 503)
+        left every page blank, because routes wait for the stage and the
+        stage was never set. The stage is now set first, then the error
+        shows, so pages load as on main.
+  - [ ] Live check in the owner's Chrome Dev with a checklist (the owner
+        runs it; no agent browser access).
+
+- [ ] **33. Service errors keep the UID and explain the outage**
+      (2026-12-02, owner, after the live check;
+      [ADR 0029](adr/0029-connection-notice.md)).
+
+  - [x] Any failed account call shows the UID from the saved details or the
+        local wallet, as a ban already did, including bans the dashboard does
+        not recognise.
+  - [x] A 5xx, timeout or failed fetch shows one notice under the page title:
+        "You're offline" or "Swash can't reach its servers", with Try again.
+        It retries when the browser comes back online and replaces the
+        repeated error toasts while it shows.
+  - [x] Verified in the harness: service down, offline, account call only,
+        banned account and banned device without saved details.
+  - [ ] Owner check in Chrome Dev.
+
+- [ ] **34. One illustration level across the dashboard**
+      (2026-12-02, owner chose direction A, "doesn't need that much richer";
+      [ADR 0030](adr/0030-one-art-level.md)).
+
+  - [x] Redraw every scene at the level of the website's invite artwork: a
+        main object, one yellow status chip, one supporting prop, motion or
+        dashed marks and a ground shadow. No text or photos in art.
+  - [x] Earn more's Offers and Mobile app cards get their own scenes
+        (owner): daily tasks paid in coins, and earnings on the phone on the
+        go. Onboarding and the upgrade screen keep the wallet and phone.
+  - [x] Drop the mint art field: art sits straight on its card. Loose marks
+        use `--art-mark`, light on dark surfaces.
+  - [x] Rendered in the harness: Earn more, Invite friends, Ads, Profile,
+        Help, empty History and onboarding, light and dark.
+  - [ ] Owner review in Chrome Dev.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -727,7 +779,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish step 31, then owner review of steps 30 and 31 on every page in both themes, including the
+1. Finish steps 33 and 34, then owner review of steps 30 to 34 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
 2. Owner review of steps 20 to 28, then a check in the loaded extension

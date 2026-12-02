@@ -2,6 +2,10 @@ import { useCallback, useState } from "react";
 
 import { SystemMessage } from "@/enums/message.enum";
 import { Any } from "@/types/any.type";
+import {
+  connectionNoticeShown,
+  connectionProblemOf,
+} from "@/ui/components/connection-notice/connection-notice";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 
 export function useErrorHandler() {
@@ -24,7 +28,9 @@ export function useErrorHandler() {
             ?.replace("Uncaught Error: ", "")
             .replace(/^./, (c) => c.toUpperCase());
 
-        toastMessage("error", message);
+        // The connection notice already explains a service outage.
+        if (!(connectionNoticeShown() && connectionProblemOf(err)))
+          toastMessage("error", message);
         if (on.failure) await on.failure();
       } finally {
         if (on.finally) await on.finally();

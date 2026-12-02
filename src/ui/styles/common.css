@@ -109,6 +109,7 @@
   --color-action: var(--color-jet-black);
   --color-action-text: var(--color-white);
   --color-action-hover: var(--light-action-hover);
+  --art-mark: var(--light-muted);
 }
 
 .surface-card:is(.is-lilac, .is-pink) {
@@ -268,14 +269,11 @@
   font-weight: 600;
 }
 
-/* An illustration frame inside a coloured card. */
+/* Illustration area: the art sits straight on its card (ADR 0030). */
 .card-art {
   display: grid;
   place-items: center;
   height: 9rem;
-  border-radius: 1rem;
-  background: var(--color-glass);
-  overflow: hidden;
 }
 
 .card-art svg {

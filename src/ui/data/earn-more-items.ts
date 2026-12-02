@@ -14,7 +14,7 @@ export const EarnMoreItems = [
     title: "Offers",
     subtitle: "Complete daily tasks, get paid.",
     action: "Open Swash Earn",
-    scene: "earn",
+    scene: "offers",
     link: EARN_WEBSITE,
   },
   {
@@ -35,7 +35,7 @@ export const EarnMoreItems = [
     title: "Mobile app",
     subtitle: "Earn on the go with the Swash mobile app.",
     action: "Get it on Google Play",
-    scene: "mobile",
+    scene: "app",
     link: MOBILE_DOWNLOAD_LINK,
   },
 ] as EarnMoreItem[];

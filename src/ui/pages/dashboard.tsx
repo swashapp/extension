@@ -32,6 +32,12 @@ import {
   BannedNotice,
   banKindOf,
 } from "@/ui/components/banned-notice/banned-notice";
+import {
+  ConnectionNotice,
+  ConnectionProblem,
+  connectionProblemOf,
+  setConnectionNoticeShown,
+} from "@/ui/components/connection-notice/connection-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
@@ -81,6 +87,10 @@ function App(): ReactNode {
   const [active, setActiveState] = useState<boolean>();
   const [profileLeft, setProfileLeft] = useState<number>();
   const [banned, setBanned] = useState<BanKind>();
+  const [connection, setConnection] = useState<ConnectionProblem>();
+  const [retrying, setRetrying] = useState(false);
+  // Bumped after a recovered connection, so the open page loads again.
+  const [reloads, setReloads] = useState(0);
 
   // `navigate` changes on every page change; keep it in a ref so `update`
   // (stage and account details) runs once at start, not on each page.
@@ -88,9 +98,11 @@ function App(): ReactNode {
   navigateRef.current = navigate;
 
   const update = useCallback(
-    async (path?: string) => {
-      await safeRun(async () => {
+    async (path?: string): Promise<ConnectionProblem | undefined> => {
+      return safeRun(async () => {
         const stage = (await helper("coordinator").get("stage")) as AppStages;
+        let failure: unknown;
+        let problem: ConnectionProblem | undefined;
         if (stage === AppStages.READY) {
           try {
             const details = await helper("user").getAccountDetails();
@@ -98,22 +110,30 @@ function App(): ReactNode {
             setBanned(details.is_blocked ? "account" : undefined);
           } catch (error) {
             const kind = banKindOf(error);
-            if (!kind) throw error;
-            // The service refuses a banned account, so show the last saved
-            // details; the wallet address is also known locally.
-            const saved = (await helper("cache").getData(
-              "account",
-            )) as Partial<AccountInfoRes>;
-            setAccount({
-              ...InitialAccountInfoRes,
-              ...saved,
-              wallet: saved?.wallet || (await helper("wallet").getAddress()),
-            });
+            problem = kind ? undefined : connectionProblemOf(error);
+            // Any other error shows as a toast, after the pages are up.
+            if (!kind && !problem) failure = error;
+            // Without the service the UID still shows: the last saved
+            // details, and the wallet address, which is known locally.
+            const saved = (await helper("cache")
+              .getData("account")
+              .catch(() => undefined)) as Partial<AccountInfoRes> | undefined;
+            const wallet =
+              saved?.wallet ||
+              ((await helper("wallet")
+                .getAddress()
+                .catch(() => "")) as string);
+            setAccount({ ...InitialAccountInfoRes, ...saved, wallet });
             setBanned(kind);
           }
         }
+        // Set the stage even after an error: routes wait for it, so pages
+        // would otherwise stay blank.
+        setConnection(problem);
         setStage(stage);
         if (path) navigateRef.current(path);
+        if (failure) throw failure;
+        return problem;
       });
     },
     [safeRun],
@@ -122,6 +142,8 @@ function App(): ReactNode {
   useEffect(() => {
     update().then();
   }, [update]);
+
+  const { updateBalance } = useAccountBalance();
 
   // Once the first page is up, fetch the other pages' code in idle time.
   useEffect(() => {
@@ -133,7 +155,6 @@ function App(): ReactNode {
   }, [stage]);
 
   // The shared balance loads once the app is ready.
-  const { updateBalance } = useAccountBalance();
   useEffect(() => {
     if (stage === AppStages.READY) updateBalance();
   }, [stage, updateBalance]);
@@ -154,6 +175,24 @@ function App(): ReactNode {
   useEffect(() => {
     if (stage === AppStages.READY) refreshProfile().then();
   }, [refreshProfile, stage]);
+
+  // Try the service again; once it answers, reload the open page's data.
+  const retry = useCallback(async () => {
+    setRetrying(true);
+    const problem = await update();
+    setRetrying(false);
+    if (problem) return;
+    setReloads((count) => count + 1);
+    updateBalance();
+    refreshProfile().then();
+  }, [update, updateBalance, refreshProfile]);
+
+  useEffect(() => {
+    setConnectionNoticeShown(Boolean(connection));
+    if (!connection) return;
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, [connection, retry]);
 
   const setActive = useCallback(
     async (value: boolean) => {
@@ -203,6 +242,13 @@ function App(): ReactNode {
                 <BannedNotice kind={banned} />
               ) : null}
               {stage === AppStages.READY ? <SectionTitle /> : null}
+              {stage === AppStages.READY && !banned && connection ? (
+                <ConnectionNotice
+                  problem={connection}
+                  retrying={retrying}
+                  onRetry={retry}
+                />
+              ) : null}
               {stage === AppStages.READY &&
               !banned &&
               active === false &&
@@ -221,7 +267,10 @@ function App(): ReactNode {
                     send an onboarding or upgrade address to Wallet. */}
                 {stage === AppStages.INITIAL ? null : (
                   <Suspense fallback={null}>
-                    <div key={location.pathname} className={"page-enter"}>
+                    <div
+                      key={`${location.pathname}:${reloads}`}
+                      className={"page-enter"}
+                    >
                       <Routes>
                         {(stage === AppStages.MIGRATING
                           ? SidebarMigrationLinks

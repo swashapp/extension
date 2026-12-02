@@ -1,0 +1,84 @@
+/* Service or connection problem: a neutral card, calmer than the attention
+   yellow and the banned red, because the user has nothing to fix. */
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
+  animation: notice-in 420ms var(--ease-standard) backwards;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+}
+
+.mark svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  /* The global h2 is a 90 px display heading with tight spacing. */
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.text {
+  color: var(--color-muted) !important;
+}
+
+.retry {
+  white-space: nowrap;
+}
+
+@media only screen and (max-width: 47.99rem) {
+  .notice {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .retry {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}

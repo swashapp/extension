@@ -5,7 +5,7 @@
 - **Supersedes:** [0012](0012-popup-toasts-and-new-tab-controls.md), popup
   layout only
 - **Superseded by:** [0015](0015-popup-hero-tiles.md) for the popup layout
-  and [0016](0016-round-9-fields-icons-and-pickers.md) for the pickers; [0026](0026-one-job-per-colour.md), lilac switches and the yellow running step only
+  and [0016](0016-round-9-fields-icons-and-pickers.md) for the pickers; [0026](0026-one-job-per-colour.md), lilac switches and the yellow running step only; [0028](0028-website-art-format.md), ad drawings coloured per type only
 
 ## Context
 

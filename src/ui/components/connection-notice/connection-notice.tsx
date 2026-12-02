@@ -1,0 +1,100 @@
+import { ReactNode } from "react";
+
+import { ButtonColors } from "@/enums/button.enum";
+import { SystemMessage } from "@/enums/message.enum";
+import { Button } from "@/ui/components/button/button";
+
+import styles from "./connection-notice.module.css";
+
+export type ConnectionProblem = "offline" | "service";
+
+// Swash reports a server error (5xx), a timeout or a failed fetch with these
+// messages (api.service.ts); the dispatcher passes on only the message.
+const SERVICE_ERRORS = [
+  SystemMessage.FAILED_API_CALL,
+  SystemMessage.TIMEOUT_API_CALL,
+  "failed to fetch",
+  "networkerror",
+].map((text) => text.toLowerCase());
+
+export function connectionProblemOf(
+  error: unknown,
+): ConnectionProblem | undefined {
+  const message = String(
+    (error as { message?: string })?.message ?? "",
+  ).toLowerCase();
+  if (!SERVICE_ERRORS.some((text) => message.includes(text))) return undefined;
+  return navigator.onLine === false ? "offline" : "service";
+}
+
+// While this notice is up it explains every failed request, so the error
+// handler leaves out the matching toasts (see use-error-handler.ts).
+let noticeShown = false;
+export const connectionNoticeShown = () => noticeShown;
+export const setConnectionNoticeShown = (shown: boolean) => {
+  noticeShown = shown;
+};
+
+const Copy: Record<ConnectionProblem, { title: string; text: string }> = {
+  offline: {
+    title: "You’re offline",
+    text: "Swash can’t load your details without an internet connection. It will try again as soon as you’re back online.",
+  },
+  service: {
+    title: "Swash can’t reach its servers",
+    text: "Your balance, history and offers can’t load right now. This is on Swash’s side and usually passes in a few minutes.",
+  },
+};
+
+// A calm status card under the page title, for when the Swash service does
+// not answer. The UID stays in the top bar from the saved details.
+export function ConnectionNotice({
+  problem,
+  retrying,
+  onRetry,
+}: {
+  problem: ConnectionProblem;
+  retrying: boolean;
+  onRetry: () => void;
+}): ReactNode {
+  const copy = Copy[problem];
+  return (
+    <section
+      className={styles.notice}
+      role={"status"}
+      aria-labelledby={"connection-title"}
+    >
+      <span className={styles.mark} aria-hidden={true}>
+        <svg viewBox={"0 0 24 24"}>
+          {problem === "offline" ? (
+            <path
+              d={
+                "M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01M3 3l18 18"
+              }
+            />
+          ) : (
+            <path
+              d={
+                "M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.7 8.6 4.7 4.7 0 0 1 17.5 18H7ZM12 10.5v3.2M12 16.2h.01"
+              }
+            />
+          )}
+        </svg>
+      </span>
+      <div className={styles.body}>
+        <h2 id={"connection-title"} className={styles.title}>
+          {copy.title}
+        </h2>
+        <p className={styles.text}>{copy.text}</p>
+      </div>
+      <Button
+        text={"Try again"}
+        color={ButtonColors.SECONDARY}
+        loading={retrying}
+        loadingText={"Trying…"}
+        className={styles.retry}
+        onClick={onRetry}
+      />
+    </section>
+  );
+}

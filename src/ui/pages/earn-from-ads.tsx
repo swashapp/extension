@@ -154,7 +154,7 @@ export function EarnFromAds(): ReactNode {
               key={key}
               className={clsx("flex align-center gap16", styles.row)}
             >
-              <span className={clsx(styles.art, styles[key])}>
+              <span className={styles.art}>
                 <AdTypeArt type={key} />
               </span>
               <div className={clsx("flex col gap4", styles.rowText)}>
