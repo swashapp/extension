@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-02
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0031](0031-connection-errors-from-any-page.md), notice
+  raised by the account call only
 
 ## Context
 

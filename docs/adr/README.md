@@ -50,3 +50,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0028](0028-website-art-format.md)                           | Accepted   | Show illustrations in the website's art field                       |
 | [0029](0029-connection-notice.md)                            | Accepted   | Keep the UID and explain a service outage                           |
 | [0030](0030-one-art-level.md)                                | Accepted   | Draw every illustration at one level, straight on its card          |
+| [0031](0031-connection-errors-from-any-page.md)              | Accepted   | Raise the connection notice from any page and stop toast floods     |

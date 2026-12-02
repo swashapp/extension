@@ -640,6 +640,12 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         repeated error toasts while it shows.
   - [x] Verified in the harness: service down, offline, account call only,
         banned account and banned device without saved details.
+  - [x] Network failures no longer flood "Something unexpected happened":
+        the API names them ("Could not connect"), any page's connection
+        error raises the notice (third kind: "Swash can't connect"), going
+        offline shows it at once, and a repeated toast shows once with a
+        "×N" badge (owner)
+        ([ADR 0031](adr/0031-connection-errors-from-any-page.md)).
   - [ ] Owner check in Chrome Dev.
 
 - [ ] **34. One illustration level across the dashboard**
@@ -651,7 +657,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         dashed marks and a ground shadow. No text or photos in art.
   - [x] Earn more's Offers and Mobile app cards get their own scenes
         (owner): daily tasks paid in coins, and earnings on the phone on the
-        go. Onboarding and the upgrade screen keep the wallet and phone.
+        go. Onboarding uses them too (owner); the upgrade screen keeps the
+        wallet, and the old phone scene is gone.
   - [x] Drop the mint art field: art sits straight on its card. Loose marks
         use `--art-mark`, light on dark surfaces.
   - [x] Rendered in the harness: Earn more, Invite friends, Ads, Profile,

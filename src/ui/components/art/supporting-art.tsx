@@ -18,9 +18,8 @@ export type SupportingScene =
   | "support"
   | "advertise"
   // New in the extension, drawn in the same style: no website equivalent.
-  | "mobile"
   | "empty"
-  // Earn more's Offers and Mobile app cards.
+  // Offers and Mobile app on Earn more, also in onboarding.
   | "offers"
   | "app";
 
@@ -82,7 +81,7 @@ const Scenes: Record<Exclude<SupportingScene, "friends">, () => ReactNode> = {
     </>
   ),
 
-  // Earn more, Offers: daily tasks ticked off and paid in coins.
+  // Offers and a finished sign-up: daily tasks ticked off, paid in coins.
   offers: () => (
     <>
       <rect x={96} y={78} width={188} height={222} rx={22} fill={PAPER} />
@@ -126,7 +125,7 @@ const Scenes: Record<Exclude<SupportingScene, "friends">, () => ReactNode> = {
     </>
   ),
 
-  // Earn more, Mobile app: earnings on the phone, on the go.
+  // Mobile app and phone steps: earnings on the phone, on the go.
   app: () => (
     <>
       <path d={"M66 138h40M54 162h44M72 186h26"} fill={"none"} stroke={MUTED} />
@@ -237,23 +236,6 @@ const Scenes: Record<Exclude<SupportingScene, "friends">, () => ReactNode> = {
       <Chip x={338} y={262} />
       <Spark x={404} y={98} size={16} />
       <Spark x={428} y={146} size={10} />
-    </>
-  ),
-
-  // Mobile app and phone steps: a phone, a note and the reward.
-  mobile: () => (
-    <>
-      <Dash d={"M136 162q0 48 58 60"} />
-      <rect x={86} y={102} width={104} height={58} rx={18} fill={PAPER} />
-      <path d={"M104 124h58M104 140h36"} fill={"none"} />
-      <rect x={198} y={44} width={126} height={252} rx={22} fill={PAPER} />
-      <rect x={214} y={74} width={94} height={178} rx={10} fill={MINT} />
-      <path d={"M246 58h30M252 276h18M228 98h56M228 116h38"} fill={"none"} />
-      <rect x={226} y={142} width={70} height={44} rx={10} fill={PAPER} />
-      <path d={"M238 158h40M238 172h24"} fill={"none"} />
-      <Chip x={326} y={234} r={30} />
-      <Spark x={384} y={90} size={16} />
-      <Spark x={408} y={136} size={10} />
     </>
   ),
 

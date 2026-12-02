@@ -36,7 +36,7 @@ import {
   ConnectionNotice,
   ConnectionProblem,
   connectionProblemOf,
-  setConnectionNoticeShown,
+  onConnectionProblem,
 } from "@/ui/components/connection-notice/connection-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
@@ -129,7 +129,10 @@ function App(): ReactNode {
         }
         // Set the stage even after an error: routes wait for it, so pages
         // would otherwise stay blank.
-        setConnection(problem);
+        // Cached answers can succeed offline; the notice still says so.
+        setConnection(
+          problem ?? (navigator.onLine === false ? "offline" : undefined),
+        );
         setStage(stage);
         if (path) navigateRef.current(path);
         if (failure) throw failure;
@@ -187,8 +190,23 @@ function App(): ReactNode {
     refreshProfile().then();
   }, [update, updateBalance, refreshProfile]);
 
+  // Any page's failed request can raise the notice (use-error-handler.ts),
+  // but only where the notice shows: not in onboarding or for a ban.
+  // Going offline shows the notice at once, even when no request fails,
+  // because many answers come from the background's cache.
   useEffect(() => {
-    setConnectionNoticeShown(Boolean(connection));
+    if (stage !== AppStages.READY || banned) return;
+    const offline = () => setConnection("offline");
+    if (navigator.onLine === false) offline();
+    window.addEventListener("offline", offline);
+    const unsubscribe = onConnectionProblem(setConnection);
+    return () => {
+      window.removeEventListener("offline", offline);
+      unsubscribe();
+    };
+  }, [stage, banned]);
+
+  useEffect(() => {
     if (!connection) return;
     window.addEventListener("online", retry);
     return () => window.removeEventListener("online", retry);

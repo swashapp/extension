@@ -6,15 +6,18 @@ import { Button } from "@/ui/components/button/button";
 
 import styles from "./connection-notice.module.css";
 
-export type ConnectionProblem = "offline" | "service";
+export type ConnectionProblem = "offline" | "network" | "service";
 
-// Swash reports a server error (5xx), a timeout or a failed fetch with these
-// messages (api.service.ts); the dispatcher passes on only the message.
+// The background reports these failures by message (api.service.ts); the
+// dispatcher passes on only the message, lowercased by BaseError.
+const NETWORK_ERRORS = [
+  SystemMessage.FAILED_NETWORK_API_CALL,
+  "failed to fetch",
+  "networkerror",
+].map((text) => text.toLowerCase());
 const SERVICE_ERRORS = [
   SystemMessage.FAILED_API_CALL,
   SystemMessage.TIMEOUT_API_CALL,
-  "failed to fetch",
-  "networkerror",
 ].map((text) => text.toLowerCase());
 
 export function connectionProblemOf(
@@ -23,22 +26,38 @@ export function connectionProblemOf(
   const message = String(
     (error as { message?: string })?.message ?? "",
   ).toLowerCase();
-  if (!SERVICE_ERRORS.some((text) => message.includes(text))) return undefined;
-  return navigator.onLine === false ? "offline" : "service";
+  const network = NETWORK_ERRORS.some((text) => message.includes(text));
+  if (!network && !SERVICE_ERRORS.some((text) => message.includes(text)))
+    return undefined;
+  if (navigator.onLine === false) return "offline";
+  return network ? "network" : "service";
 }
 
-// While this notice is up it explains every failed request, so the error
-// handler leaves out the matching toasts (see use-error-handler.ts).
-let noticeShown = false;
-export const connectionNoticeShown = () => noticeShown;
-export const setConnectionNoticeShown = (shown: boolean) => {
-  noticeShown = shown;
-};
+// The dashboard shell listens for connection problems from any page. While it
+// listens, a failed request raises its notice instead of a toast; the popup
+// and new tab have no notice and keep their toasts.
+type Listener = (problem: ConnectionProblem) => void;
+const listeners = new Set<Listener>();
+
+export function onConnectionProblem(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// Returns true when a notice will explain the problem.
+export function reportConnectionProblem(problem: ConnectionProblem): boolean {
+  listeners.forEach((listener) => listener(problem));
+  return listeners.size > 0;
+}
 
 const Copy: Record<ConnectionProblem, { title: string; text: string }> = {
   offline: {
     title: "You’re offline",
-    text: "Swash can’t load your details without an internet connection. It will try again as soon as you’re back online.",
+    text: "Some details may be missing or out of date. Swash will refresh them as soon as you’re back online.",
+  },
+  network: {
+    title: "Swash can’t connect",
+    text: "Your balance, history and offers can’t load. Check your internet connection, VPN or firewall, then try again.",
   },
   service: {
     title: "Swash can’t reach its servers",
@@ -66,7 +85,7 @@ export function ConnectionNotice({
     >
       <span className={styles.mark} aria-hidden={true}>
         <svg viewBox={"0 0 24 24"}>
-          {problem === "offline" ? (
+          {problem !== "service" ? (
             <path
               d={
                 "M2 8.8a15 15 0 0 1 20 0M5.5 12.4a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01M3 3l18 18"

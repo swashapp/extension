@@ -32,6 +32,23 @@
   background: var(--color-danger-soft);
 }
 
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* How many times the same message came up while this toast showed. */
+.count {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  color: var(--color-jet-black);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
 .title {
   font-size: 1rem !important;
   font-weight: 600 !important;

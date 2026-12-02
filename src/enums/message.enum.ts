@@ -2,6 +2,7 @@ export enum SystemMessage {
   CLOSED_TAB_BEFORE_COMPLETE = "The tab was closed before the process was completed",
   FAILED_AD_SERVER_API_CALL = "Failed to send web request to the ad server. Please try again",
   FAILED_API_CALL = "Failed to send web request. Please try again",
+  FAILED_NETWORK_API_CALL = "Could not connect. Check your internet connection",
   FAILED_DECRYPT_OLD_BACKUP = "Failed to decrypt the backup file",
   FAILED_DOWNLOAD_BACKUP_FILE = "Failed to download the backup file",
   FAILED_MIGRATION_STATUS = "Failed to get your migration status. Please try again later or contact the technical team by submitting a support ticket",
