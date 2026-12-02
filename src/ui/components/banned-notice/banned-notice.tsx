@@ -2,18 +2,27 @@ import { ReactNode } from "react";
 
 import { SUPPORT_URLS } from "@/paths";
 import { Link } from "@/ui/components/link/link";
+import { BanKind } from "@/utils/ban.util";
 
 import styles from "./banned-notice.module.css";
 
-export type BanKind = "account" | "device";
+// Any page's request that the service refuses for a ban raises the notice
+// at once (use-error-handler.ts), not only the account call. Only the
+// dashboard shell listens.
+type Listener = (kind: BanKind) => void;
+const listeners = new Set<Listener>();
 
-// The user service rejects a banned account or device with one of these
-// messages (users-services-v3 SystemError.BANNED_USER / BANNED_DEVICE).
-export function banKindOf(error: unknown): BanKind | undefined {
-  const message = String((error as { message?: string })?.message ?? "");
-  if (/account is banned/i.test(message)) return "account";
-  if (/device is banned/i.test(message)) return "device";
-  return undefined;
+export function onBanReported(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// Returns true when the banned notice will explain the error.
+export function reportBan(kind: BanKind): boolean {
+  listeners.forEach((listener) => listener(kind));
+  return listeners.size > 0;
 }
 
 // A red banner at the top of every page. The UID (wallet address) stays in

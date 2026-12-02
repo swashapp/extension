@@ -28,16 +28,10 @@ import { DASHBOARD_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { AccountInfoRes } from "@/types/api/account.type";
 import {
-  BanKind,
   BannedNotice,
-  banKindOf,
+  onBanReported,
 } from "@/ui/components/banned-notice/banned-notice";
-import {
-  ConnectionNotice,
-  ConnectionProblem,
-  connectionProblemOf,
-  onConnectionProblem,
-} from "@/ui/components/connection-notice/connection-notice";
+import { ConnectionNotice } from "@/ui/components/connection-notice/connection-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
@@ -56,6 +50,14 @@ import {
   useAccountBalance,
 } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { BanKind, banKindOf, StoredBan } from "@/utils/ban.util";
+import {
+  clearConnectionProblem,
+  ConnectionProblem,
+  connectionProblemOf,
+  onConnectionProblem,
+  showConnectionProblem,
+} from "@/utils/connection.util";
 
 import styles from "./dashboard.module.css";
 
@@ -104,10 +106,20 @@ function App(): ReactNode {
         let failure: unknown;
         let problem: ConnectionProblem | undefined;
         if (stage === AppStages.READY) {
+          // A ban the service reported on any call is remembered by the
+          // background until that call succeeds again (ADR 0034), so the
+          // notice survives a refresh. Read it after the account call, which
+          // can store or clear it.
+          const storedBan = async () =>
+            (
+              (await helper("cache")
+                .getData("ban")
+                .catch(() => undefined)) as StoredBan | undefined
+            )?.kind;
           try {
             const details = await helper("user").getAccountDetails();
             setAccount(details);
-            setBanned(details.is_blocked ? "account" : undefined);
+            setBanned(details.is_blocked ? "account" : await storedBan());
           } catch (error) {
             const kind = banKindOf(error);
             problem = kind ? undefined : connectionProblemOf(error);
@@ -124,15 +136,12 @@ function App(): ReactNode {
                 .getAddress()
                 .catch(() => "")) as string);
             setAccount({ ...InitialAccountInfoRes, ...saved, wallet });
-            setBanned(kind);
+            setBanned(kind ?? (await storedBan()));
           }
         }
         // Set the stage even after an error: routes wait for it, so pages
-        // would otherwise stay blank.
-        // Cached answers can succeed offline; the notice still says so.
-        setConnection(
-          problem ?? (navigator.onLine === false ? "offline" : undefined),
-        );
+        // would otherwise stay blank. A failed account call counts toward
+        // the connection notice like any request (connection.util.ts).
         setStage(stage);
         if (path) navigateRef.current(path);
         if (failure) throw failure;
@@ -184,19 +193,28 @@ function App(): ReactNode {
     setRetrying(true);
     const problem = await update();
     setRetrying(false);
-    if (problem) return;
+    // Cached answers can succeed offline, so stay put until back online.
+    if (problem || navigator.onLine === false) return;
+    clearConnectionProblem();
     setReloads((count) => count + 1);
     updateBalance();
     refreshProfile().then();
   }, [update, updateBalance, refreshProfile]);
 
-  // Any page's failed request can raise the notice (use-error-handler.ts),
-  // but only where the notice shows: not in onboarding or for a ban.
-  // Going offline shows the notice at once, even when no request fails,
+  // A ban refused on any page shows the banned notice at once; the account
+  // call may still be answered from cache (ADR 0033).
+  useEffect(() => {
+    if (stage !== AppStages.READY) return;
+    return onBanReported(setBanned);
+  }, [stage]);
+
+  // The notice shows after five failed requests in a row from any page
+  // (connection.util.ts), but only where it can show: not in onboarding or
+  // for a ban. Going offline shows it at once, even when no request fails,
   // because many answers come from the background's cache.
   useEffect(() => {
     if (stage !== AppStages.READY || banned) return;
-    const offline = () => setConnection("offline");
+    const offline = () => showConnectionProblem("offline");
     if (navigator.onLine === false) offline();
     window.addEventListener("offline", offline);
     const unsubscribe = onConnectionProblem(setConnection);
@@ -256,10 +274,10 @@ function App(): ReactNode {
           <>
             <div className={clsx("flex col border-box", styles.page)}>
               <TopBar key={stage} />
+              {/* App-wide notices share one place, above the page title. */}
               {stage === AppStages.READY && banned ? (
                 <BannedNotice kind={banned} />
               ) : null}
-              {stage === AppStages.READY ? <SectionTitle /> : null}
               {stage === AppStages.READY && !banned && connection ? (
                 <ConnectionNotice
                   problem={connection}
@@ -267,6 +285,7 @@ function App(): ReactNode {
                   onRetry={retry}
                 />
               ) : null}
+              {stage === AppStages.READY ? <SectionTitle /> : null}
               {stage === AppStages.READY &&
               !banned &&
               active === false &&

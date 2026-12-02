@@ -4,7 +4,8 @@
 - **Date:** 2026-12-02
 - **Supersedes:** [0029](0029-connection-notice.md), notice raised by the
   account call only
-- **Superseded by:** None
+- **Superseded by:** [0034](0034-outage-streak-and-stored-ban.md), first
+  error raises the notice
 
 ## Context
 

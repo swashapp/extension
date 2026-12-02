@@ -648,6 +648,13 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         ([ADR 0031](adr/0031-connection-errors-from-any-page.md)).
   - [x] The notice uses the attention yellow so it draws the eye (owner;
         [ADR 0032](adr/0032-connection-notice-attention.md)).
+  - [x] A ban refused on any call shows the banned notice at once, and the
+        background purges the cached account details (owner;
+        [ADR 0033](adr/0033-ban-from-any-call.md)).
+  - [x] The connection notice waits for five failed requests in a row; a
+        ban is stored until the refused call succeeds again, so it survives
+        a refresh; both notices sit above the page title (owner;
+        [ADR 0034](adr/0034-outage-streak-and-stored-ban.md)).
   - [ ] Owner check in Chrome Dev.
 
 - [ ] **34. One illustration level across the dashboard**

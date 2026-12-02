@@ -2,11 +2,13 @@ import { useCallback, useState } from "react";
 
 import { SystemMessage } from "@/enums/message.enum";
 import { Any } from "@/types/any.type";
-import {
-  connectionProblemOf,
-  reportConnectionProblem,
-} from "@/ui/components/connection-notice/connection-notice";
+import { reportBan } from "@/ui/components/banned-notice/banned-notice";
 import { toastMessage } from "@/ui/components/toast/toast-message";
+import { banKindOf } from "@/utils/ban.util";
+import {
+  connectionNoticeShown,
+  connectionProblemOf,
+} from "@/utils/connection.util";
 
 export function useErrorHandler() {
   const [error, setError] = useState<Error | null>(null);
@@ -28,11 +30,14 @@ export function useErrorHandler() {
             ?.replace("Uncaught Error: ", "")
             .replace(/^./, (c) => c.toUpperCase());
 
-        // A connection problem raises the dashboard's notice instead of one
-        // toast per failed request.
-        const problem = connectionProblemOf(err);
-        if (!problem || !reportConnectionProblem(problem))
-          toastMessage("error", message);
+        // A ban raises the banned notice; a connection error is left out
+        // while the connection notice explains it. Until five fail in a row
+        // they show as toasts (connection.util.ts).
+        const ban = banKindOf(err);
+        const explained = ban
+          ? reportBan(ban)
+          : Boolean(connectionProblemOf(err)) && connectionNoticeShown();
+        if (!explained) toastMessage("error", message);
         if (on.failure) await on.failure();
       } finally {
         if (on.finally) await on.finally();

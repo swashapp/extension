@@ -5,6 +5,7 @@ import { AcceptedAuth } from "@/enums/api.enum";
 import { CacheableRequest } from "@/types/api/request.type";
 import { GatewaySyncType } from "@/types/api/sync.type";
 import { SwashServiceConfiguration } from "@/types/storage/configuration.type";
+import { banKindOf, StoredBan } from "@/utils/ban.util";
 import { getAppName, getAppVersion } from "@/utils/browser.util";
 import { Base64url } from "@/utils/encoding.util";
 import { Logger } from "@/utils/log.util";
@@ -50,7 +51,39 @@ export abstract class BaseSwashService<T extends SwashServiceConfiguration> {
   }
 
   protected async fetch<I, O>(request: CacheableRequest<I>) {
-    return this.api.fetch<I, O>(request, swashResponseTransformer);
+    let result: O;
+    try {
+      result = await this.api.fetch<I, O>(request, swashResponseTransformer);
+    } catch (error) {
+      const kind = banKindOf(error);
+      if (kind) {
+        // Remember the ban and the refused call, and drop the cached account
+        // details so the next account check asks the service (ADR 0033,
+        // ADR 0034).
+        this.logger.info("Ban reported, storing it and clearing the account");
+        await this.cache.setData(
+          "ban",
+          { kind, path: request.path },
+          { ttl: Number.MAX_SAFE_INTEGER },
+        );
+        await this.cache.clearData("account");
+      }
+      throw error;
+    }
+    // The ban lifts once the call it refused succeeds again.
+    if (this.storedBan()?.path === request.path) {
+      this.logger.info("Refused call succeeded, clearing the stored ban");
+      await this.cache.clearData("ban");
+    }
+    return result;
+  }
+
+  private storedBan(): StoredBan | undefined {
+    try {
+      return this.cache.getData("ban") as StoredBan;
+    } catch {
+      return undefined;
+    }
   }
 
   protected async generateToken<T extends AcceptedAuth>(

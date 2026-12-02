@@ -2,54 +2,10 @@ import clsx from "clsx";
 import { ReactNode } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
-import { SystemMessage } from "@/enums/message.enum";
 import { Button } from "@/ui/components/button/button";
+import { ConnectionProblem } from "@/utils/connection.util";
 
 import styles from "./connection-notice.module.css";
-
-export type ConnectionProblem = "offline" | "network" | "service";
-
-// The background reports these failures by message (api.service.ts); the
-// dispatcher passes on only the message, lowercased by BaseError.
-const NETWORK_ERRORS = [
-  SystemMessage.FAILED_NETWORK_API_CALL,
-  "failed to fetch",
-  "networkerror",
-].map((text) => text.toLowerCase());
-const SERVICE_ERRORS = [
-  SystemMessage.FAILED_API_CALL,
-  SystemMessage.TIMEOUT_API_CALL,
-].map((text) => text.toLowerCase());
-
-export function connectionProblemOf(
-  error: unknown,
-): ConnectionProblem | undefined {
-  const message = String(
-    (error as { message?: string })?.message ?? "",
-  ).toLowerCase();
-  const network = NETWORK_ERRORS.some((text) => message.includes(text));
-  if (!network && !SERVICE_ERRORS.some((text) => message.includes(text)))
-    return undefined;
-  if (navigator.onLine === false) return "offline";
-  return network ? "network" : "service";
-}
-
-// The dashboard shell listens for connection problems from any page. While it
-// listens, a failed request raises its notice instead of a toast; the popup
-// and new tab have no notice and keep their toasts.
-type Listener = (problem: ConnectionProblem) => void;
-const listeners = new Set<Listener>();
-
-export function onConnectionProblem(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-// Returns true when a notice will explain the problem.
-export function reportConnectionProblem(problem: ConnectionProblem): boolean {
-  listeners.forEach((listener) => listener(problem));
-  return listeners.size > 0;
-}
 
 const Copy: Record<ConnectionProblem, { title: string; text: string }> = {
   offline: {
@@ -66,7 +22,7 @@ const Copy: Record<ConnectionProblem, { title: string; text: string }> = {
   },
 };
 
-// An attention card under the page title, for when the Swash service does
+// An attention card above the page title, for when the Swash service does
 // not answer. The UID stays in the top bar from the saved details.
 export function ConnectionNotice({
   problem,
