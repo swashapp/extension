@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { CSSProperties, useEffect, useRef, useState } from "react";
 
 import { ButtonColors } from "@/enums/button.enum";
 import { WEBSITE_URLs } from "@/paths";
@@ -8,6 +8,14 @@ import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { useTheme } from "@/ui/context/theme.context";
 
 import styles from "./recaptcha.module.css";
+
+// The frame always lays out at this size, which holds Google’s 400 × 580
+// image challenge, and scales down as a whole where there is less room
+// (ADR 0035). Keep in step with recaptcha.module.css.
+const FRAME_WIDTH = 534;
+const FRAME_HEIGHT = 620;
+// The dialog around the frame: its margins, padding and Back button.
+const DIALOG_ROOM = 200;
 
 export function Recaptcha({
   className = "",
@@ -28,6 +36,30 @@ export function Recaptcha({
 }) {
   const { theme } = useTheme();
   const [visible, setVisible] = useState<boolean>(false);
+  const box = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    const fit = () => {
+      // Hidden steps measure zero; they fit again when shown.
+      if (!element.clientWidth) return;
+      const room = Math.min(
+        element.clientWidth / FRAME_WIDTH,
+        (window.innerHeight - DIALOG_ROOM) / FRAME_HEIGHT,
+      );
+      setScale(Math.min(1, Math.max(0.4, room)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
 
   useEffect(() => {
     window.onmessage = (
@@ -38,20 +70,20 @@ export function Recaptcha({
   }, [onDataReceived]);
 
   return (
-    <div className={"flex col gap40"}>
+    <div className={clsx("flex col gap40", styles.root)}>
       <div className={className}>
-        <div className={clsx("flex col justify-center", styles.container)}>
+        <div
+          ref={box}
+          className={clsx("flex col justify-center", styles.container)}
+          style={{ "--frame-scale": scale } as CSSProperties}
+        >
           {visible ? null : <WaitingProgressBar />}
           <iframe
             title={"Human Check"}
             src={`${WEBSITE_URLs.recaptcha}?theme=${theme}`}
             scrolling={"no"}
-            style={{
-              height: "100%",
-              border: "none",
-              overflow: "hidden",
-              display: visible ? "unset" : "none",
-            }}
+            className={styles.frame}
+            style={{ display: visible ? undefined : "none" }}
             onLoad={() => setVisible(true)}
           >
             <p>Your browser does not support iframe.</p>

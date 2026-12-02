@@ -33,10 +33,7 @@ import { DynamicTable } from "@/ui/components/dynamic-table/dynamic-table";
 import { Input } from "@/ui/components/input/input";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
-import {
-  PHONE_DIALOG_TITLE,
-  PhoneDialog,
-} from "@/ui/components/phone-verification/phone-verification";
+import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-dialog";
 import { closePopup, showPopup } from "@/ui/components/popup/popup";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { Recaptcha } from "@/ui/components/recaptcha/recaptcha";
@@ -597,14 +594,11 @@ export function Settings(): ReactNode {
   }, [safeRun]);
 
   const openPhone = () =>
-    openDialog(
-      <PhoneDialog
-        current={account.phone}
-        canVerify={canVerify}
-        verifyThreshold={verifyThreshold}
-      />,
-      PHONE_DIALOG_TITLE,
-    );
+    openPhoneDialog({
+      current: account.phone,
+      canVerify,
+      verifyThreshold,
+    });
 
   return (
     <div className={"board"}>

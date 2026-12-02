@@ -33,7 +33,6 @@ import {
 } from "@/ui/components/banned-notice/banned-notice";
 import { ConnectionNotice } from "@/ui/components/connection-notice/connection-notice";
 import { Popup } from "@/ui/components/popup/popup";
-import { countUnanswered } from "@/ui/components/profile-questions/profile-questions";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
 import { TabBar } from "@/ui/components/tab-bar/tab-bar";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
@@ -58,6 +57,7 @@ import {
   onConnectionProblem,
   showConnectionProblem,
 } from "@/utils/connection.util";
+import { countUnanswered } from "@/utils/profile.util";
 
 import styles from "./dashboard.module.css";
 

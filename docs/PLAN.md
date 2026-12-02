@@ -674,6 +674,36 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         Help, empty History and onboarding, light and dark.
   - [ ] Owner review in Chrome Dev.
 
+- [ ] **35. Verification steps fit, code boxes, first-load weight, video**
+      (2026-12-02, owner;
+      [ADR 0035](adr/0035-verification-fit-and-code-boxes.md),
+      [ADR 0036](adr/0036-lean-first-load.md)).
+
+  - [x] reCAPTCHA: the frame keeps one 534 × 620 layout, which holds
+        Google's 400 × 580 image challenge, and scales down as a whole to
+        the room in the dialog, page or window. It was 274 px wide on a
+        390 px window and made the dialog scroll on a 640 px tall one.
+        Measured in the harness at 1440 × 900, 1280 × 640, 390 × 844 and
+        360 × 640, in the dialog and onboarding, with a local stand-in page.
+  - [x] Phone dialog: the open country list overflows the dialog instead
+        of being cut off at its edge; the dialog scrolls again once it
+        closes. Its last row is visible at all four sizes.
+  - [x] The verification code takes six boxes, with paste, autofill,
+        Backspace and arrow keys, in onboarding and the phone dialog.
+        Letters are ignored; Next unlocks at six digits.
+  - [x] Performance: the dashboard entry no longer loads MUI Select, Menu
+        and Popover for one count (408 to 350 KB of script), and Wallet and
+        Settings load the phone dialog only when it opens (Wallet 535 to
+        473 KB of script and 92 to 45 KB of styles; Settings 533 to 436 KB
+        and 91 to 43 KB). The harness found no duplicate account or balance
+        calls and no long tasks.
+  - [x] A local video, 5:09 at 1920 × 1080, 30 fps, H.264, 77 MB, of every
+        flow, path and state in both themes, from the stubbed harness:
+        `extension-redesign-handoff/video/swash-dashboard-walkthrough.mp4`.
+        Not committed.
+  - [ ] Owner check in Chrome Dev, including a real reCAPTCHA challenge,
+        which the harness cannot load.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -795,7 +825,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish steps 33 and 34, then owner review of steps 30 to 34 on every page in both themes, including the
+1. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
 2. Owner review of steps 20 to 28, then a check in the loaded extension

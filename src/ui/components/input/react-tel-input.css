@@ -56,6 +56,12 @@
   scrollbar-width: none !important;
 }
 
+/* While the list is open, it may run past the dialog’s edge instead of
+   being cut off there (ADR 0035). The list exists only while open. */
+.MuiDialog-paper:has(.react-tel-input .country-list) {
+  overflow: visible;
+}
+
 .react-tel-input .country-list::-webkit-scrollbar {
   display: none !important;
 }

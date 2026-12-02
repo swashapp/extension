@@ -7,27 +7,11 @@ import { GetAdditionalInfoRes, GetAvailableInfo } from "@/types/api/info.type";
 import { Select } from "@/ui/components/input/select";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { countUnanswered, EMPTY_ANSWERS } from "@/utils/profile.util";
 
 import styles from "./profile-questions.module.css";
 
 type Answers = GetAdditionalInfoRes;
-
-const EMPTY: Answers = {
-  birth: "",
-  gender: "",
-  marital: "",
-  household: "",
-  employment: "",
-  income: "",
-  industry: "",
-};
-
-// How many of the seven questions have no answer.
-export function countUnanswered(answers: Partial<Answers>): number {
-  return (Object.keys(EMPTY) as (keyof Answers)[]).filter(
-    (key) => !answers[key],
-  ).length;
-}
 
 // The seven profile questions, used by the Profile page and onboarding.
 // `footer` renders the actions; `save` resolves to true when it saved.
@@ -58,7 +42,7 @@ export function ProfileQuestions({
     industry: [],
     income: [],
   });
-  const [answers, setAnswers] = useState<Answers>(EMPTY);
+  const [answers, setAnswers] = useState<Answers>(EMPTY_ANSWERS);
   const [saving, setSaving] = useState<boolean>(false);
 
   useEffect(() => {
@@ -71,7 +55,7 @@ export function ProfileQuestions({
     safeRun(async () => {
       const info = await helper("user").getAdditionalInfo();
       setAnswers({
-        ...EMPTY,
+        ...EMPTY_ANSWERS,
         ...info,
         birth: info.birth ? `${info.birth}` : "",
       });

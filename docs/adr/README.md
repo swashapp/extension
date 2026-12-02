@@ -54,3 +54,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0032](0032-connection-notice-attention.md)                  | Accepted   | Show the connection notice in the attention yellow                  |
 | [0033](0033-ban-from-any-call.md)                            | Accepted   | Show a ban from any call and purge the cached account               |
 | [0034](0034-outage-streak-and-stored-ban.md)                 | Accepted   | Wait for five failures, remember bans and share the notice place    |
+| [0035](0035-verification-fit-and-code-boxes.md)              | Accepted   | Fit the verification steps and enter codes in boxes                 |
+| [0036](0036-lean-first-load.md)                              | Accepted   | Keep rarely used code out of the first load                         |

@@ -42,10 +42,7 @@ import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
-import {
-  PHONE_DIALOG_TITLE,
-  PhoneDialog,
-} from "@/ui/components/phone-verification/phone-verification";
+import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-dialog";
 import { closePopup } from "@/ui/components/popup/popup";
 import { StepperProgress } from "@/ui/components/progress/stepper-progress";
 import { toastMessage } from "@/ui/components/toast/toast-message";
@@ -274,14 +271,11 @@ function WithdrawCrypto({
   }>();
 
   const openPhone = () =>
-    openDialog(
-      <PhoneDialog
-        current={account.phone}
-        canVerify={!!verifyThreshold?.canVerify}
-        verifyThreshold={verifyThreshold?.minAmount || ""}
-      />,
-      PHONE_DIALOG_TITLE,
-    );
+    openPhoneDialog({
+      current: account.phone,
+      canVerify: !!verifyThreshold?.canVerify,
+      verifyThreshold: verifyThreshold?.minAmount || "",
+    });
 
   useEffect(() => {
     if (account.is_verified || verifyThreshold) return;

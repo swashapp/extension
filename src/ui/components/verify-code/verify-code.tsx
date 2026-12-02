@@ -1,8 +1,8 @@
 import clsx from "clsx";
 import { ReactNode, useCallback, useId, useMemo, useState } from "react";
 
+import { CodeInput } from "@/ui/components/code-input/code-input";
 import { Countdown } from "@/ui/components/countdown/countdown";
-import { InputBase } from "@/ui/components/input/input-base";
 import { Label } from "@/ui/components/label/label";
 import { NavigationButtons } from "@/ui/components/navigation-buttons/navigation-buttons";
 import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
@@ -34,7 +34,7 @@ export function VerifyCode({
   const [code, setCode] = useState("");
   const [over, setOver] = useState(false);
 
-  const isCodeValid = useMemo(() => code.length >= 6, [code.length]);
+  const isCodeValid = useMemo(() => code.length === 6, [code.length]);
 
   const onOver = useCallback(() => {
     setOver(true);
@@ -61,18 +61,11 @@ export function VerifyCode({
   const body = (
     <div className={"flex col gap8"}>
       <Label id={codeId} text={"Verification code"}>
-        <InputBase
+        <CodeInput
           id={codeId}
-          type={"text"}
-          name={"code"}
-          inputMode={"numeric"}
-          autoComplete={"one-time-code"}
-          placeholder={"Enter the code"}
-          value={code}
+          labelledBy={`${codeId}-label`}
           autoFocus={true}
-          onChange={(e) => {
-            setCode(e.target.value.replace(/[^0-9]/g, ""));
-          }}
+          onChange={setCode}
         />
       </Label>
       <p className={"small muted"} aria-live={"polite"}>
