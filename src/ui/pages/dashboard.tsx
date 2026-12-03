@@ -274,7 +274,8 @@ function App(): ReactNode {
           <>
             <div className={clsx("flex col border-box", styles.page)}>
               <TopBar key={stage} />
-              {/* App-wide notices share one place, above the page title. */}
+              {/* App-wide notices share one place, above the page title, one
+                  at a time: banned, then connection, then Swash is off. */}
               {stage === AppStages.READY && banned ? (
                 <BannedNotice kind={banned} />
               ) : null}
@@ -287,6 +288,7 @@ function App(): ReactNode {
               ) : null}
               {stage === AppStages.READY &&
               !banned &&
+              !connection &&
               active === false &&
               location.pathname !== DASHBOARD_PATHS.data ? (
                 <OffNotice />
