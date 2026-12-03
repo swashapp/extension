@@ -218,3 +218,15 @@
     display: flex !important;
   }
 }
+
+/* One column: the referral bonus leads, and "How the bonus is shared" takes
+   its place after the links. */
+@media only screen and (max-width: 63.99rem) {
+  .first {
+    order: -1;
+  }
+
+  .after {
+    order: 1;
+  }
+}

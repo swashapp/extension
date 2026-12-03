@@ -56,3 +56,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0034](0034-outage-streak-and-stored-ban.md)                 | Accepted   | Wait for five failures, remember bans and share the notice place    |
 | [0035](0035-verification-fit-and-code-boxes.md)              | Accepted   | Fit the verification steps and enter codes in boxes                 |
 | [0036](0036-lean-first-load.md)                              | Accepted   | Keep rarely used code out of the first load                         |
+| [0037](0037-dock-like-the-app.md)                            | Accepted   | Match the dock to the Swash mobile app                              |
+| [0038](0038-skip-about-you-when-profile-complete.md)         | Accepted   | Skip "About you" when the profile is complete                       |

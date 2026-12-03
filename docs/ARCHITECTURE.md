@@ -55,7 +55,9 @@ except Your data shows a notice that links to Your data, where the same switch
 can turn it back on. It also counts unanswered profile questions
 for the Wallet reminder, the Profile count, and the Account dot. Onboarding
 and the v3 upgrade land on Wallet; the sign-up flows include a skippable
-"About you" step with the profile questions.
+"About you" step with the profile questions. The step reads the answers when
+it opens and moves on when all seven are answered
+([ADR 0038](adr/0038-skip-about-you-when-profile-complete.md)).
 
 ## Message dispatch
 

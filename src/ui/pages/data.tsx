@@ -222,9 +222,9 @@ export function Data(): ReactNode {
           </section>
         </div>
 
-        <div className={"stack span-4"}>
+        <div className={"stack span-4 is-flat-narrow"}>
           <section
-            className={clsx("surface-card flex col gap12", {
+            className={clsx("surface-card flex col gap12", styles.first, {
               "is-mint": active !== false,
               "is-attn": active === false,
             })}

@@ -374,6 +374,17 @@ accounts, production services, or the onboarding and upgrade flows end to end.
     then connection, then Swash is off.
   - Below 480 px the toast library pinned toasts to the top-left corner
     with no gutter; since 2026-12-03 they keep 16 px on every side.
+  - The light dock was hard to see on the light page; since 2026-12-03 the
+    dock uses the mobile app's glass in both themes, with its solid fill
+    when transparency is reduced. Dark dims the backdrop to 55%, not the
+    app's 70%, to keep labels at 4.5:1
+    ([ADR 0037](adr/0037-dock-like-the-app.md)).
+  - In one column (below 64rem) since 2026-12-04: Invite friends swaps
+    "How the bonus is shared" and the referral bonus card, and Account
+    shows phone verification, then account details, then sign-in. Your
+    data shows the Swash on/off card first. The side stacks dissolve into the board
+    (`is-flat-narrow`) so single cards can move with `order`; focus order
+    still follows the wide layout.
   - History amounts show "12.5" instead of "12.5000"; rows without a
     charity or module get a title.
   - Invite links table was squeezed at 1024 px; cards now show below
@@ -751,6 +762,20 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] ESLint, Prettier, tsc against the base count, `--noUnusedLocals`,
         and the harness pages in both themes (152 build files identical; tsc
         unchanged at 8; 26 renders, no errors).
+
+- [x] **38. Skip "About you" when the profile is complete** (2026-12-05,
+      owner request, [ADR 0038](adr/0038-skip-about-you-when-profile-complete.md)).
+
+  - [x] When the "About you" step opens after sign-up or account setup, it
+        reads the profile answers behind a spinner. When all seven are
+        answered, it moves on to the last step; when any are open or the read
+        fails, it shows the questions. The step does the read itself, because
+        re-rendering the onboarding page during the sign-up wait step would
+        run sign-up again.
+  - [x] Verify with the baseline and a stubbed harness run for a complete,
+        an incomplete and a failed profile read (one read and one move on
+        when complete, through 30 parent re-renders; the questions show for
+        the other two; tsc unchanged at 8).
 
 ## Current state
 

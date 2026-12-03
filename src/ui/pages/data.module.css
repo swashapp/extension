@@ -178,3 +178,10 @@
 .pink {
   background: var(--color-object-2);
 }
+
+/* One column: the Swash on/off card leads. */
+@media only screen and (max-width: 63.99rem) {
+  .first {
+    order: -1;
+  }
+}

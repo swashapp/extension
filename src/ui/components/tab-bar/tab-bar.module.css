@@ -120,25 +120,22 @@
     0 0 0 2px var(--color-surface);
 }
 
-/* Glass dock in both themes (ADR 0009), with the new tab's white edge. The backdrop filter also brightens
-   (light) or dims (dark) whatever is behind, so labels stay readable over
-   bright cards. */
+/* Glass dock in both themes, the same as the Swash mobile app (ADR 0037):
+   the page shows through a thin tint, blurred, saturated and lightly
+   brightened (light) or dimmed (dark), inside a visible edge. */
 .container {
-  /* Thinner at the top, so more of the page shows through, and the earlier
-     tint behind the labels, which keeps them at 4.5:1 or more over bright
-     cards (measured with the harness glass check). */
   background: linear-gradient(
     180deg,
-    var(--glass-light-top) 0%,
-    var(--color-glass) 70%
+    var(--dock-light-top) 0%,
+    var(--dock-light-bottom) 70%
   );
-  -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
-  backdrop-filter: blur(20px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(180%) brightness(1.04);
+  backdrop-filter: blur(20px) saturate(180%) brightness(1.04);
   box-shadow:
     0 16px 40px var(--color-ink-a12),
     inset 0 1px 0 var(--color-white),
-    inset 0 -1px 0 var(--glass-light-lowlight),
-    0 0 0 1px var(--color-glass-strong);
+    inset 0 -1px 0 var(--dock-light-lowlight),
+    0 0 0 1px var(--dock-light-edge);
 }
 
 .container .item:not(.active) {
@@ -146,7 +143,7 @@
 }
 
 .container .item:not(.active):hover {
-  background: var(--color-glass);
+  background: var(--color-layer);
   color: var(--color-jet-black);
 }
 
@@ -154,8 +151,9 @@
   background: linear-gradient(
     180deg,
     var(--glass-dark-top) 0%,
-    var(--glass-dark-bottom) 100%
+    var(--glass-dark-bottom) 70%
   );
+  /* The app dims to 70%; 55% keeps labels at 4.5:1 over bright cards. */
   -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   backdrop-filter: blur(20px) saturate(200%) brightness(0.55);
   box-shadow:
@@ -174,15 +172,24 @@
   color: var(--color-white);
 }
 
+/* The app's solid dock, for when transparency is reduced. */
 @media (prefers-reduced-transparency: reduce) {
   .container {
-    background: var(--color-surface);
+    background: linear-gradient(
+      180deg,
+      var(--dock-light-solid-top),
+      var(--dock-light-solid-bottom)
+    );
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
 
   [data-theme="dark"] .container {
-    background: var(--glass-dark-solid);
+    background: linear-gradient(
+      180deg,
+      var(--dock-dark-solid-top),
+      var(--dock-dark-solid-bottom)
+    );
   }
 }
 

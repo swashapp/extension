@@ -150,6 +150,20 @@
   }
 }
 
+/* In one column a stack can dissolve into the board, so a page can place its
+   cards one by one with `order`. */
+@media only screen and (max-width: 63.99rem) {
+  .board > .is-flat-narrow {
+    display: contents;
+  }
+
+  .board > .is-flat-narrow > * {
+    grid-column: span 12;
+    min-width: 0;
+    animation: rise-in 360ms var(--ease-standard) 150ms backwards;
+  }
+}
+
 @media only screen and (max-width: 39.99rem) {
   .board {
     gap: 1rem;

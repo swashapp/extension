@@ -100,3 +100,14 @@
     align-items: flex-start !important;
   }
 }
+
+/* One column: phone verification, then account details, then the rest. */
+@media only screen and (max-width: 63.99rem) {
+  .first {
+    order: -2;
+  }
+
+  .second {
+    order: -1;
+  }
+}

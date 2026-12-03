@@ -434,7 +434,7 @@ export function InviteFriends(): ReactNode {
   return (
     <div className={"board"}>
       <section
-        className={"surface-card flex col gap16"}
+        className={clsx("surface-card flex col gap16", styles.after)}
         aria-labelledby={"invite-flow"}
       >
         <div className={"flex col gap8"}>
@@ -447,7 +447,7 @@ export function InviteFriends(): ReactNode {
           share={preview ?? summary.default_link?.referral_share ?? 50}
         />
       </section>
-      <div className={"stack span-8"}>
+      <div className={"stack span-8 is-flat-narrow"}>
         <section
           className={"surface-card flex col gap16 full-fields"}
           aria-labelledby={"invite-link"}
@@ -543,9 +543,9 @@ export function InviteFriends(): ReactNode {
           />
         </section>
       </div>
-      <div className={"stack span-4"}>
+      <div className={"stack span-4 is-flat-narrow"}>
         <section
-          className={"surface-card is-lilac flex col gap8"}
+          className={clsx("surface-card is-lilac flex col gap8", styles.first)}
           aria-labelledby={"invite-bonus"}
         >
           <div className={"card-art"} aria-hidden={true}>
@@ -576,7 +576,7 @@ export function InviteFriends(): ReactNode {
           </Link>
         </section>
         <section
-          className={"surface-card is-pink flex col gap16"}
+          className={clsx("surface-card is-pink flex col gap16", styles.after)}
           aria-labelledby={"invite-ways"}
         >
           <h2 id={"invite-ways"} className={"card-title"}>

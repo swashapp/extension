@@ -602,12 +602,16 @@ export function Settings(): ReactNode {
 
   return (
     <div className={"board"}>
-      <div className={"stack span-8"}>
+      <div className={"stack span-8 is-flat-narrow"}>
         <section
-          className={clsx("surface-card flex align-center gap16 wrap", {
-            "is-mint": account.is_verified,
-            "is-attn": !account.is_verified,
-          })}
+          className={clsx(
+            "surface-card flex align-center gap16 wrap",
+            styles.first,
+            {
+              "is-mint": account.is_verified,
+              "is-attn": !account.is_verified,
+            },
+          )}
           aria-labelledby={"account-phone"}
         >
           <div className={clsx("flex col gap8", styles.phoneText)}>
@@ -687,9 +691,9 @@ export function Settings(): ReactNode {
         </section>
       </div>
 
-      <div className={"stack span-4 is-stretch"}>
+      <div className={"stack span-4 is-stretch is-flat-narrow"}>
         <section
-          className={"surface-card flex col gap16"}
+          className={clsx("surface-card flex col gap16", styles.second)}
           aria-labelledby={"account-details"}
         >
           <h2 id={"account-details"} className={"card-title"}>

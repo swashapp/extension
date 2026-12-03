@@ -59,14 +59,21 @@
   /* Glass for the bottom bar, the new tab and its panel (ADR 0009). Values
      are tuned for label contrast over real pages; change them only with a
      contrast check. */
-  --glass-light-top: #ffffff47;
-  --glass-light-lowlight: #ffffff59;
   --glass-light-panel: #ffffffe0;
   --glass-light-hover: #ffffff2e;
   --glass-light-ink: #2b302d;
-  --glass-dark-top: #3a3a3a5c;
-  --glass-dark-bottom: #1a1a1a40;
-  --glass-dark-solid: #3d3d3d;
+  /* The dock, as in the Swash mobile app (ADR 0037): a thin tint over the
+     blurred page, and a solid fill where transparency is reduced. */
+  --dock-light-top: #ffffff26;
+  --dock-light-bottom: #ffffff59;
+  --dock-light-solid-top: #ffffff;
+  --dock-light-solid-bottom: #e6e6e6;
+  --dock-light-edge: #14141429;
+  --dock-light-lowlight: #ffffff99;
+  --glass-dark-top: #3a3a3a47;
+  --glass-dark-bottom: #1a1a1a33;
+  --dock-dark-solid-top: #3a3a3a;
+  --dock-dark-solid-bottom: #262626;
   --glass-dark-field: #2626267a;
   --glass-dark-panel: #262626e6;
   --glass-dark-highlight: #ffffff40;
