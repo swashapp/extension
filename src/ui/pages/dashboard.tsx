@@ -16,7 +16,6 @@ import {
   Navigate,
   Route,
   Routes,
-  Link,
   useLocation,
   useNavigate,
 } from "react-router-dom";
@@ -32,6 +31,7 @@ import {
   onBanReported,
 } from "@/ui/components/banned-notice/banned-notice";
 import { ConnectionNotice } from "@/ui/components/connection-notice/connection-notice";
+import { OffNotice } from "@/ui/components/off-notice/off-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
 import { TabBar } from "@/ui/components/tab-bar/tab-bar";
@@ -285,20 +285,13 @@ function App(): ReactNode {
                   onRetry={retry}
                 />
               ) : null}
-              {stage === AppStages.READY ? <SectionTitle /> : null}
               {stage === AppStages.READY &&
               !banned &&
               active === false &&
               location.pathname !== DASHBOARD_PATHS.data ? (
-                <div className={styles.off} role={"status"}>
-                  <span className={"attn-mark"} aria-hidden={true} />
-                  <strong>Swash is off.</strong> Nothing is collected and you
-                  earn nothing.{" "}
-                  <Link to={DASHBOARD_PATHS.data} className={"inline-link"}>
-                    Turn it on in Your data
-                  </Link>
-                </div>
+                <OffNotice />
               ) : null}
+              {stage === AppStages.READY ? <SectionTitle /> : null}
               <main className={clsx("relative", styles.content)}>
                 {/* Routes wait for the stage, so an early redirect cannot
                     send an onboarding or upgrade address to Wallet. */}

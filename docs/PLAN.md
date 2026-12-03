@@ -367,6 +367,10 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - The phone dock was attached to the bottom edge with square lower
     corners; since 2026-12-03 it floats 16 px from the edges, fully
     rounded, like the laptop dock.
+  - "Swash is off" was a thin bar under the page title; since 2026-12-03
+    it is a notice card like the connection notice (`OffNotice`), above
+    the page title with the other notices, and "Turn it on" opens Your
+    data.
   - History amounts show "12.5" instead of "12.5000"; rows without a
     charity or module get a title.
   - Invite links table was squeezed at 1024 px; cards now show below

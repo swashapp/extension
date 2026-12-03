@@ -27,27 +27,6 @@
   min-width: 0;
 }
 
-/* Shown on every page while Swash is off. */
-.off {
-  padding: 0.875rem 1.25rem;
-  border-radius: 0.75rem;
-  background: var(--color-warning-surface);
-  box-shadow: inset 0 0 0 1px var(--color-warning-line);
-  color: var(--color-warning-ink);
-}
-
-/* The bar stays yellow in both themes, so its link keeps the dark ink
-   instead of the dark theme's white link colour. */
-.off :global(.inline-link),
-.off :global(.inline-link):hover {
-  color: var(--color-warning-ink) !important;
-  text-decoration-color: currentColor;
-}
-
-.off :global(.inline-link):focus-visible {
-  outline-color: var(--color-warning-ink);
-}
-
 /* Keep running text near 65 characters a line. */
 .content :global(p) {
   max-width: 65ch;
