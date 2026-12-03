@@ -3,6 +3,16 @@
   width: min(24rem, calc(100vw - 2rem)) !important;
 }
 
+/* The library pins the stack to the top-left corner below 480 px; keep the
+   phone gutter on every side instead. */
+@media only screen and (max-width: 480px) {
+  .stack {
+    top: 1rem !important;
+    right: 1rem !important;
+    left: 1rem !important;
+  }
+}
+
 .container {
   align-items: flex-start !important;
   min-height: 0 !important;

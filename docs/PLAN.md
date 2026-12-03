@@ -371,6 +371,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
     it is a notice card like the connection notice (`OffNotice`), above
     the page title with the other notices, and "Turn it on" opens Your
     data.
+  - Below 480 px the toast library pinned toasts to the top-left corner
+    with no gutter; since 2026-12-03 they keep 16 px on every side.
   - History amounts show "12.5" instead of "12.5000"; rows without a
     charity or module get a title.
   - Invite links table was squeezed at 1024 px; cards now show below
