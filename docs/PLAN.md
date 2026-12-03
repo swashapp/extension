@@ -364,6 +364,9 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - Report tabs wrapped into a tall pill on phones; they now scroll in one
     row. The faded ends were removed on 2026-12-02: they read as a glow on
     the selected tab; the cut-off last tab shows there is more.
+  - The phone dock was attached to the bottom edge with square lower
+    corners; since 2026-12-03 it floats 16 px from the edges, fully
+    rounded, like the laptop dock.
   - History amounts show "12.5" instead of "12.5000"; rows without a
     charity or module get a title.
   - Invite links table was squeezed at 1024 px; cards now show below
