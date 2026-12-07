@@ -105,10 +105,12 @@ Before changing the repository:
   non-production accounts and data.
 - The service endpoints in `src/paths.ts` are production endpoints. A loaded
   build, even a development build, talks to production Swash services.
-- Treat `run*`, `release*`, `pack*`, `subgraph:*`, `format`, `lint:code`, and
-  `clean*` as side-effecting. `format` and `lint:code` rewrite files; `release*`
-  and `pack*` write archives to `releases/`; `subgraph:deploy*` publishes to a
-  graph node.
+- Treat `run*`, `capture*`, `release*`, `pack*`, `subgraph:*`, `format`,
+  `lint:code`, and `clean*` as side-effecting. `capture*` loads the built
+  extension with mock data and no network
+  ([ADR 0039](docs/adr/0039-mock-data-screen-captures.md)). `format` and
+  `lint:code` rewrite files; `release*` and `pack*` write archives to
+  `releases/`; `subgraph:deploy*` publishes to a graph node.
 - Every `build:*` script deletes and rewrites `dist/`. Tell the user before
   running one when `dist/` may hold a build they use.
 - Render UI for verification only with a throwaway harness outside the

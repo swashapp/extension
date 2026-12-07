@@ -58,3 +58,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0036](0036-lean-first-load.md)                              | Accepted   | Keep rarely used code out of the first load                         |
 | [0037](0037-dock-like-the-app.md)                            | Accepted   | Match the dock to the Swash mobile app                              |
 | [0038](0038-skip-about-you-when-profile-complete.md)         | Accepted   | Skip "About you" when the profile is complete                       |
+| [0039](0039-mock-data-screen-captures.md)                    | Accepted   | Capture marketing screenshots with mock data                        |
+| [0040](0040-bonus-chart-avatars.md)                          | Accepted   | Show the people in the bonus chart                                  |

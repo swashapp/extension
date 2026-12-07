@@ -112,6 +112,29 @@ function Symbol({ name }: { name: string }) {
           <path d="M40 40v3m20-3v3m-17 11q7 5 14 0" fill="none" />
         </>
       );
+    case "human-long":
+      return (
+        <>
+          <path
+            d="M22 62V36c0-21 12-29 28-29s28 8 28 29v26q-7 4-13 0H35q-6 4-13 0Z"
+            fill="var(--art-ink)"
+          />
+          <path
+            d="M16 91c0-19 12-30 34-30s34 11 34 30"
+            fill="var(--art-paper)"
+          />
+          <path d="M39 57v13l11 9 11-9V57" fill="var(--art-paper)" />
+          <path
+            d="M27 38c0-30 46-30 46 0v8c0 17-9 23-23 23S27 63 27 46Z"
+            fill="var(--art-paper)"
+          />
+          <path
+            d="M26 36c7-2 16-8 21-18 5 10 15 16 27 18-1-16-10-24-24-24S26 20 26 36Z"
+            fill="var(--art-ink)"
+          />
+          <path d="M40 43v3m20-3v3m-17 11q7 5 14 0" fill="none" />
+        </>
+      );
     case "thumbs-up":
       return (
         <>

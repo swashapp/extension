@@ -131,6 +131,9 @@ The following are not safe read-only verification steps:
 
 - loading `dist/` in a browser or running `web-ext` runs the background against
   production services and real browsing;
+- `capture*` loads `dist/` in Playwright's Chromium with mock dashboard data,
+  no network beyond localhost and a throwaway profile, and writes images to
+  `captures/` ([ADR 0039](adr/0039-mock-data-screen-captures.md));
 - signing in, verifying, withdrawing, donating, backing up, or merging changes
   real account state;
 - `release*` and `pack*` write archives to `releases/`;

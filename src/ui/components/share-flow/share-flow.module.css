@@ -51,6 +51,7 @@
   overflow: hidden;
   border-radius: 1rem;
   color: var(--color-jet-black);
+  container-type: inline-size;
   transition:
     flex-grow 360ms var(--ease-standard),
     opacity 200ms var(--ease-standard),
@@ -61,6 +62,27 @@
   font-size: 1rem;
   font-weight: 700;
   color: inherit;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* The person whose money the slice is (ADR 0040). It gives way when a
+   slice is too narrow for it, so the label keeps its room. */
+.avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+@container (max-width: 4.5rem) {
+  .avatar {
+    display: none;
+  }
 }
 
 .part small {

@@ -777,6 +777,45 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         when complete, through 30 parent re-renders; the questions show for
         the other two; tsc unchanged at 8).
 
+- [x] **39. Repeatable marketing screenshots** (2026-12-06, owner request
+      from the website work, [ADR 0039](adr/0039-mock-data-screen-captures.md)).
+
+  - [x] Add `dev/capture/`: a Playwright script that loads `dist/` in a
+        throwaway profile with every non-local host unresolvable, answers
+        the dashboard's helper messages with fictional data, and shoots
+        Wallet, the Donations list, the donate window (ongoing and one-off),
+        an ongoing donation and Invite friends at 1440×900 @2x in both
+        themes, plus content and dialog crops.
+  - [x] Add `yarn capture:screens` (build, then capture) and
+        `yarn capture:dist` (capture only). Output goes to the git-ignored
+        `captures/`, or to `CAPTURE_OUT`.
+  - [x] Add `playwright` as a dev dependency, pinned to the website's
+        version; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` points at another
+        Chromium build.
+  - [x] Verify with one full run (ten pages, 26 images, 13 per theme; no
+        page errors), the baseline and the palette check (tsc unchanged at
+        8). Playwright 1.64.1 wants a Chromium build not installed here, so
+        the run used the cached Chrome for Testing through
+        `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
+  - [x] Ad shots for the website's Advertise sizes page: Wallet with its
+        300×250 ad, the popup with its 320×100 ad, and Wallet without an ad
+        as the popup's backdrop, in both themes. The ad frame gets a local,
+        clearly fictional sample creative; nothing leaves the machine. The
+        old 250×250 dashboard corner ad no longer exists.
+
+- [x] **40. People in the bonus chart** (2026-12-06, owner request from the
+      website work, [ADR 0040](adr/0040-bonus-chart-avatars.md)). The
+      website's referral chart gained small drawn avatars; the extension's
+      "How the bonus is shared" chart gets the same ones.
+
+  - [x] Port the website's `human-long` symbol into the art copy
+        (`illustration-symbol.tsx`), unchanged.
+  - [x] Add a 26 px avatar before the label of "They keep" and "Your
+        friend" (the website's `human`) and "You" (`human-long`). It hides
+        when the slice's content box is narrower than 4.5rem.
+  - [x] Verify with the baseline, the palette check, tsc against the base
+        count, and Invite friends captures in light and dark.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -912,6 +951,9 @@ links match the five sections.
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-5. Decide the lockfile authority and track it. The ads configuration still
+5. Owner review of step 39's capture images and mock data; run
+   `yarn playwright install chromium` once per machine, or set
+   `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
+6. Decide the lockfile authority and track it. The ads configuration still
    carries `supply_register` and `supply_find`, which no code calls since
    `getAdHash` went; drop them with the next configuration change.

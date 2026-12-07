@@ -1,6 +1,8 @@
 import clsx from "clsx";
 import { ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 
+import { Illustration } from "@/ui/components/art/illustration-symbol";
+
 import styles from "./share-flow.module.css";
 
 // The website's worked example (invite-friends page): a friend's activity
@@ -23,7 +25,13 @@ type Part = {
   weight: number;
   // On the path from your friend's earnings to your reward.
   path?: boolean;
+  // Whose money the slice is, drawn before the label.
+  person?: Person;
 };
+
+// "You" share the link; the friend joined through it. Same drawings as the
+// website's chart (ADR 0040).
+type Person = "you" | "friend";
 
 // A ribbon from a slice to one slice it splits into; `weight` is that
 // slice's share of the money.
@@ -41,6 +49,20 @@ type Ribbon = {
 
 const GAP = 2;
 
+function Avatar({ person }: { person: Person }): ReactNode {
+  return (
+    <svg className={styles.avatar} viewBox="0 0 40 40" aria-hidden={true}>
+      <circle cx="20" cy="20" r="19" fill="var(--art-paper)" />
+      <Illustration
+        name={person === "you" ? "human-long" : "human"}
+        x={4}
+        y={5}
+        width={32}
+      />
+    </svg>
+  );
+}
+
 function Column({ parts }: { parts: Part[] }): ReactNode {
   return (
     <div className={styles.column}>
@@ -55,7 +77,10 @@ function Column({ parts }: { parts: Part[] }): ReactNode {
             })}
             style={{ flexGrow: part.weight }}
           >
-            <b>{part.label}</b>
+            <span className={styles.label}>
+              {part.person && <Avatar person={part.person} />}
+              <b>{part.label}</b>
+            </span>
             <small>{part.note}</small>
           </div>
         ))}
@@ -235,6 +260,7 @@ export function ShareFlow({ share }: { share: number }): ReactNode {
                 label: `They keep ${money(keep)}`,
                 note: "80% of what your friend earns",
                 weight: 80,
+                person: "friend",
               },
               {
                 id: "swash",
@@ -272,12 +298,14 @@ export function ShareFlow({ share }: { share: number }): ReactNode {
                 note: `your ${share}%`,
                 weight: share,
                 path: true,
+                person: "you",
               },
               {
                 id: "friend",
                 label: `Your friend ${money(REWARD - you)}`,
                 note: `their ${100 - share}%`,
                 weight: 100 - share,
+                person: "friend",
               },
             ]}
           />

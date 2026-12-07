@@ -41,3 +41,5 @@ package-lock.json
 
 # manifest should create dynamically
 src/manifest.json
+# screenshots from dev/capture
+/captures
