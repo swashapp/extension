@@ -60,3 +60,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0038](0038-skip-about-you-when-profile-complete.md)         | Accepted   | Skip "About you" when the profile is complete                       |
 | [0039](0039-mock-data-screen-captures.md)                    | Accepted   | Capture marketing screenshots with mock data                        |
 | [0040](0040-bonus-chart-avatars.md)                          | Accepted   | Show the people in the bonus chart                                  |
+| [0041](0041-polish-figures-weights-copy.md)                  | Accepted   | One figure format, weights up to 600, plain copy                    |

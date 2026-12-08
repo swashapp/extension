@@ -9,7 +9,7 @@ import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
-import { purgeString } from "@/utils/string.util";
+import { formatFigure, purgeString } from "@/utils/string.util";
 import HelpIcon from "~/images/icons/question.svg?react";
 
 import styles from "./top-bar.module.css";
@@ -48,9 +48,9 @@ export function TopBar(): ReactNode {
           <Link
             to={DASHBOARD_PATHS.earnings}
             className={styles.balance}
-            aria-label={`Balance ${balance} SWASH. Open Wallet`}
+            aria-label={`Balance ${formatFigure(balance)} SWASH. Open Wallet`}
           >
-            {balance} SWASH
+            {formatFigure(balance)} SWASH
           </Link>
         ) : null}
         <Link

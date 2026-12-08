@@ -32,7 +32,11 @@ import { ShareFlow } from "@/ui/components/share-flow/share-flow";
 import { SplitBar } from "@/ui/components/split-bar/split-bar";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
-import { BalanceInitValue, purgeNumber } from "@/utils/string.util";
+import {
+  BalanceInitValue,
+  formatFigure,
+  purgeNumber,
+} from "@/utils/string.util";
 
 import styles from "./invite-friends.module.css";
 
@@ -387,12 +391,12 @@ const WAYS_TO_EARN = [
   },
   {
     title: "Monthly prize",
-    text: "Be in to win the monthly 2000 SWASH prize for making the most referrals this month!",
+    text: "Make the most referrals this month to win the monthly 2,000 SWASH prize. The count starts again each month, and the link below has the full terms.",
     url: SUPPORT_URLS.monthlyReferral,
   },
   {
     title: "Limited campaigns",
-    text: "When a Limited campaign is live, you can read about the terms and how to get involved here. Until then, be sure to make the most of the Monthly and Revenue-Sharing campaigns!",
+    text: "When a Limited campaign is live, you can read about the terms and how to get involved here. Until then, the Monthly and Revenue-Sharing campaigns are open.",
     url: SUPPORT_URLS.limitedReferral,
   },
 ];
@@ -456,8 +460,9 @@ export function InviteFriends(): ReactNode {
             Your referral link
           </h2>
           <p>
-            Share your referral link to bring your friends to Swash. Set your %
-            and earn endlessly when your friends earn!
+            Share your referral link to bring your friends to Swash. Set how
+            much of the bonus to share, and earn a bonus whenever your friends
+            earn.
           </p>
           <Input
             name={"referral"}
@@ -559,7 +564,7 @@ export function InviteFriends(): ReactNode {
               <span className={styles.loading}>{rewards}</span>
             ) : (
               <>
-                {purgeNumber(`${rewards}`)} <small>SWASH</small>
+                {formatFigure(purgeNumber(`${rewards}`))} <small>SWASH</small>
               </>
             )}
           </p>

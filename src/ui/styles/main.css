@@ -306,7 +306,7 @@ a {
   text-decoration: none;
   color: var(--color-ink);
 
-  transition: all 0.25s ease-in-out;
+  transition: color 160ms var(--ease-standard);
 }
 
 a:hover {

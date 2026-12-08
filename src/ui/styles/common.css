@@ -560,7 +560,7 @@
   background: var(--color-jet-black);
   color: var(--color-warning-surface);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   /* Middle alone sits about 2 px under the letters' centre (measured). */
   vertical-align: middle;

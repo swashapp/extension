@@ -56,7 +56,7 @@ import { useCountUp } from "@/ui/hooks/use-count-up";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
 import { formatDate, isTimeAfter } from "@/utils/date.util";
-import { purgeNumber, purgeString } from "@/utils/string.util";
+import { formatFigure, purgeNumber, purgeString } from "@/utils/string.util";
 import { isValidWallet } from "@/utils/validator.util";
 import NextIcon from "~/images/icons/arrow-1.svg?react";
 import BackIcon from "~/images/icons/arrow-2.svg?react";
@@ -120,11 +120,11 @@ function ReviewWithdrawal({
       <dl className={"detail-list"}>
         <div>
           <dt>Amount</dt>
-          <dd>{amount} SWASH</dd>
+          <dd>{formatFigure(amount)} SWASH</dd>
         </div>
         <div>
           <dt>Fee</dt>
-          <dd>{fee} SWASH</dd>
+          <dd>{formatFigure(fee)} SWASH</dd>
         </div>
         <div>
           <dt>You receive about</dt>
@@ -255,7 +255,7 @@ function WithdrawCrypto({
       <ReviewWithdrawal
         amount={amount}
         fee={token.fee}
-        receiving={`~ ${purgeNumber(`${receiving}`)} ${token.name}`}
+        receiving={`~ ${formatFigure(purgeNumber(`${receiving}`))} ${token.name}`}
         network={network.name}
         currency={token.name}
         receiver={receiver}
@@ -331,7 +331,7 @@ function WithdrawCrypto({
           amount < (token?.min || 0)
             ? `Minimum withdrawal amount is ${token?.min} SWASH`
             : amount > balance
-              ? `Your balance is ${balance} SWASH`
+              ? `Your balance is ${formatFigure(balance)} SWASH`
               : undefined
         }
       />
@@ -397,7 +397,8 @@ function WithdrawCrypto({
           </div>
         ) : (
           <p className={styles.receiving}>
-            ~ {purgeNumber(`${receiving}`)} <small>{token?.name}</small>
+            ~ {formatFigure(purgeNumber(`${receiving}`))}{" "}
+            <small>{token?.name}</small>
           </p>
         )}
         <p className={"small"}>
@@ -861,7 +862,7 @@ export function Earnings(): ReactNode {
               <p className={"figure"}>
                 <CountUp value={balance} /> <small>SWASH</small>
               </p>
-              <p>about ${balanceInUSD}</p>
+              <p>about ${formatFigure(balanceInUSD)}</p>
             </>
           ) : (
             <p className={styles.state}>
@@ -1007,7 +1008,7 @@ export function Earnings(): ReactNode {
               <Input
                 label={"Search"}
                 name={"search"}
-                placeholder={"Search the list of gift cards"}
+                placeholder={"Search gift cards"}
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 endAdornment={<SearchEndAdornment />}

@@ -37,6 +37,7 @@ import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
+import { formatFigure } from "@/utils/string.util";
 import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
 import SunIcon from "~/images/icons/sun.svg?react";
@@ -518,7 +519,7 @@ function App(): ReactNode {
                 {Number.isNaN(balance) ? null : (
                   <>
                     {" "}
-                    · {balance}
+                    · {formatFigure(balance)}
                     <span className={styles.unit}> SWASH</span>
                   </>
                 )}

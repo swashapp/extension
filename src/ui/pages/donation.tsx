@@ -180,7 +180,7 @@ export function Donation(): ReactNode {
           <div className={styles.search}>
             <InputBase
               name={"search"}
-              placeholder={"Search the list of charities"}
+              placeholder={"Search charities"}
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               endAdornment={<SearchEndAdornment />}

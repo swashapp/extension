@@ -27,7 +27,7 @@ import { Link } from "@/ui/components/link/link";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useTabParam } from "@/ui/hooks/use-tab-param";
-import { purgeString } from "@/utils/string.util";
+import { formatFigure, purgeString } from "@/utils/string.util";
 import CoinsIcon from "~/images/icons/coins.svg?react";
 import FriendsIcon from "~/images/icons/friends.svg?react";
 import HeartIcon from "~/images/icons/heart.svg?react";
@@ -79,7 +79,7 @@ function capitalise(text: string) {
 function toItem(slug: string, row: Any, index: number, status: ReactNode) {
   const swash = (sign: string) =>
     row.amount !== undefined && row.amount !== ""
-      ? `${sign}${trimZeros(row.amount)} SWASH`
+      ? `${sign}${formatFigure(trimZeros(row.amount))} SWASH`
       : undefined;
   const base = { key: `${row.date}-${index}`, date: String(row.date ?? "") };
   switch (slug) {

@@ -816,6 +816,24 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [x] Verify with the baseline, the palette check, tsc against the base
         count, and Invite friends captures in light and dark.
 
+- [ ] **41. Polish pass** (2026-12-09, owner chose to fix every item of the
+      unslop audit, [ADR 0041](adr/0041-polish-figures-weights-copy.md)).
+      Palette, dock, art and layout stay.
+
+  - [x] Copy: no exclamation marks (donate thanks, private key warning,
+        Invite friends campaigns and intro), no "earn endlessly", no period
+        after the version, "Search charities" and "Search gift cards".
+  - [x] Type: weight 700 becomes 600; the History month and Customize
+        headings become sentence case without wide tracking.
+  - [x] Figures: `formatFigure` groups thousands on every SWASH figure the
+        dashboard, popup and new tab show; inputs stay raw.
+  - [x] Motion: links transition only their color at 160 ms.
+  - [x] ESLint, Prettier on changed files, the palette check and
+        `git diff --check` pass; tsc unchanged at 8; `formatFigure` checked
+        on whole, decimal, negative, NaN and text values.
+  - [ ] `yarn build:prod` and new captures in both themes. Not run: both
+        rewrite `dist/`, and capture needs owner approval.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -937,23 +955,25 @@ links match the five sections.
 
 ## Next steps
 
-1. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
+1. Step 41: owner review of the new copy, then `yarn build:prod` and
+   `yarn capture:dist` to check figures, weights and labels in both themes.
+2. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-2. Owner review of steps 20 to 28, then a check in the loaded extension
+3. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-3. Owner review of steps 7 to 12 and the whole redesign on
+4. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-4. Before release, fix the SDK message-relay risk recorded in
+5. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-5. Owner review of step 39's capture images and mock data; run
+6. Owner review of step 39's capture images and mock data; run
    `yarn playwright install chromium` once per machine, or set
    `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-6. Decide the lockfile authority and track it. The ads configuration still
+7. Decide the lockfile authority and track it. The ads configuration still
    carries `supply_register` and `supply_find`, which no code calls since
    `getAdHash` went; drop them with the next configuration change.

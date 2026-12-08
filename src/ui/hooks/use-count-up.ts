@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+import { formatFigure } from "@/utils/string.util";
+
 // Counts a figure up from its last shown value when it changes, keeping the
 // target's decimal places. Reduced motion, and values that are not numbers,
 // show the target at once.
@@ -38,5 +40,7 @@ export function useCountUp(target: number, duration = 700): string {
     return () => cancelAnimationFrame(frame);
   }, [target, duration]);
 
-  return Number.isFinite(shown) ? shown.toFixed(decimals) : String(shown);
+  return Number.isFinite(shown)
+    ? formatFigure(shown.toFixed(decimals))
+    : String(shown);
 }

@@ -13,6 +13,7 @@ import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { SplitBar } from "@/ui/components/split-bar/split-bar";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { formatFigure } from "@/utils/string.util";
 
 import styles from "./donate.module.css";
 
@@ -145,7 +146,7 @@ export function Donate({
         {isOngoing ? null : (
           <p>
             <span className={"muted"}>Available balance: </span>
-            <span className={"bold"}>{balance} SWASH</span>
+            <span className={"bold"}>{formatFigure(balance)} SWASH</span>
           </p>
         )}
         {isOngoing ? (
@@ -237,12 +238,16 @@ export function Donate({
           {isOngoing ? null : (
             <div>
               <dt>Available balance</dt>
-              <dd>{balance} SWASH</dd>
+              <dd>{formatFigure(balance)} SWASH</dd>
             </div>
           )}
           <div>
             <dt>{isOngoing ? "Share of daily earnings" : "Donation amount"}</dt>
-            <dd>{isOngoing ? `${percent}% per day` : `${amount} SWASH`}</dd>
+            <dd>
+              {isOngoing
+                ? `${percent}% per day`
+                : `${formatFigure(amount)} SWASH`}
+            </dd>
           </div>
         </dl>
         <DialogFooter>
@@ -257,7 +262,7 @@ export function Donate({
       <DialogBody key={"thanks"}>
         <div className={"flex col align-center gap16 text-center"}>
           <img className={styles.logo} src={charity.logo} alt={charity.name} />
-          <h2 className={"card-title"}>Thank you!</h2>
+          <h2 className={"card-title"}>Thank you</h2>
           <p>
             Thank you for your donation to {charity.name}. You can manage your
             donations at any time on the Donations page.

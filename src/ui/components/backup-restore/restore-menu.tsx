@@ -38,7 +38,7 @@ function PrivateKey({
     <div className={"flex col gap32 bg-white"}>
       <div className={"flex col gap12"}>
         <p className={"subHeader2"}>Private Key</p>
-        <p>Your private key is like a password, make sure you’re secure!</p>
+        <p>Your private key works like a password. Keep it somewhere safe.</p>
       </div>
       <Input
         name={"Private key"}
