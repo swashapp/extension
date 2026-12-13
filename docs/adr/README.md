@@ -61,3 +61,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0039](0039-mock-data-screen-captures.md)                    | Accepted   | Capture marketing screenshots with mock data                        |
 | [0040](0040-bonus-chart-avatars.md)                          | Accepted   | Show the people in the bonus chart                                  |
 | [0041](0041-polish-figures-weights-copy.md)                  | Accepted   | One figure format, weights up to 600, plain copy                    |
+| [0042](0042-website-type-shape-and-motion.md)                | Accepted   | Take the website's type weight, corners and motion timing           |
+| [0043](0043-one-offer-in-wallet-popup-and-earn-more.md)      | Accepted   | Show one offer in Wallet, the popup and Earn more                   |

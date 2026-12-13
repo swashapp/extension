@@ -55,9 +55,9 @@
   white-space: nowrap;
   cursor: default;
   transition:
-    background-color 200ms var(--ease-standard),
-    color 200ms var(--ease-standard),
-    transform 200ms var(--ease-standard);
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
 }
 
 .add svg {
@@ -153,7 +153,7 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color 160ms var(--ease-standard);
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .remove svg {

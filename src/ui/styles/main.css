@@ -119,6 +119,8 @@
   /* Loose marks in art (sparks, dashed links): light on dark surfaces. */
   --art-mark: var(--light-muted);
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hover feedback timing, as on the website (ADR 0042). */
+  --hover: 220ms;
   /* Status chips use the same pairs in both themes, as on the website. */
   --color-success-surface: #dcf3df;
   --color-success-ink: #19472b;
@@ -142,7 +144,13 @@
   --font-title-name: Space Grotesk, sans-serif;
   --font-body-name: Space Grotesk, sans-serif;
 
-  --border-radius: 16px;
+  /* Website corner steps (ADR 0042), in px so they do not grow with the
+     root font size: nested surfaces and thumbnails, tiles and panels, cards,
+     and dialogs and hero panels. Controls and chips stay pills. */
+  --radius-small: 10px;
+  --radius-tile: 16px;
+  --radius-card: 20px;
+  --radius-frame: 28px;
 
   --data-accordion-color: var(--color-off-white);
 
@@ -180,7 +188,7 @@ body {
 
 h1 {
   font-size: 200px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 90%;
   text-transform: uppercase;
 }
@@ -196,21 +204,21 @@ h3 {
   leading-trim: both;
   text-edge: cap;
   font-size: 64px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 110%;
   letter-spacing: -1.28px;
 }
 
 h4 {
   font-size: 48px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 116%;
   letter-spacing: -0.96px;
 }
 
 h5 {
   font-size: 40px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 120%;
   letter-spacing: -0.8px;
 }
@@ -218,7 +226,7 @@ h5 {
 h6 {
   font-size: 32px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 120%;
   letter-spacing: -0.64px;
 }
@@ -271,24 +279,35 @@ span {
   margin: unset;
 }
 
+/* Headings: weight 500 and balanced lines, as on the website (ADR 0042). */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
 em {
   text-decoration: underline;
 }
 
-/* Card title role from the website design system: 20px, 600, 1.25. */
+/* Card title role from the website design system: 20px, 500, 1.25. */
 .card-title {
   margin: 0;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  text-wrap: balance;
   text-transform: none;
   color: inherit;
 }
 
 .subHeader2 {
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 130%;
   letter-spacing: -0.52px;
 }
@@ -306,7 +325,7 @@ a {
   text-decoration: none;
   color: var(--color-ink);
 
-  transition: color 160ms var(--ease-standard);
+  transition: color var(--hover) var(--ease-standard);
 }
 
 a:hover {

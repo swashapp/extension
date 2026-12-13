@@ -16,7 +16,7 @@ export const DarkModeToggle = () => {
       className={styles.button}
       aria-label={"Dark theme"}
       aria-pressed={isDark}
-      onClick={() => toggleTheme()}
+      onClick={(event) => toggleTheme(event.currentTarget)}
     >
       <Icon className={styles.icon} aria-hidden={true} />
     </button>

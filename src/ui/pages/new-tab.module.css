@@ -117,6 +117,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent);
 }
 
+.dot.banned {
+  background: var(--color-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-red) 30%, transparent);
+}
+
 .dot.off {
   background: var(--color-warning-surface);
   box-shadow:
@@ -276,7 +281,7 @@
 /* Focus turns the edge into an accent line with a soft halo, like the
    dashboard fields (ADR 0016). */
 .search {
-  transition: box-shadow 160ms var(--ease-standard);
+  transition: box-shadow var(--hover) var(--ease-standard);
 }
 
 .page .search.glass:focus-within {
@@ -359,7 +364,7 @@
   background: var(--color-white);
   box-shadow: 0 6px 16px var(--color-ink-a15);
   overflow: hidden;
-  transition: box-shadow 160ms var(--ease-standard);
+  transition: box-shadow var(--hover) var(--ease-standard);
 }
 
 .fav img {

@@ -8,14 +8,19 @@ import { helper } from "@/helper";
 import { INTERNAL_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
+import { OfferPicture, Reward } from "@/ui/components/offers/offer-parts";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { Switch } from "@/ui/components/switch/switch";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useBan } from "@/ui/hooks/use-ban";
 import { useCountUp } from "@/ui/hooks/use-count-up";
+import { useOffers } from "@/ui/hooks/use-offers";
 import { getExtensionURL } from "@/utils/browser.util";
+import { formatFigure } from "@/utils/string.util";
+import NextIcon from "~/images/icons/arrow-1.svg?react";
 import CoinsIcon from "~/images/icons/coins.svg?react";
 import DonateIcon from "~/images/icons/heart.svg?react";
 import AccountIcon from "~/images/icons/id.svg?react";
@@ -51,6 +56,11 @@ function CountUp({ value }: { value: number }) {
 
 function App() {
   const { balance, balanceInUSD } = useAccountBalance();
+  // One offer under the large tiles (ADR 0043); unchanged when none load.
+  // A banned person gets the ban line instead, and no offer to chase.
+  const ban = useBan();
+  const offers = useOffers();
+  const pick = !ban && offers.status === "ready" ? offers.pick : undefined;
 
   const [isReady, setIsReady] = useState<boolean>(false);
   const [active, setActive] = useState<boolean>();
@@ -105,7 +115,7 @@ function App() {
     return (
       <div
         className={clsx(
-          "flex col center gap24",
+          "flex col center gap24 rise-enter",
           styles.container,
           styles.loading,
         )}
@@ -115,7 +125,7 @@ function App() {
       </div>
     );
   return (
-    <div className={styles.container}>
+    <div className={clsx("rise-enter", styles.container)}>
       <header className={styles.head}>
         <SwashLogo className={styles.logo} />
         <div className={styles.tools}>
@@ -132,6 +142,33 @@ function App() {
       </header>
 
       <nav aria-label={"Open Swash"} className={"flex col gap8"}>
+        {ban ? (
+          // The offer line's size, on top; Wallet shows the full notice
+          // and "Contact support".
+          <button
+            type={"button"}
+            className={styles.banned}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
+            }
+          >
+            <span className={styles.bannedMark} aria-hidden={true}>
+              <svg viewBox={"0 0 24 24"}>
+                <circle cx={12} cy={12} r={9} />
+                <path d={"M5.6 5.6l12.8 12.8"} />
+              </svg>
+            </span>
+            <span className={styles.offerName}>
+              {ban === "device"
+                ? "This device is banned"
+                : "Your account is banned"}
+            </span>
+            <NextIcon
+              className={clsx("rotate90", styles.chevron)}
+              aria-hidden={true}
+            />
+          </button>
+        ) : null}
         <div className={styles.heroes}>
           <button
             type={"button"}
@@ -149,9 +186,15 @@ function App() {
                 {Number.isNaN(balance) ? "–" : <CountUp value={balance} />}
               </span>
               <span className={styles.heroNote}>
-                SWASH
-                {Number.isNaN(balanceInUSD) ? null : (
-                  <> · about ${balanceInUSD}</>
+                {pick?.goal ? (
+                  <>{formatFigure(pick.goal.gap.toFixed(2))} SWASH to go</>
+                ) : (
+                  <>
+                    SWASH
+                    {Number.isNaN(balanceInUSD) ? null : (
+                      <> · about ${balanceInUSD}</>
+                    )}
+                  </>
                 )}
               </span>
             </span>
@@ -172,6 +215,25 @@ function App() {
             </span>
           </button>
         </div>
+        {pick ? (
+          <button
+            type={"button"}
+            className={styles.offer}
+            onClick={() =>
+              offers.openOffer(pick.offer).then((opened) => {
+                if (opened) window.close();
+              })
+            }
+          >
+            <OfferPicture offer={pick.offer} className={styles.offerPicture} />
+            <span className={styles.offerName}>{pick.offer.offerName}</span>
+            <Reward offer={pick.offer} className={styles.offerReward} />
+            <NextIcon
+              className={clsx("rotate90", styles.chevron)}
+              aria-hidden={true}
+            />
+          </button>
+        ) : null}
         <ul className={styles.places}>
           {PLACES.map((place) => (
             <li key={place.text}>

@@ -1,6 +1,12 @@
 .container {
   flex-wrap: nowrap;
   gap: 0.75rem;
+  /* Held still while the page cross-fades (common.css). */
+  view-transition-name: top-bar;
+}
+
+:global(html[data-theme-reveal]) .container {
+  view-transition-name: none;
 }
 
 .brand {
@@ -58,7 +64,7 @@
 .brand .logo {
   align-items: center;
   min-height: 2.75rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
 }
 
 .brand .logo:focus-visible {
@@ -101,8 +107,8 @@
   color: var(--color-ink);
 
   transition:
-    background-color 160ms var(--ease-standard),
-    color 160ms var(--ease-standard);
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard);
 }
 
 .actions .help:hover {

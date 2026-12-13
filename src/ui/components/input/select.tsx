@@ -68,7 +68,7 @@ export function Select({
           PaperProps: {
             className: styles.menu,
             sx: {
-              borderRadius: "12px",
+              borderRadius: "var(--radius-tile)",
               marginTop: "8px",
             },
           },

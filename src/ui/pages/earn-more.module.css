@@ -10,6 +10,11 @@
   min-width: 0;
 }
 
+/* The offer card needs a little more room than the art. */
+.hasPager {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+}
+
 /* The image sits in a light frame on the card's tone. */
 .art {
   display: grid;
@@ -27,11 +32,12 @@
 /* Responsive */
 
 @media only screen and (max-width: 39.99rem) {
-  .card {
+  .card,
+  .hasPager {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .art {
+  .card > :last-child {
     order: -1;
   }
 }

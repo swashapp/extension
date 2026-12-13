@@ -37,7 +37,7 @@
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-standard);
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .max {

@@ -41,6 +41,7 @@ import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
+import { WalletOffers } from "@/ui/components/offers/offers";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-dialog";
 import { closePopup } from "@/ui/components/popup/popup";
@@ -878,6 +879,7 @@ export function Earnings(): ReactNode {
             />
           </Link>
         </section>
+        <WalletOffers />
         {(profileLeft ?? 0) > 0 ? (
           <Link
             url={DASHBOARD_PATHS.profile}

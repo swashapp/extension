@@ -53,7 +53,7 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
-  transition: background-color 160ms var(--ease-standard);
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .layoutButton:hover {

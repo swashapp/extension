@@ -30,7 +30,7 @@ const Bar = styled(Slider)(() => ({
     boxShadow: "0 4px 12px var(--color-ink-a20)",
     zIndex: 2,
     transition:
-      "left 180ms var(--ease-standard), box-shadow 160ms var(--ease-standard)",
+      "left 180ms var(--ease-standard), box-shadow var(--hover) var(--ease-standard)",
     "&::before": { boxShadow: "none" },
     "&:hover, &.Mui-active": {
       boxShadow: "0 0 0 8px rgba(20, 20, 20, 0.12)",

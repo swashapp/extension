@@ -31,7 +31,7 @@ zips `dist/` into `releases/` with `web-ext`.
 | Context         | Entrypoint                                          | Role                                                                                                          |
 | --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Background      | [`src/core/main.ts`](../src/core/main.ts)           | Builds the managers and services, handles install, update and startup, and dispatches every message.          |
-| Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, and links into the dashboard.                                                         |
+| Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, one Swash Earn offer, and links into the dashboard.                                   |
 | Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                    |
 | New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while the full-page ads preference is on (`src/core/handlers/ads.handler.ts`). |
 | Static content  | `src/core/scripts/other/caffeine.script.ts`         | Runs on all URLs and messages the background every three seconds to keep it alive.                            |

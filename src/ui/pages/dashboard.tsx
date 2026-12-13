@@ -6,18 +6,23 @@ import {
   useEffect,
   lazy,
   Suspense,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   HashRouter as Router,
   Navigate,
+  NavigationType,
   Route,
   Routes,
+  UNSAFE_LocationContext as LocationContext,
   useLocation,
   useNavigate,
+  useNavigationType,
 } from "react-router-dom";
 
 import { InitialAccountInfoRes } from "@/core/data/initial-account";
@@ -299,10 +304,7 @@ function App(): ReactNode {
                     send an onboarding or upgrade address to Wallet. */}
                 {stage === AppStages.INITIAL ? null : (
                   <Suspense fallback={null}>
-                    <div
-                      key={`${location.pathname}:${reloads}`}
-                      className={"page-enter"}
-                    >
+                    <div key={`${location.pathname}:${reloads}`}>
                       <Routes>
                         {(stage === AppStages.MIGRATING
                           ? SidebarMigrationLinks
@@ -334,6 +336,39 @@ function App(): ReactNode {
   );
 }
 
+// Page changes cross-fade with the top bar and dock held still (ADR 0042,
+// common.css). The app below sees a new address only inside a view
+// transition, so the browser captures the old page first. Tabs within a page
+// (`?tab=`), redirects, reduced motion and browsers without view transitions
+// switch at once.
+function PageTransition({ children }: { children: ReactNode }): ReactNode {
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const [shown, setShown] = useState({ location, navigationType });
+
+  useLayoutEffect(() => {
+    if (location === shown.location) return;
+    const next = { location, navigationType };
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => unknown;
+    };
+    if (
+      location.pathname === shown.location.pathname ||
+      navigationType === NavigationType.Replace ||
+      !doc.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      setShown(next);
+    else doc.startViewTransition(() => flushSync(() => setShown(next)));
+  }, [location, navigationType, shown.location]);
+
+  return (
+    <LocationContext.Provider value={shown}>
+      {children}
+    </LocationContext.Provider>
+  );
+}
+
 const container = document.getElementById("dashboard");
 const root = createRoot(container!);
 root.render(
@@ -341,7 +376,9 @@ root.render(
     <StyledEngineProvider injectFirst>
       <ThemeProvider>
         <BalanceProvider>
-          <App />
+          <PageTransition>
+            <App />
+          </PageTransition>
           <Popup />
         </BalanceProvider>
         <ToastContainer />

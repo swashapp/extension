@@ -13,8 +13,8 @@
   cursor: pointer;
 
   transition:
-    background-color 160ms var(--ease-standard),
-    color 160ms var(--ease-standard);
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard);
 }
 
 /* Hover shows the main-button pair: black in light theme, white in dark. */

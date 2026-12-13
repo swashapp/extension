@@ -15,7 +15,7 @@ const StyledInput = styled(MuiInputBase)(() => ({
   backgroundColor: "var(--color-surface)",
   color: "var(--color-ink)",
   transition:
-    "border-color 160ms var(--ease-standard), box-shadow 160ms var(--ease-standard), background-color 160ms var(--ease-standard)",
+    "border-color var(--hover) var(--ease-standard), box-shadow var(--hover) var(--ease-standard), background-color var(--hover) var(--ease-standard)",
   "&:hover:not(.Mui-disabled):not(.Mui-focused)": {
     backgroundColor: "var(--color-layer)",
   },

@@ -30,7 +30,7 @@
   min-height: 5.5rem;
   padding: 1rem 1.125rem;
   border: 1px solid var(--color-control-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-tile);
   color: var(--color-ink);
   text-align: left;
 }
@@ -54,7 +54,7 @@
   flex: none;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-small);
   object-fit: contain;
   background: var(--color-white);
 }
@@ -73,22 +73,22 @@
   user-select: none;
 
   transition:
-    background-color 160ms var(--ease-standard),
-    color 160ms var(--ease-standard);
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard);
 }
 
 /* The charity's logo at the lilac end of the split bar. */
 .barLogo {
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-small);
   object-fit: contain;
   background: var(--color-white);
 }
 
 .example {
   padding: 0.875rem 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-tile);
   background: var(--color-layer);
 }
 
@@ -117,7 +117,7 @@
 .logo {
   width: 4rem;
   height: 4rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   object-fit: contain;
   background: var(--color-white);
 }

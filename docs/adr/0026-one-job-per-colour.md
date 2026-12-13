@@ -9,7 +9,8 @@
   [0013](0013-round-8-controls-and-motion.md), lilac switches and the yellow
   running step only; [0016](0016-round-9-fields-icons-and-pickers.md), lilac
   selection rings and hover only
-- **Superseded by:** None
+- **Superseded by:** [0043](0043-one-offer-in-wallet-popup-and-earn-more.md),
+  orange for the Swash Earn banner only
 
 ## Context
 

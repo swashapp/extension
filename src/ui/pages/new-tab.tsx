@@ -35,6 +35,7 @@ import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
 import { formatFigure } from "@/utils/string.util";
@@ -277,6 +278,7 @@ function App(): ReactNode {
   const [now, setNow] = useState<Date>(new Date());
   const { theme, toggleTheme } = useTheme();
   const { balance } = useAccountBalance();
+  const ban = useBan();
 
   // The scene moves with the clock, once a minute, and catches up at once
   // when the tab is shown again (hidden or frozen tabs skip timers).
@@ -499,7 +501,8 @@ function App(): ReactNode {
       ) : null}
 
       <header className={styles.bar}>
-        {show.status ? (
+        {/* A ban shows even when the status is hidden; Wallet explains it. */}
+        {show.status || ban ? (
           <button
             type={"button"}
             className={clsx(styles.glass, styles.pill)}
@@ -509,7 +512,15 @@ function App(): ReactNode {
           >
             <SwashMark className={styles.logo} aria-hidden={true} />
             <span className={"sr-only"}>Open Swash</span>
-            {active !== undefined ? (
+            {ban ? (
+              <span className={styles.status}>
+                <span
+                  className={clsx(styles.dot, styles.banned)}
+                  aria-hidden={true}
+                />
+                {ban === "device" ? "Device banned" : "Account banned"}
+              </span>
+            ) : active !== undefined ? (
               <span className={styles.status}>
                 <span
                   className={clsx(styles.dot, { [styles.off]: !active })}
@@ -538,7 +549,7 @@ function App(): ReactNode {
                 ? "Switch to light theme"
                 : "Switch to dark theme"
             }
-            onClick={() => toggleTheme()}
+            onClick={(event) => toggleTheme(event.currentTarget)}
           >
             {theme === "dark" ? (
               <SunIcon aria-hidden={true} />

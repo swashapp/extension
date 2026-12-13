@@ -21,7 +21,7 @@
   height: calc(100vh - 3rem);
   margin: 1.5rem;
   padding: 2.5rem;
-  border-radius: 2rem;
+  border-radius: var(--radius-frame);
   color: var(--color-jet-black);
   box-sizing: border-box;
 }
@@ -147,7 +147,7 @@
 .main :global(h6) {
   margin: 0;
   font-size: 2rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.02em;
   text-transform: none;
@@ -193,7 +193,7 @@
     height: auto;
     margin: 0;
     padding: 1.25rem 1.25rem 1.5rem;
-    border-radius: 0 0 2rem 2rem;
+    border-radius: 0 0 var(--radius-frame) var(--radius-frame);
   }
 
   .claim,

@@ -31,7 +31,7 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-small);
   color: var(--color-jet-black);
 }
 

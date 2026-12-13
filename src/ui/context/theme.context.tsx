@@ -8,7 +8,7 @@ import React, {
 
 interface ThemeContextType {
   theme: "light" | "dark";
-  toggleTheme: () => void;
+  toggleTheme: (origin?: Element) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -40,24 +40,36 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  // The page cross-fades between themes where the browser supports view
-  // transitions and motion is not reduced; elsewhere it switches at once.
-  const toggleTheme = () => {
+  // The new theme opens as a circle from the button (ADR 0042, common.css)
+  // where the browser supports view transitions and motion is not reduced;
+  // elsewhere it switches at once.
+  const toggleTheme = (origin?: Element) => {
     const newTheme: "light" | "dark" = theme === "light" ? "dark" : "light";
     localStorage.setItem("theme", newTheme);
+    const root = document.documentElement;
     const apply = () => {
-      document.documentElement.setAttribute("data-theme", newTheme);
+      root.setAttribute("data-theme", newTheme);
       setTheme(newTheme);
     };
     const doc = document as Document & {
-      startViewTransition?: (update: () => void) => unknown;
+      startViewTransition?: (update: () => void) => {
+        finished: Promise<void>;
+      };
     };
     if (
-      doc.startViewTransition &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      !doc.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
-      doc.startViewTransition(apply);
-    else apply();
+      return apply();
+    if (origin) {
+      const box = origin.getBoundingClientRect();
+      root.style.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
+      root.style.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
+    }
+    root.setAttribute("data-theme-reveal", "");
+    doc
+      .startViewTransition(apply)
+      .finished.finally(() => root.removeAttribute("data-theme-reveal"));
   };
 
   return (

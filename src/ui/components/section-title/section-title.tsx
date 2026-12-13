@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ReactNode, useContext } from "react";
+import { ReactNode, useContext, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { DASHBOARD_PATHS } from "@/paths";
@@ -9,16 +9,34 @@ import { useSlidingIndicator } from "@/ui/hooks/use-sliding-indicator";
 
 import styles from "./section-title.module.css";
 
+// The title block rises in once per load, like the website's hero
+// (ADR 0042); later page changes cross-fade instead.
+let entered = false;
+
 export function SectionTitle(): ReactNode {
   const { pathname } = useLocation();
   const section = findNavSection(pathname);
   const { profileLeft } = useContext(DashboardContext);
   const ref = useSlidingIndicator<HTMLElement>(pathname);
+  // Drop the class once the last part has risen, so the page switch, which
+  // remounts with each section, does not rise again.
+  const [enter, setEnter] = useState(!entered);
+  useEffect(() => {
+    entered = true;
+  }, []);
 
   if (!section) return null;
 
   return (
-    <div className={clsx("flex row wrap align-center", styles.container)}>
+    <div
+      className={clsx("flex row wrap align-center", styles.container, {
+        "rise-enter": enter,
+      })}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget.lastElementChild)
+          setEnter(false);
+      }}
+    >
       <h1 className={styles.title}>{section.title}</h1>
       {section.pages.length > 1 ? (
         <nav

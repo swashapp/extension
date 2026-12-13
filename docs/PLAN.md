@@ -1,7 +1,9 @@
 # Active Project Plan
 
-- **Status:** Dashboard redesign built; colour roles changed (step 30); awaiting owner review
-- **Date:** 2026-12-02
+- **Status:** Dashboard redesign built; website type, corners and its three
+  motions taken (step 42); one offer in Wallet, the popup and Earn more
+  (step 43); awaiting owner review
+- **Date:** 2026-12-13
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
   [ADR 0009](adr/0009-glass-dock-both-themes.md),
@@ -834,6 +836,87 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] `yarn build:prod` and new captures in both themes. Not run: both
         rewrite `dist/`, and capture needs owner approval.
 
+- [ ] **42. Website type, corners and motion** (2026-12-13, owner request
+      from the website's ADR 0048,
+      [ADR 0042](adr/0042-website-type-shape-and-motion.md)). Foundations
+      and the website's three motions (owner, 2026-12-13); colours, copy,
+      layouts, routes and `src/core` stay.
+
+  - [x] Add `--radius-small`, `--radius-tile`, `--radius-card`,
+        `--radius-frame` and `--hover` to `main.css`, and map every corner
+        to them by role, except the exceptions the ADR names.
+  - [x] Move hover transitions from 160–200 ms to `--hover`.
+  - [x] Headings of 18 px and larger to weight 500 with balanced lines.
+  - [x] Buttons press to `scale(0.97)` without a hover lift; the Wallet
+        profile reminder and popup tiles lift 2 px with `--shadow-float`
+        only when motion is allowed. The reminder keeps its attention edge
+        on hover.
+  - [x] `yarn build:prod`, ESLint, Prettier on changed files, the palette
+        check and `git diff --check`.
+  - [x] Theme switch: the new theme opens as a circle from the theme
+        button (550 ms) on the dashboard, popup, onboarding and new tab.
+  - [x] Page switch: a 280 ms cross-fade between dashboard pages, with the
+        top bar and dock held still; `?tab=` changes and redirects switch
+        at once.
+  - [x] Reveal: one `rise-in` (700 ms, 14 px, 80 ms steps) for the title
+        block on first load and the popup's parts; board cards and page
+        changes no longer rise in.
+  - [x] Baseline checks, then motion strips from the offline harness with
+        motion allowed and reduced (Chromium only; Firefox not run).
+  - [ ] Owner review of every page, the popup and the new tab in both
+        themes, then captures.
+
+- [ ] **43. One offer in Wallet, the popup and Earn more** (2026-12-13,
+      owner-approved mockups `sheet-offers-final.html` and option 11 of
+      `sheet-earn-more-calm.html`,
+      [ADR 0043](adr/0043-one-offer-in-wallet-popup-and-earn-more.md)).
+      Data only from calls the client already makes; no configuration,
+      `src/core` or route changes.
+
+  - [x] One hook, `useOffers`, and pure rules in `src/utils/offer.util.ts`:
+        desktop offers with a dollar reward, lead by popularity, the gap to
+        the lowest withdrawal minimum, "Covers the rest" when one offer
+        covers it, the first category otherwise; nothing while loading.
+  - [x] Wallet: "Your first withdrawal" with progress and one offer, or
+        "Grow your balance" with "All offers", or the orange Swash Earn
+        banner when offers fail.
+  - [x] Popup: one offer line between the tile rows; below the minimum
+        the Wallet tile says how far the first withdrawal is. Unchanged
+        when offers fail.
+  - [x] Earn more: the Offers card steps through up to three offers with
+        named arrows and dots; the illustration stays without offers.
+  - [x] `yarn build:prod`, ESLint, Prettier on changed files, the palette
+        check, `git diff --check`, tsc count unchanged, and an assert check
+        of the offer rules.
+  - [x] Category art fallback (2026-12-14): the dev offers answer sends
+        CPX surveys with an empty `image`, so they showed an empty box.
+        `OfferPicture` now fills the box with the first category's art
+        when the picture is missing or fails to load: eleven matte objects
+        in the illustration family, each on its palette tile, in
+        `public/images/offers` (owner approved the mockup). Unknown
+        categories get "other". The mobile app uses the same art.
+  - [ ] Owner review in both themes, and a check with a test account in a
+        loaded extension (offer images, opening offers, popup close).
+
+- [ ] **44. Ban shown in the popup and on the new tab** (2026-12-14, owner
+      request). A banned person sees no offer to chase. Same ban rule as the
+      dashboard ([ADR 0034](adr/0034-outage-streak-and-stored-ban.md)):
+      `is_blocked` on the account details, else the ban the background
+      stored. No `src/core` change.
+
+  - [x] `useBan` hook shared by the popup and the new tab.
+  - [x] Popup: when banned, no offer line and no "SWASH to go"; a red
+        notice line of the offer line's size tops the option stack and
+        opens Wallet, where the full notice and "Contact support" are.
+  - [x] New tab: when banned, the status pill shows a red dot and
+        "Account banned" or "Device banned", even when status is hidden.
+  - [x] Checks: build, ESLint, Prettier, palette, tsc count unchanged (8),
+        `git diff --check`; on dev with a test account and a stored ban in
+        a throwaway profile, the popup and new tab in both themes, banned
+        and not.
+  - [ ] Owner review; a check with a really banned account and a banned
+        device.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -955,25 +1038,37 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 41: owner review of the new copy, then `yarn build:prod` and
+1. Step 44: owner review of the popup ban line and the new tab's banned
+   status in both themes, with a banned test account on dev.
+2. Step 43: owner review of the offer card, popup line and Earn more pager
+   in both themes, then a check in a loaded extension with a test account:
+   offer images load, offers open in a new tab, and the popup closes.
+   Confirm with the earn team that the earner offers call filters by
+   country, and decide whether new accounts (balance 0, no price) should get
+   "Covers the rest".
+3. Step 42: owner review of corners, heading weight, hover feedback and the
+   three motions (theme reveal, page cross-fade, title rise) on every page,
+   the popup and the new tab in both themes, at 360 and 1440 px, then
+   `yarn capture:dist` with approval. Check the motions in Firefox.
+4. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-2. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
+5. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-3. Owner review of steps 20 to 28, then a check in the loaded extension
+6. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-4. Owner review of steps 7 to 12 and the whole redesign on
+7. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-5. Before release, fix the SDK message-relay risk recorded in
+8. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-6. Owner review of step 39's capture images and mock data; run
+9. Owner review of step 39's capture images and mock data; run
    `yarn playwright install chromium` once per machine, or set
    `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-7. Decide the lockfile authority and track it. The ads configuration still
-   carries `supply_register` and `supply_find`, which no code calls since
-   `getAdHash` went; drop them with the next configuration change.
+10. Decide the lockfile authority and track it. The ads configuration still
+    carries `supply_register` and `supply_find`, which no code calls since
+    `getAdHash` went; drop them with the next configuration change.

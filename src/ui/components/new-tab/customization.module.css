@@ -10,7 +10,7 @@
   gap: 0.25rem;
   width: min(23rem, calc(100vw - 2rem));
   padding: 1.5rem;
-  border-radius: 1.75rem;
+  border-radius: var(--radius-frame);
   overflow-y: auto;
   box-sizing: border-box;
   background: var(--glass-light-panel);
@@ -100,7 +100,7 @@
 .thumb {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   box-shadow: inset 0 0 0 1px var(--color-ink-a15);
 }
 
@@ -223,8 +223,8 @@
     0 4px 12px #14141414;
   cursor: pointer;
   transition:
-    transform 180ms var(--ease-standard),
-    box-shadow 180ms var(--ease-standard);
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
 }
 
 .engine:hover {
@@ -268,8 +268,8 @@
   opacity: 0;
   transform: translate(-50%, -4px);
   transition:
-    opacity 160ms var(--ease-standard),
-    transform 160ms var(--ease-standard);
+    opacity var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
 }
 
 .engine:hover .tip,

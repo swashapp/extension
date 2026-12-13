@@ -4,7 +4,7 @@
 
 .container .title {
   font-size: 2rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.03em;
   text-transform: none;
@@ -32,8 +32,8 @@
   white-space: nowrap;
 
   transition:
-    background-color 160ms var(--ease-standard),
-    color 160ms var(--ease-standard);
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard);
 }
 
 .switch .option:hover {

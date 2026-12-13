@@ -18,7 +18,7 @@
   min-height: 0 !important;
   margin-bottom: 0.75rem !important;
   padding: 1rem 0.5rem 1.5rem 1rem !important;
-  border-radius: 1.25rem !important;
+  border-radius: var(--radius-card) !important;
   background: var(--color-surface) !important;
   box-shadow:
     0 16px 40px var(--color-ink-a20),

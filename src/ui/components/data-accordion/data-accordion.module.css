@@ -1,11 +1,11 @@
 /* A waiting item (ADR 0019): a row on the layer colour, opening into its
    data. */
 .item {
-  border-radius: 1.25rem;
+  border-radius: var(--radius-card);
   background: var(--color-layer);
   list-style: none;
   animation: item-in 280ms var(--ease-standard) backwards;
-  transition: box-shadow 160ms var(--ease-standard);
+  transition: box-shadow var(--hover) var(--ease-standard);
 }
 
 .item.open {
@@ -35,13 +35,13 @@
   min-height: 3.5rem;
   padding: 0.25rem 0.5rem 0.25rem 0.25rem;
   border: 0;
-  border-radius: 1rem;
+  border-radius: var(--radius-tile);
   background: transparent;
   color: var(--color-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-standard);
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .toggle:hover {
@@ -59,7 +59,7 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 0.875rem;
+  border-radius: var(--radius-small);
   color: var(--color-jet-black);
 }
 

@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-09
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0042](0042-website-type-shape-and-motion.md), link
+  timing only
 
 ## Context
 

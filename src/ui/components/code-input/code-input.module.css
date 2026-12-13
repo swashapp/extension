@@ -13,7 +13,7 @@
   height: 3.5rem;
   padding: 0;
   border: 1px solid var(--color-control-line);
-  border-radius: 0.875rem;
+  border-radius: var(--radius-tile);
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-body-name);
@@ -23,9 +23,9 @@
   text-align: center;
   caret-color: var(--color-focus);
   transition:
-    border-color 160ms var(--ease-standard),
-    box-shadow 160ms var(--ease-standard),
-    background-color 160ms var(--ease-standard);
+    border-color var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard),
+    background-color var(--hover) var(--ease-standard);
 }
 
 /* Focus selects the digit so typing replaces it; no highlight needed. */

@@ -4,7 +4,7 @@
 
 .banner {
   aspect-ratio: 16 / 7;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   overflow: hidden;
   background: var(--color-layer);
 }
@@ -20,7 +20,7 @@
   bottom: 0.75rem;
   width: 3.5rem;
   height: 3.5rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   background: var(--color-white);
 }
 
@@ -51,7 +51,7 @@
 .rowLogo {
   width: 4rem;
   height: 4rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-small);
   background: var(--color-white);
   object-fit: contain;
 }

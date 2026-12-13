@@ -1,7 +1,7 @@
 /* A warning note in the attention colour, as on the dashboard. */
 .error {
   padding: 0.875rem 1rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-tile);
   background: var(--color-warning-surface);
   box-shadow: inset 0 0 0 1px var(--color-warning-line);
   color: var(--color-warning-ink);

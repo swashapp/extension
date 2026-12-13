@@ -4,7 +4,8 @@
 - **Date:** 2026-12-01
 - **Supersedes:** [0013](0013-round-8-controls-and-motion.md), popup
   layout only
-- **Superseded by:** None
+- **Superseded by:** [0043](0043-one-offer-in-wallet-popup-and-earn-more.md),
+  the offer line between the tile rows only
 
 ## Context
 

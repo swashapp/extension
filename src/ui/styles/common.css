@@ -11,7 +11,7 @@
 }
 
 .round {
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-tile);
 }
 
 .no-overflow {
@@ -51,7 +51,7 @@
 .surface-card {
   box-sizing: border-box;
   padding: 2rem;
-  border-radius: var(--border-radius);
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: inset 0 0 0 1px var(--color-card-edge);
@@ -160,7 +160,6 @@
   .board > .is-flat-narrow > * {
     grid-column: span 12;
     min-width: 0;
-    animation: rise-in 360ms var(--ease-standard) 150ms backwards;
   }
 }
 
@@ -301,7 +300,7 @@
 /* Inset panel inside a card. */
 .inset {
   padding: 1rem 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   background: var(--color-layer);
 }
 
@@ -497,41 +496,81 @@
   background-color: var(--color-canvas) !important;
 }
 
-/* Motion (round 8): content arrives with a short fade and rise. Cards on a
-   board follow one another; dialogs rise into place. */
+/* Motion (ADR 0042, after the website's ADR 0048). One rise: the title
+   block and the popup's parts rise in once, in order, when a page opens;
+   dialogs rise into place. The resting state is the visible one. */
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(14px);
   }
 }
 
-.page-enter {
-  animation: rise-in 260ms var(--ease-standard) backwards;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .rise-enter > * {
+    animation: rise-in 700ms var(--ease-standard) both;
+  }
 
-.board > * {
-  animation: rise-in 360ms var(--ease-standard) backwards;
-}
+  .rise-enter > :nth-child(2) {
+    animation-delay: 80ms;
+  }
 
-.board > :nth-child(2) {
-  animation-delay: 50ms;
-}
+  .rise-enter > :nth-child(3) {
+    animation-delay: 160ms;
+  }
 
-.board > :nth-child(3) {
-  animation-delay: 100ms;
-}
-
-.board > :nth-child(n + 4) {
-  animation-delay: 150ms;
+  .rise-enter > :nth-child(n + 4) {
+    animation-delay: 240ms;
+  }
 }
 
 .MuiDialog-paper {
   animation: rise-in 240ms var(--ease-standard) backwards;
+}
+
+/* Page and theme changes run inside view transitions, started from script
+   only where the browser has them and motion is not reduced; elsewhere the
+   switch is instant. A page cross-fades into the next. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-standard);
+}
+
+/* The new theme opens as a circle from the theme button. */
+html[data-theme-reveal]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-theme-reveal]::view-transition-new(root) {
+  /* An area grows with the square of its radius, so the circle eases both
+     ways, as on the website. */
+  animation: theme-reveal 550ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x, 100%) var(--reveal-y, 0));
+  }
+}
+
+/* The top bar and the dock stay still while the page changes beneath them;
+   the theme reveal opens them with the rest of the page (their modules).
+   Only their new state shows, so the lit tab does not show twice through
+   the glass. */
+::view-transition-group(top-bar),
+::view-transition-new(top-bar),
+::view-transition-group(dock),
+::view-transition-new(dock) {
+  animation: none;
+}
+
+::view-transition-old(top-bar),
+::view-transition-old(dock) {
+  display: none;
 }
 
 /* Reduced motion: no movement anywhere, state changes are instant. */

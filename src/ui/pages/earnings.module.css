@@ -17,7 +17,7 @@
   max-height: 392px;
   overflow-x: auto;
 
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   border: 1px solid var(--color-light-grey);
 }
 
@@ -144,7 +144,7 @@
 .notice {
   justify-content: space-between;
   padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   background: var(--color-warning-surface);
   box-shadow: inset 0 0 0 1px var(--color-warning-line);
   color: var(--color-warning-ink);
@@ -201,17 +201,25 @@
 /* The card lifts and its arrow nudges toward the profile. */
 .reminder {
   transition:
-    transform 180ms var(--ease-standard),
-    box-shadow 180ms var(--ease-standard);
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
 }
 
+/* Keep the attention edge (ADR 0026) under the shared shadow. */
 .reminder:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px #14141418;
+  box-shadow:
+    inset 0 0 0 1px var(--color-warning-line),
+    var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reminder:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .reminder .arrow {
-  transition: transform 180ms var(--ease-standard);
+  transition: transform var(--hover) var(--ease-standard);
 }
 
 /* The arrow is turned 90° by .rotate90; keep that while nudging it. */

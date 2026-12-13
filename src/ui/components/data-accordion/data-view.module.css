@@ -31,7 +31,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-standard);
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .tab:hover {
@@ -83,7 +83,7 @@
   gap: 0.5rem;
   margin: 0;
   padding: 0.75rem 0.875rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   background: var(--color-surface);
   font-size: 0.875rem;
 }
@@ -140,7 +140,7 @@
   margin: 0;
   padding: 0.875rem 1rem;
   overflow: auto;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-small);
   background: #1f1f1f;
   color: #8f8f8f;
   font-size: 0.875rem;
