@@ -74,8 +74,9 @@ export class ImageManager extends BaseDatabase {
     configs: ConfigurationManager,
   ): Promise<ImageManager> {
     if (!ImageManager.instance) {
-      ImageManager.instance = new ImageManager(configs);
-      await ImageManager.instance.init();
+      const instance = new ImageManager(configs);
+      await instance.init();
+      ImageManager.instance = instance;
     }
     return ImageManager.instance;
   }

@@ -39,7 +39,7 @@ const sent = (api: { published: Published[] }) =>
   api.published.map((p) => p.body.data.query);
 
 describe("delayed queue against a refusing stream", { timeout: 60_000 }, () => {
-  it.fails("keeps every row when the stream answers 404", async () => {
+  it("keeps every row when the stream answers 404", async () => {
     const api = await queue(["a", "b", "c"], () => 404);
 
     expect(sent(api)).toEqual([]);
@@ -57,13 +57,15 @@ describe("delayed queue against a refusing stream", { timeout: 60_000 }, () => {
     expect([...tried].sort()).toEqual(["q3", "q4", "q5"]);
   });
 
-  it.fails("keeps a lone row the stream rejects as bad", async () => {
+  it("keeps a lone row the stream rejects as bad", async () => {
     await queue(["bad"], () => 400);
 
     expect(await queuedRows()).toHaveLength(1);
   });
 
-  it("drops rejected rows once a fresh row is sent", async () => {
+  // Rows the stream rejects stay queued until the failure policy commit
+  // drops them once another row proves the stream works.
+  it.fails("drops rejected rows once a fresh row is sent", async () => {
     const bad: Record<string, number> = { p1: 400, p2: 422, p3: 413 };
     const api = await queue(["p1", "p2", "p3", "good"], (q) => bad[q] ?? 200);
 

@@ -45,8 +45,9 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
 
   public static async getInstance(): Promise<AppCoordinator> {
     if (!this.instance) {
-      this.instance = new AppCoordinator();
-      await this.instance.init();
+      const instance = new AppCoordinator();
+      await instance.init();
+      this.instance = instance;
     }
     return this.instance;
   }
