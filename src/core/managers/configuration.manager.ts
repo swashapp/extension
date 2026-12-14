@@ -1,6 +1,7 @@
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialConfiguration } from "@/core/data/initial-configuration";
+import { ensureConfigRefreshAlarm } from "@/core/events/alarms";
 import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { GetAppConfigRes } from "@/types/api/app.type";
 import {
@@ -41,43 +42,40 @@ export class ConfigurationManager extends BaseStorageManager<ConfigurationStorag
     await this.coordinator.set("isOutOfDate", true);
     await this.setAll(config);
     await this.coordinator.set("isOutOfDate", false);
+    await ensureConfigRefreshAlarm(config.update.interval);
     this.logger.info("Configuration updated");
   }
 
-  private setupUpdaterJob() {
-    const { interval } = this.get("update");
+  public async checkForUpdates(): Promise<void> {
+    this.logger.debug("Start configuration update process");
+    if (!this.updater) {
+      this.logger.warn("Updater not defined");
+      return;
+    }
 
-    setInterval(async () => {
-      this.logger.debug("Start configuration update process");
-      if (!this.updater) {
-        this.logger.warn("Updater not defined");
+    const update = this.get("update");
+    try {
+      const data = await this.updater(update.last_revision);
+      if (!data?.config || !data?.version) {
+        this.logger.info("No new configuration available");
         return;
       }
 
-      const update = this.get("update");
-      try {
-        const data = await this.updater(update.last_revision);
-        if (!data?.config || !data?.version) {
-          this.logger.info("No new configuration available");
-          return;
-        }
-
-        if (BigInt(data.version) > BigInt(update.last_revision)) {
-          update.last_revision = `${data.version}`;
-          await this.set("update", update);
-          this.logger.debug("Stored updated last_revision");
-        } else {
-          this.logger.warn(
-            `New revision ${data.version} is not greater than last_revision ${update.last_revision}`,
-          );
-          return;
-        }
-
-        await this.update(data.config);
-      } catch (error) {
-        this.logger.error("Configuration update failed", error);
+      if (BigInt(data.version) > BigInt(update.last_revision)) {
+        update.last_revision = `${data.version}`;
+        await this.set("update", update);
+        this.logger.debug("Stored updated last_revision");
+      } else {
+        this.logger.warn(
+          `New revision ${data.version} is not greater than last_revision ${update.last_revision}`,
+        );
+        return;
       }
-    }, interval);
+
+      await this.update(data.config);
+    } catch (error) {
+      this.logger.error("Configuration update failed", error);
+    }
   }
 
   public static async getInstance(
@@ -86,7 +84,6 @@ export class ConfigurationManager extends BaseStorageManager<ConfigurationStorag
     if (!ConfigurationManager.instance) {
       ConfigurationManager.instance = new ConfigurationManager(coordinator);
       await ConfigurationManager.instance.init();
-      ConfigurationManager.instance.setupUpdaterJob();
     }
     return ConfigurationManager.instance;
   }

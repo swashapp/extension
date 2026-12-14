@@ -119,7 +119,7 @@ describe("Swash turned off and on", () => {
 });
 
 describe("timers after a restart", { timeout: 60_000 }, () => {
-  it.fails("still refreshes the configuration", async () => {
+  it("still refreshes the configuration", async () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     fakeSwashApi();
     route("/user/v3/public/app/config", () =>
