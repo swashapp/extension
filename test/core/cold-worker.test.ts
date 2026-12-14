@@ -37,7 +37,7 @@ describe("startup", () => {
     expect(replies).toEqual(Array(5).fill(address));
   });
 
-  it.fails("recovers when a start fails", async () => {
+  it("recovers when a start fails", async () => {
     await install();
     const address = await call("wallet", "getAddress");
     await restartWorker();

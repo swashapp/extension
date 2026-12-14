@@ -82,8 +82,9 @@ export class ConfigurationManager extends BaseStorageManager<ConfigurationStorag
     coordinator: AppCoordinator,
   ): Promise<ConfigurationManager> {
     if (!ConfigurationManager.instance) {
-      ConfigurationManager.instance = new ConfigurationManager(coordinator);
-      await ConfigurationManager.instance.init();
+      const instance = new ConfigurationManager(coordinator);
+      await instance.init();
+      ConfigurationManager.instance = instance;
     }
     return ConfigurationManager.instance;
   }

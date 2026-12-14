@@ -1,8 +1,19 @@
 import { Storage, storage } from "webextension-polyfill";
 
+import { Mutex } from "@/core/base/mutex.lock";
 import { Any } from "@/types/any.type";
 
 const fallbackStore = new Map<string, Any>();
+const keyMutexes = new Map<string, Mutex>();
+
+function getKeyMutex(key: string): Mutex {
+  let mutex = keyMutexes.get(key);
+  if (!mutex) {
+    mutex = new Mutex();
+    keyMutexes.set(key, mutex);
+  }
+  return mutex;
+}
 
 function getSessionArea(): Storage.StorageArea | undefined {
   return (storage as unknown as { session?: Storage.StorageArea }).session;
@@ -26,4 +37,24 @@ export async function setSessionValue<T>(key: string, value: T): Promise<void> {
   }
 
   await session.set({ [key]: value });
+}
+
+export async function updateSessionValue<T>(
+  key: string,
+  fallback: T,
+  updater: (current: T) => T | undefined,
+): Promise<T> {
+  const mutex = getKeyMutex(key);
+  await mutex.lock();
+  try {
+    const current = await getSessionValue<T>(key, fallback);
+    const next = updater(current);
+    if (next !== undefined) {
+      await setSessionValue(key, next);
+      return next;
+    }
+    return current;
+  } finally {
+    mutex.unlock();
+  }
 }

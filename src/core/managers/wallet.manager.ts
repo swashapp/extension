@@ -34,8 +34,9 @@ export class WalletManager extends BaseStorageManager<string> {
     coordinator: AppCoordinator,
   ): Promise<WalletManager> {
     if (!WalletManager.instance) {
-      WalletManager.instance = new WalletManager(coordinator);
-      await WalletManager.instance.init();
+      const instance = new WalletManager(coordinator);
+      await instance.init();
+      WalletManager.instance = instance;
     }
     return WalletManager.instance;
   }

@@ -22,8 +22,9 @@ export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
     coordinator: AppCoordinator,
   ): Promise<PreferenceManager> {
     if (!PreferenceManager.instance) {
-      PreferenceManager.instance = new PreferenceManager(coordinator);
-      await PreferenceManager.instance.init();
+      const instance = new PreferenceManager(coordinator);
+      await instance.init();
+      PreferenceManager.instance = instance;
     }
     return PreferenceManager.instance;
   }

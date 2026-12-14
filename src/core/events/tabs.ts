@@ -26,9 +26,9 @@ function isNewTab(tab: Tabs.Tab): boolean {
   return NEW_TAB_URLS.some((url) => [tab.url, tab.pendingUrl].includes(url));
 }
 
-async function checkAndRedirectNewTab(tab: Tabs.Tab): Promise<void> {
+async function checkAndRedirectNewTab(tab: Tabs.Tab): Promise<boolean> {
   if (tab.id === undefined || !isNewTab(tab) || redirectingTabs.has(tab.id)) {
-    return;
+    return false;
   }
 
   redirectingTabs.add(tab.id);
@@ -42,17 +42,19 @@ async function checkAndRedirectNewTab(tab: Tabs.Tab): Promise<void> {
       !state[LOCAL_STORAGE_KEYS.COORDINATOR]?.isActive ||
       !state[LOCAL_STORAGE_KEYS.PREFERENCES]?.ads?.status?.fullscreen
     ) {
-      return;
+      return false;
     }
 
-    void getHelpers().catch((error) => {
-      logger.error("Background warmup failed", error);
-    });
     await tabs.update(tab.id, {
       url: getExtensionURL("/ui/new-tab.html"),
     });
+    void getHelpers().catch((error) => {
+      logger.error("Background warmup failed", error);
+    });
+    return true;
   } catch (error) {
     logger.debug("New-tab redirect skipped", error);
+    return false;
   } finally {
     redirectingTabs.delete(tab.id);
   }
@@ -91,10 +93,16 @@ async function getAjaxHandlerIfActive(): Promise<AjaxHandler | undefined> {
   return page.getHandler<AjaxHandler>(ModuleHandler.AJAX);
 }
 
-async function onTabCreated(tab: Tabs.Tab): Promise<void> {
-  await checkAndRedirectNewTab(tab);
+function isHttpUrl(url?: string): boolean {
+  return Boolean(
+    url && (url.startsWith("http://") || url.startsWith("https://")),
+  );
+}
 
-  if (tab.id !== undefined) {
+async function onTabCreated(tab: Tabs.Tab): Promise<void> {
+  if (await checkAndRedirectNewTab(tab)) return;
+
+  if (tab.id !== undefined && isHttpUrl(tab.url)) {
     const ajax = await getAjaxHandlerIfActive();
     await ajax?.handleTabCreated(tab);
   }
@@ -106,7 +114,7 @@ async function onTabUpdated(
   tab: Tabs.Tab,
 ): Promise<void> {
   if (changeInfo.status === "complete") {
-    await checkAndRedirectNewTab(tab);
+    if (await checkAndRedirectNewTab(tab)) return;
     await handleOAuthTabUpdated(tabId, changeInfo);
   }
 
@@ -114,7 +122,7 @@ async function onTabUpdated(
     await updateAppIconForUrl(tab.url);
   }
 
-  if (changeInfo.url) {
+  if (isHttpUrl(changeInfo.url)) {
     const ajax = await getAjaxHandlerIfActive();
     await ajax?.handleTabUpdated(tabId, changeInfo.url);
   }

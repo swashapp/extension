@@ -3,7 +3,11 @@ import { tabs, Tabs, WebRequest } from "webextension-polyfill";
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { DataService } from "@/core/services/data.service";
 import { SESSION_STORAGE_KEYS } from "@/core/storage/keys";
-import { getSessionValue, setSessionValue } from "@/core/storage/session-store";
+import {
+  getSessionValue,
+  setSessionValue,
+  updateSessionValue,
+} from "@/core/storage/session-store";
 import { ModuleHandler } from "@/enums/handler.enum";
 import { PlatformOS } from "@/enums/platform.enum";
 import { InMemoryModules } from "@/types/handler/module.type";
@@ -36,25 +40,37 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
   }
 
   private async setTabMatch(tabId: number, url?: string): Promise<void> {
-    const enabledTabs = await getSessionValue<TabMatchMap>(
+    const matched = this.matchesAnyModule(url);
+    await updateSessionValue<TabMatchMap>(
       SESSION_STORAGE_KEYS.AJAX_TABS,
       {},
+      (current) => ({
+        ...current,
+        [String(tabId)]: matched,
+      }),
     );
-    enabledTabs[String(tabId)] = this.matchesAnyModule(url);
-    await setSessionValue(SESSION_STORAGE_KEYS.AJAX_TABS, enabledTabs);
   }
 
   public static async isTabRecording(tabId: number): Promise<boolean> {
+    const key = String(tabId);
     const recording = await getSessionValue<RecordingMap>(
       SESSION_STORAGE_KEYS.AJAX_RECORDING,
       {},
     );
-    const expiresAt = recording[String(tabId)];
+    const expiresAt = recording[key];
     if (!expiresAt) return false;
 
     if (Date.now() > expiresAt) {
-      delete recording[String(tabId)];
-      await setSessionValue(SESSION_STORAGE_KEYS.AJAX_RECORDING, recording);
+      await updateSessionValue<RecordingMap>(
+        SESSION_STORAGE_KEYS.AJAX_RECORDING,
+        {},
+        (current) => {
+          if (!(key in current) || Date.now() <= current[key]) return undefined;
+          const next = { ...current };
+          delete next[key];
+          return next;
+        },
+      );
       return false;
     }
 
@@ -63,19 +79,28 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
 
   public static async clearTabSession(tabId: number): Promise<void> {
     const key = String(tabId);
-    const [recording, enabledTabs] = await Promise.all([
-      getSessionValue<RecordingMap>(SESSION_STORAGE_KEYS.AJAX_RECORDING, {}),
-      getSessionValue<TabMatchMap>(SESSION_STORAGE_KEYS.AJAX_TABS, {}),
+    await Promise.all([
+      updateSessionValue<RecordingMap>(
+        SESSION_STORAGE_KEYS.AJAX_RECORDING,
+        {},
+        (current) => {
+          if (!(key in current)) return undefined;
+          const next = { ...current };
+          delete next[key];
+          return next;
+        },
+      ),
+      updateSessionValue<TabMatchMap>(
+        SESSION_STORAGE_KEYS.AJAX_TABS,
+        {},
+        (current) => {
+          if (!(key in current)) return undefined;
+          const next = { ...current };
+          delete next[key];
+          return next;
+        },
+      ),
     ]);
-
-    if (key in recording) {
-      delete recording[key];
-      await setSessionValue(SESSION_STORAGE_KEYS.AJAX_RECORDING, recording);
-    }
-    if (key in enabledTabs) {
-      delete enabledTabs[key];
-      await setSessionValue(SESSION_STORAGE_KEYS.AJAX_TABS, enabledTabs);
-    }
   }
 
   public async handleTabCreated(tab: Tabs.Tab): Promise<void> {
@@ -104,8 +129,7 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
       try {
         const tab = await tabs.get(tabId);
         isMatchedTab = this.matchesAnyModule(tab?.url);
-        enabledTabs[String(tabId)] = isMatchedTab;
-        await setSessionValue(SESSION_STORAGE_KEYS.AJAX_TABS, enabledTabs);
+        await this.setTabMatch(tabId, tab?.url);
       } catch {
         return;
       }
@@ -206,13 +230,17 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
     });
 
     if (activeTab?.id !== undefined) {
-      const recording = await getSessionValue<RecordingMap>(
+      const tabId = activeTab.id;
+      const expiresAt = Date.now() + duration;
+      await updateSessionValue<RecordingMap>(
         SESSION_STORAGE_KEYS.AJAX_RECORDING,
         {},
+        (current) => ({
+          ...current,
+          [String(tabId)]: expiresAt,
+        }),
       );
-      recording[String(activeTab.id)] = Date.now() + duration;
-      await setSessionValue(SESSION_STORAGE_KEYS.AJAX_RECORDING, recording);
-      await this.setTabMatch(activeTab.id, activeTab.url);
+      await this.setTabMatch(tabId, activeTab.url);
     }
   }
 }

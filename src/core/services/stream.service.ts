@@ -27,6 +27,7 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
     let retry = 0;
     const max = 5;
     const base = 1000;
+    let lastError: unknown;
 
     while (retry < max) {
       try {
@@ -50,13 +51,17 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
             );
 
           this.logger.info("Message published");
-          break;
+          return;
         } else {
+          lastError = new Error(
+            `Cannot publish message. Status Code: ${resp.status}`,
+          );
           this.logger.warn(
             `Cannot publish message. Status Code: ${resp.status}`,
           );
         }
       } catch (error) {
+        lastError = error;
         this.logger.error("Publish message failed", error);
       }
 
@@ -69,5 +74,7 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
         this.logger.error("Publish message failed after max retries");
       }
     }
+
+    throw lastError ?? new Error("Publish message failed after max retries");
   }
 }

@@ -73,8 +73,9 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
     coordinator: AppCoordinator,
   ): Promise<PrivacyManager> {
     if (!PrivacyManager.instance) {
-      PrivacyManager.instance = new PrivacyManager(coordinator);
-      await PrivacyManager.instance.init();
+      const instance = new PrivacyManager(coordinator);
+      await instance.init();
+      PrivacyManager.instance = instance;
     }
     return PrivacyManager.instance;
   }

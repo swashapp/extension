@@ -60,8 +60,9 @@ export class CacheManager extends BaseStorageManager<CacheStorage> {
     coordinator: AppCoordinator,
   ): Promise<CacheManager> {
     if (!CacheManager.instance) {
-      CacheManager.instance = new CacheManager(coordinator);
-      await CacheManager.instance.init();
+      const instance = new CacheManager(coordinator);
+      await instance.init();
+      CacheManager.instance = instance;
     }
     return CacheManager.instance;
   }
