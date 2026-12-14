@@ -28,15 +28,15 @@ zips `dist/` into `releases/` with `web-ext`.
 
 ## Runtime contexts
 
-| Context         | Entrypoint                                          | Role                                                                                                          |
-| --------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Background      | [`src/core/main.ts`](../src/core/main.ts)           | Builds the managers and services, handles install, update and startup, and dispatches every message.          |
-| Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, one Swash Earn offer, and links into the dashboard.                                   |
-| Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                    |
-| New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while the full-page ads preference is on (`src/core/handlers/ads.handler.ts`). |
-| Static content  | `src/core/scripts/other/caffeine.script.ts`         | Runs on all URLs and messages the background every three seconds to keep it alive.                            |
-| Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                |
-| In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://*.swashapp.io/*`; embedded by the SDK content script.                         |
+| Context         | Entrypoint                                          | Role                                                                                                                                                                              |
+| --------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Background      | [`src/core/main.ts`](../src/core/main.ts)           | Builds the managers and services, handles install, update and startup, and dispatches every message.                                                                              |
+| Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, one Swash Earn offer, and links into the dashboard.                                                                                                       |
+| Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                                                                                        |
+| New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while Swash is active and the full-page ads preference is on (top-level `tabs` router in [`src/core/events/tabs.ts`](../src/core/events/tabs.ts)). |
+| Static content  | `src/core/scripts/other/caffeine.script.ts`         | Runs on all URLs and messages the background every three seconds to keep it alive.                                                                                                |
+| Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                                                                                    |
+| In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://*.swashapp.io/*`; embedded by the SDK content script.                                                                                             |
 
 The UI uses React 18, react-router-dom 6, MUI 5, and CSS modules. Dashboard
 routes come from [`src/ui/data/sidebar-links.ts`](../src/ui/data/sidebar-links.ts);
@@ -113,6 +113,9 @@ below 3.1.5 cap it at one hour.
   (preserving the existing key names).
 - The wallet manager stores the wallet private key there as the raw string
   value; it does not override serialization.
+- `browser.storage.session`: ephemeral per-session runtime state (AJAX recording
+  windows, matched tab map, pending cloud OAuth tabs) via
+  [`src/core/storage/session-store.ts`](../src/core/storage/session-store.ts).
 - IndexedDB through `jsstore` ([`database.service.ts`](../src/core/base/database.service.ts)):
   the `messages` queue and per-module `stats`.
 - Page `localStorage`: the UI theme choice.

@@ -1,16 +1,11 @@
-import { tabs, Tabs } from "webextension-polyfill";
-
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { PreferenceManager } from "@/core/managers/preference.manager";
 import { ModuleHandler } from "@/enums/handler.enum";
 import { PlatformOS } from "@/enums/platform.enum";
 import { InMemoryModules } from "@/types/handler/module.type";
 import { ModuleConfiguration } from "@/types/storage/configuration.type";
-import { getExtensionURL } from "@/utils/browser.util";
 import { isTimeAfter } from "@/utils/date.util";
 import { wildcard } from "@/utils/pattern.util";
-
-const urls = ["chrome://newtab/", "edge://newtab/", "about:newtab"];
 
 export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
   constructor(
@@ -22,47 +17,15 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     this.contentScriptId = "AdsHandler";
     this.scripts = ["/core/scripts/ads.script.js"];
 
-    this.checkAndRedirectNewTab = this.checkAndRedirectNewTab.bind(this);
-    this.handleTabUpdated = this.handleTabUpdated.bind(this);
     this.getModules = this.getModules.bind(this);
-  }
-
-  private async checkAndRedirectNewTab(tab: Tabs.Tab) {
-    const { status } = this.preferences.get("ads");
-
-    if (!status.fullscreen) return;
-    if (!urls.some((url) => [tab.url, tab.pendingUrl].includes(url))) return;
-
-    await tabs.update(tab.id, {
-      url: getExtensionURL("/ui/new-tab.html"),
-    });
-  }
-
-  private async handleTabUpdated(
-    _tabId: number,
-    changeInfo: Tabs.OnUpdatedChangeInfoType,
-    tab: Tabs.Tab,
-  ) {
-    if (changeInfo.status === "complete")
-      await this.checkAndRedirectNewTab(tab);
   }
 
   public async load(syncScripts: boolean = true) {
     if (syncScripts) await this.registerContentScript();
-
-    if (!tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
-      tabs.onCreated.addListener(this.checkAndRedirectNewTab);
-    if (!tabs.onUpdated.hasListener(this.handleTabUpdated))
-      tabs.onUpdated.addListener(this.handleTabUpdated);
   }
 
   public async unload(syncScripts: boolean = true) {
     if (syncScripts) await this.unregisterContentScript();
-
-    if (tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
-      tabs.onCreated.removeListener(this.checkAndRedirectNewTab);
-    if (tabs.onUpdated.hasListener(this.handleTabUpdated))
-      tabs.onUpdated.removeListener(this.handleTabUpdated);
   }
 
   public async getModules(url: string) {
