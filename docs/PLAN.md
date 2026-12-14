@@ -1,8 +1,7 @@
 # Active Project Plan
 
-- **Status:** MV3 core rewrite Phase 1 committed on `refactor/mv3-core`
-  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); awaiting owner review
-  before Phase 2
+- **Status:** MV3 core rewrite Phase 2 committed on `refactor/mv3-core`
+  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); proceeding to Phase 3
 - **Date:** 2026-12-14
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
@@ -941,12 +940,14 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         Prettier, `tsc --noEmit` (unchanged 2 pre-existing errors),
         `git diff --check`, and a stubbed single-flight + minified-key runtime
         harness.
-  - [ ] **Phase 2 — Top-level synchronous event routers and
+  - [x] **Phase 2 — Top-level synchronous event routers and
         `storage.session`.** Move `tabs`, `bookmarks`, and `webRequest`
         listeners to top level (keeping Swash New Tab optional via a fast-path
         `storage.local` read); move AJAX recording and OAuth tab state to
         `storage.session`; fix anonymous `tabs` listener leaks in
-        `AjaxHandler`.
+        `AjaxHandler`. Verified with ESLint, Prettier, `tsc --noEmit`,
+        `git diff --check`, and a stubbed top-level event + session-storage
+        harness.
   - [ ] **Phase 3 — Alarms and `caffeine.script.ts` removal.** Add `"alarms"`
         permission; migrate `DataService.sendDelayed` and
         `ConfigurationManager` refresh to `alarms.onAlarm`; remove

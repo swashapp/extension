@@ -34,6 +34,16 @@ const logger = new Logger("Runtime");
 
 let helpersPromise: Promise<Helpers> | null = null;
 let pageService: PageService | null = null;
+let cachedIsActive: boolean | null = null;
+
+storage.onChanged.addListener((changes, areaName) => {
+  if (areaName !== "local") return;
+  const change = changes[LOCAL_STORAGE_KEYS.COORDINATOR];
+  if (change) {
+    const next = change.newValue as Partial<AppStates> | undefined;
+    cachedIsActive = Boolean(next?.isActive);
+  }
+});
 
 async function initializeRuntime(): Promise<Helpers> {
   logger.info("Setting up application requirements");
@@ -103,6 +113,18 @@ export function getHelpers(): Promise<Helpers> {
     });
   }
   return helpersPromise;
+}
+
+export async function getPageService(): Promise<PageService> {
+  await getHelpers();
+  return pageService!;
+}
+
+export async function isExtensionActive(): Promise<boolean> {
+  if (cachedIsActive !== null) return cachedIsActive;
+  const state = await readLocalState([LOCAL_STORAGE_KEYS.COORDINATOR]);
+  cachedIsActive = Boolean(state[LOCAL_STORAGE_KEYS.COORDINATOR]?.isActive);
+  return cachedIsActive;
 }
 
 export async function syncContentScripts(): Promise<void> {
