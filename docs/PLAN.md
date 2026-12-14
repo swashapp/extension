@@ -2,7 +2,8 @@
 
 - **Status:** Dashboard redesign built; website type, corners and its three
   motions taken (step 42); one offer in Wallet, the popup and Earn more
-  (step 43); awaiting owner review
+  (step 43); no Wallet ad beside a latest withdrawal (step 45);
+  awaiting owner review
 - **Date:** 2026-12-13
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
@@ -917,6 +918,16 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Owner review; a check with a really banned account and a banned
         device.
 
+- [ ] **45. No Wallet ad beside a latest withdrawal** (2026-12-14,
+      owner request,
+      [ADR 0044](adr/0044-wallet-ad-beside-withdrawal.md)).
+      No `src/core` change.
+
+  - [x] Wallet shows no ad while "Latest withdrawal" shows; otherwise the
+        300×250 ad as before.
+  - [ ] Owner review; a check in a loaded extension with a test account,
+        Wallet with and without a withdrawal.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -1038,37 +1049,39 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 44: owner review of the popup ban line and the new tab's banned
+1. Step 45: owner review, then a check in a loaded extension that Wallet
+   shows no ad beside a latest withdrawal.
+2. Step 44: owner review of the popup ban line and the new tab's banned
    status in both themes, with a banned test account on dev.
-2. Step 43: owner review of the offer card, popup line and Earn more pager
+3. Step 43: owner review of the offer card, popup line and Earn more pager
    in both themes, then a check in a loaded extension with a test account:
    offer images load, offers open in a new tab, and the popup closes.
    Confirm with the earn team that the earner offers call filters by
    country, and decide whether new accounts (balance 0, no price) should get
    "Covers the rest".
-3. Step 42: owner review of corners, heading weight, hover feedback and the
+4. Step 42: owner review of corners, heading weight, hover feedback and the
    three motions (theme reveal, page cross-fade, title rise) on every page,
    the popup and the new tab in both themes, at 360 and 1440 px, then
    `yarn capture:dist` with approval. Check the motions in Firefox.
-4. Step 41: owner review of the new copy, then `yarn build:prod` and
+5. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-5. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
+6. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-6. Owner review of steps 20 to 28, then a check in the loaded extension
+7. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-7. Owner review of steps 7 to 12 and the whole redesign on
+8. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-8. Before release, fix the SDK message-relay risk recorded in
+9. Before release, fix the SDK message-relay risk recorded in
    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
    own messages from Swash origins, and add a per-sender allowlist of helper
    methods in the background dispatcher.
-9. Owner review of step 39's capture images and mock data; run
-   `yarn playwright install chromium` once per machine, or set
-   `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-10. Decide the lockfile authority and track it. The ads configuration still
+10. Owner review of step 39's capture images and mock data; run
+    `yarn playwright install chromium` once per machine, or set
+    `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
+11. Decide the lockfile authority and track it. The ads configuration still
     carries `supply_register` and `supply_find`, which no code calls since
     `getAdHash` went; drop them with the next configuration change.

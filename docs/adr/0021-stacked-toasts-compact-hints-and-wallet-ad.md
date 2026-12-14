@@ -3,7 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-12-01
 - **Supersedes:** [0012](0012-popup-toasts-and-new-tab-controls.md), toast layout only; [0019](0019-your-data-hint-frame-and-waiting-items.md), data-step layout only
-- **Superseded by:** [0022](0022-data-hint-as-numbered-path.md), data hint only
+- **Superseded by:** [0022](0022-data-hint-as-numbered-path.md), data hint only;
+  [0044](0044-wallet-ad-beside-withdrawal.md), Wallet ad
+  beside a withdrawal only
 
 ## Context
 

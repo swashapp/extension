@@ -488,8 +488,8 @@ export function Earnings(): ReactNode {
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<WithdrawInfoRes>();
   const [ongoing, setOngoing] = useState<OngoingWithdrawRes>();
-  // Whether the latest withdrawal has been asked for once; the ad's size
-  // waits for it, so it does not swap after the page shows.
+  // Whether the latest withdrawal has been asked for once; the ad waits for
+  // it, so it does not show and then go.
   const [ongoingChecked, setOngoingChecked] = useState<boolean>(false);
   const [forcePolling, setForcePolling] = useState<boolean>(false);
   const [countries, setCountries] = useState<SelectItem[]>([]);
@@ -940,11 +940,9 @@ export function Earnings(): ReactNode {
             </div>
           </section>
         ) : null}
-        {/* No latest withdrawal leaves room for the larger ad. */}
-        {ongoingChecked ? (
-          <PageAd
-            size={ongoing && info?.withdrawStates ? "banner" : "rectangle"}
-          />
+        {/* The ad shows only without a latest withdrawal (ADR 0044). */}
+        {ongoingChecked && !(ongoing && info?.withdrawStates) ? (
+          <PageAd size={"rectangle"} />
         ) : null}
       </div>
       <section

@@ -63,3 +63,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0041](0041-polish-figures-weights-copy.md)                  | Accepted   | One figure format, weights up to 600, plain copy                    |
 | [0042](0042-website-type-shape-and-motion.md)                | Accepted   | Take the website's type weight, corners and motion timing           |
 | [0043](0043-one-offer-in-wallet-popup-and-earn-more.md)      | Accepted   | Show one offer in Wallet, the popup and Earn more                   |
+| [0044](0044-wallet-ad-beside-withdrawal.md)                  | Accepted   | No Wallet ad beside a latest withdrawal                             |
