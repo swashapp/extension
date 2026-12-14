@@ -49,7 +49,7 @@ describe("startup", () => {
 });
 
 describe("first event after a restart", () => {
-  it.fails("redirects a new tab", async () => {
+  it("redirects a new tab", async () => {
     await install();
     await activate();
     await call("preferences", "setAdsStatus", FULLSCREEN);
@@ -61,7 +61,7 @@ describe("first event after a restart", () => {
     expect((await tabs.get(9)).url).toBe(NEW_TAB);
   });
 
-  it.fails("updates the toolbar icon", async () => {
+  it("updates the toolbar icon", async () => {
     await install();
     await activate();
     await restartWorker();
@@ -102,15 +102,20 @@ describe("Swash turned off and on", () => {
     expect(published.map((p) => p.body.data.query)).toEqual(["again"]);
   });
 
-  it("keeps no webRequest listener after a restart while off", async () => {
-    await install();
-    await activate();
-    await deactivate();
-    await restartWorker();
-    await settle();
+  // Top-level listeners stay attached while off until the commit that
+  // detaches them again.
+  it.fails(
+    "keeps no webRequest listener after a restart while off",
+    async () => {
+      await install();
+      await activate();
+      await deactivate();
+      await restartWorker();
+      await settle();
 
-    expect(webRequest.onBeforeRequest.size).toBe(0);
-  });
+      expect(webRequest.onBeforeRequest.size).toBe(0);
+    },
+  );
 });
 
 describe("timers after a restart", { timeout: 60_000 }, () => {

@@ -1,4 +1,4 @@
-import { Tabs, tabs } from "webextension-polyfill";
+import { tabs } from "webextension-polyfill";
 
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
@@ -29,8 +29,6 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
       LOCAL_STORAGE_KEYS.PRIVACY,
     );
     this.onActiveChange = this.onActiveChange.bind(this);
-    this.onTabUpdate = this.onTabUpdate.bind(this);
-    this.onTabActivate = this.onTabActivate.bind(this);
   }
 
   private updateAppIcon(url?: string) {
@@ -53,25 +51,10 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
     this.logger.debug(`App icon set to ${status}`);
   }
 
-  private onActiveChange() {
+  private async onActiveChange() {
     this.logger.debug("Processing active state change");
-    this.updateAppIcon();
-  }
-
-  private onTabUpdate(
-    _tabId: number,
-    changeInfo: Tabs.OnUpdatedChangeInfoType,
-    tab: Tabs.Tab,
-  ) {
-    if (!changeInfo.url || !tab.active) return;
-    this.logger.debug("Processing tab update event");
-    this.updateAppIcon(tab.url);
-  }
-
-  private async onTabActivate(activeInfo: Tabs.OnActivatedActiveInfoType) {
-    this.logger.debug("Processing tab activation event");
-    const tab = await tabs.get(activeInfo.tabId);
-    this.updateAppIcon(tab?.url);
+    const activeTabs = await tabs.query({ active: true, currentWindow: true });
+    this.updateAppIcon(activeTabs?.[0]?.url);
   }
 
   protected async init() {
@@ -79,15 +62,6 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
     await super.init();
 
     this.coordinator.subscribe("isActive", this.onActiveChange);
-    if (!tabs.onUpdated.hasListener(this.onTabUpdate)) {
-      tabs.onUpdated.addListener(this.onTabUpdate);
-      this.logger.debug("Added tab update listener");
-    }
-
-    if (!tabs.onActivated.hasListener(this.onTabActivate)) {
-      tabs.onActivated.addListener(this.onTabActivate);
-      this.logger.debug("Added tab activation listener");
-    }
 
     const activeTabs = await tabs.query({ active: true, currentWindow: true });
     const activeUrl = activeTabs?.[0]?.url;

@@ -62,6 +62,12 @@ export class PageService {
     });
   }
 
+  public getHandler<T extends BaseScriptHandler>(
+    key: ModuleHandler | OtherHandler,
+  ): T | undefined {
+    return (this.temporary[key] ?? this.permanent[key]) as T | undefined;
+  }
+
   public async init(options: { syncScripts?: boolean } = {}): Promise<void> {
     const { syncScripts = false } = options;
 

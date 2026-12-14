@@ -1,6 +1,8 @@
 import { satisfies } from "compare-versions";
 import { Runtime, runtime, storage } from "webextension-polyfill";
 
+import { registerCollectionEvents } from "@/core/events/collection";
+import { registerTabEvents } from "@/core/events/tabs";
 import { getHelpers, syncContentScripts } from "@/core/runtime";
 import { AppStages } from "@/enums/app.enum";
 import { OnInstalledReason } from "@/enums/event.enum";
@@ -80,6 +82,8 @@ async function onStartup() {
 
 runtime.onInstalled.addListener(onInstall);
 runtime.onStartup.addListener(onStartup);
+registerTabEvents();
+registerCollectionEvents();
 
 runtime.onMessage.addListener(async (message: HelperMessage) => {
   const helpers = await getHelpers();
