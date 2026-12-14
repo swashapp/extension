@@ -35,7 +35,7 @@ zips `dist/` into `releases/` with `web-ext`.
 | Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                                                                                        |
 | New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while Swash is active and the full-page ads preference is on (top-level `tabs` router in [`src/core/events/tabs.ts`](../src/core/events/tabs.ts)). |
 | Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                                                                                    |
-| In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://*.swashapp.io/*`; embedded by the SDK content script.                                                                                             |
+| In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://swashapp.io/*` and `https://*.swashapp.io/*`; embedded by the SDK content script.                                                                 |
 
 The UI uses React 18, react-router-dom 6, MUI 5, and CSS modules. Dashboard
 routes come from [`src/ui/data/sidebar-links.ts`](../src/ui/data/sidebar-links.ts);

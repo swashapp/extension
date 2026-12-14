@@ -50,5 +50,3 @@ so the service worker can terminate at any time and wake cleanly for any event:
 - `storage.session` requires Chrome 102+ / Firefox 115+, and background
   delayed-queue flushing follows `chrome.alarms` cadence (30 s–1 min) when the
   dashboard is closed.
-- The owner granted an explicit exception on `refactor/mv3-core` for the agent
-  to commit and push each of the four phases.

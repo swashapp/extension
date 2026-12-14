@@ -1,8 +1,8 @@
 # Active Project Plan
 
-- **Status:** MV3 core rewrite complete (all 4 phases committed on
-  `refactor/mv3-core`, step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md));
-  awaiting owner review and browser verification
+- **Status:** MV3 core rewrite and hardening complete on `refactor/mv3-core`
+  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); awaiting owner review
+  and browser verification
 - **Date:** 2026-12-14
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
@@ -928,9 +928,8 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         Wallet with and without a withdrawal.
 
 - [ ] **46. Ephemeral MV3 background core rewrite** (2026-12-14, owner
-      request, [ADR 0045](adr/0045-ephemeral-mv3-core.md)). Four phases on
-      `refactor/mv3-core`, one commit per phase (owner granted commit and push
-      exception on this branch; stop for owner review after each phase):
+      request, [ADR 0045](adr/0045-ephemeral-mv3-core.md)). Four phases plus a
+      hardening pass on `refactor/mv3-core`:
 
   - [x] **Phase 1 — Lifecycle, explicit storage keys, and lazy runtime.**
         Add `src/core/storage/keys.ts` and `src/core/runtime.ts`; replace
@@ -961,6 +960,13 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         re-register dynamic scripts when match patterns change on update.
         Verified with ESLint, Prettier, `tsc --noEmit`, `git diff --check`,
         and a stubbed sender-allowlist security harness.
+  - [x] **Hardening pass.** Await each `sendDelayed()` publish and remove only
+        sent rows by ID; serialize `storage.session` map updates per key;
+        register OAuth waiters before writing session storage; expose the SDK
+        web-accessible resource on `https://swashapp.io/*` as well as
+        subdomains; assign singleton `.instance` only after `init()` succeeds;
+        guard RPC allowlists with `hasOwnProperty`; skip AJAX boot on non-HTTP
+        tabs; serialize flush-alarm transitions with a mutex.
 
 - [ ] **47. Automated tests for the background core** (2026-12-15, owner
       request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
@@ -1134,7 +1140,7 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 46 (complete on `refactor/mv3-core`): owner review of the 4 commits,
+1. Step 46 (complete on `refactor/mv3-core`): owner review of the branch,
    rebuild `dist/` when ready (`yarn build:prod`), and verify in Chrome/Firefox
    after letting the service worker sleep (optional new tab on/off, toolbar
    icon, delayed-queue alarm flush, Swash SDK on `swashapp.io`).

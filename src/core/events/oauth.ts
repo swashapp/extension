@@ -3,7 +3,10 @@ import { runtime, Tabs, tabs } from "webextension-polyfill";
 import { BaseError } from "@/base-error";
 import { getHelpers } from "@/core/runtime";
 import { SESSION_STORAGE_KEYS } from "@/core/storage/keys";
-import { getSessionValue, setSessionValue } from "@/core/storage/session-store";
+import {
+  getSessionValue,
+  updateSessionValue,
+} from "@/core/storage/session-store";
 import { SystemMessage } from "@/enums/message.enum";
 import { CacheStorage } from "@/types/storage/cache.type";
 import { getTabTitle } from "@/utils/browser.util";
@@ -43,19 +46,21 @@ async function readOAuthTabs(): Promise<PendingOAuthMap> {
   return getSessionValue<PendingOAuthMap>(SESSION_STORAGE_KEYS.OAUTH_TABS, {});
 }
 
-async function writeOAuthTabs(map: PendingOAuthMap): Promise<void> {
-  await setSessionValue(SESSION_STORAGE_KEYS.OAUTH_TABS, map);
-}
-
 async function removeOAuthTab(tabId: number): Promise<PendingOAuthTab | null> {
-  const map = await readOAuthTabs();
   const key = String(tabId);
-  const entry = map[key] ?? null;
-  if (entry) {
-    delete map[key];
-    await writeOAuthTabs(map);
-  }
-  return entry;
+  let removed: PendingOAuthTab | null = null;
+  await updateSessionValue<PendingOAuthMap>(
+    SESSION_STORAGE_KEYS.OAUTH_TABS,
+    {},
+    (map) => {
+      if (!(key in map)) return undefined;
+      removed = map[key];
+      const next = { ...map };
+      delete next[key];
+      return next;
+    },
+  );
+  return removed;
 }
 
 function settleWaiter(
@@ -78,13 +83,6 @@ export async function waitForOAuthToken(
   entry: Omit<PendingOAuthTab, "expiresAt">,
   timeout: number = 600000,
 ): Promise<string> {
-  const map = await readOAuthTabs();
-  map[String(tabId)] = {
-    ...entry,
-    expiresAt: Date.now() + timeout,
-  };
-  await writeOAuthTabs(map);
-
   return new Promise((resolve, reject) => {
     const timeoutId = setTimeout(async () => {
       logger.error("Auth token wait timed out");
@@ -94,7 +92,25 @@ export async function waitForOAuthToken(
       });
     }, timeout);
 
+    // Register the waiter before persisting to session storage so a fast
+    // tab completion cannot arrive in the gap and miss the waiter.
     waiters.set(tabId, { resolve, reject, timeoutId });
+
+    void updateSessionValue<PendingOAuthMap>(
+      SESSION_STORAGE_KEYS.OAUTH_TABS,
+      {},
+      (map) => ({
+        ...map,
+        [String(tabId)]: {
+          ...entry,
+          expiresAt: Date.now() + timeout,
+        },
+      }),
+    ).catch((error) => {
+      settleWaiter(tabId, {
+        error: error instanceof Error ? error : new Error(String(error)),
+      });
+    });
   });
 }
 

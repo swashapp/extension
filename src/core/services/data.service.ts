@@ -152,9 +152,16 @@ export class DataService {
         const message = { ...row.message };
         delete message.origin;
         this.logger.debug("Sending delayed message");
-        this.send(message);
+        try {
+          await this.send(message);
+          await this.managers.message.remove(row.id);
+        } catch (error) {
+          this.logger.error(
+            `Failed to send delayed message ${row.id}; keeping in queue`,
+            error,
+          );
+        }
       }
-      await this.managers.message.removeOlderThan(age);
     } finally {
       this.flushMutex.unlock();
     }

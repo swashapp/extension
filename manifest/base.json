@@ -23,7 +23,7 @@
   "web_accessible_resources": [
     {
       "resources": ["core/scripts/inpage/sdk.script.js"],
-      "matches": ["https://*.swashapp.io/*"]
+      "matches": ["https://swashapp.io/*", "https://*.swashapp.io/*"]
     }
   ],
   "permissions": [

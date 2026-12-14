@@ -1,5 +1,6 @@
 import { alarms, Alarms } from "webextension-polyfill";
 
+import { Mutex } from "@/core/base/mutex.lock";
 import {
   getConfigManager,
   getHelpers,
@@ -15,6 +16,7 @@ export const ALARM_NAMES = {
 const MIN_PERIOD_MINUTES = 1;
 const MIN_DELAY_MS = 30000;
 const logger = new Logger("AlarmEvents");
+const flushAlarmMutex = new Mutex();
 
 export async function ensureConfigRefreshAlarm(
   intervalMs: number,
@@ -28,30 +30,40 @@ export async function ensureConfigRefreshAlarm(
 }
 
 export async function ensureFlushAlarm(active: boolean): Promise<void> {
-  if (!active) {
-    await alarms.clear(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
-    logger.debug("Cleared delayed flush alarm");
-    return;
+  await flushAlarmMutex.lock();
+  try {
+    if (!active) {
+      await alarms.clear(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
+      logger.debug("Cleared delayed flush alarm");
+      return;
+    }
+
+    const existing = await alarms.get(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
+    if (existing) return;
+
+    await alarms.create(ALARM_NAMES.FLUSH_DELAYED_QUEUE, {
+      periodInMinutes: MIN_PERIOD_MINUTES,
+    });
+    logger.debug("Scheduled delayed flush alarm");
+  } finally {
+    flushAlarmMutex.unlock();
   }
-
-  const existing = await alarms.get(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
-  if (existing) return;
-
-  await alarms.create(ALARM_NAMES.FLUSH_DELAYED_QUEUE, {
-    periodInMinutes: MIN_PERIOD_MINUTES,
-  });
-  logger.debug("Scheduled delayed flush alarm");
 }
 
 export async function scheduleDelayedFlush(delayMs: number): Promise<void> {
-  const targetWhen = Date.now() + Math.max(MIN_DELAY_MS, delayMs);
-  const existing = await alarms.get(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
-  if (existing && existing.scheduledTime <= targetWhen) return;
+  await flushAlarmMutex.lock();
+  try {
+    const targetWhen = Date.now() + Math.max(MIN_DELAY_MS, delayMs);
+    const existing = await alarms.get(ALARM_NAMES.FLUSH_DELAYED_QUEUE);
+    if (existing && existing.scheduledTime <= targetWhen) return;
 
-  await alarms.create(ALARM_NAMES.FLUSH_DELAYED_QUEUE, {
-    when: targetWhen,
-    periodInMinutes: MIN_PERIOD_MINUTES,
-  });
+    await alarms.create(ALARM_NAMES.FLUSH_DELAYED_QUEUE, {
+      when: targetWhen,
+      periodInMinutes: MIN_PERIOD_MINUTES,
+    });
+  } finally {
+    flushAlarmMutex.unlock();
+  }
 }
 
 async function onAlarm(alarm: Alarms.Alarm): Promise<void> {

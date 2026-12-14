@@ -169,20 +169,33 @@ function isValidMessage(value: unknown): value is HelperMessage {
   );
 }
 
+function hasAllowedMethod(
+  allowlist: Allowlist,
+  obj: string,
+  func: string,
+): boolean {
+  if (!Object.prototype.hasOwnProperty.call(allowlist, obj)) return false;
+  return allowlist[obj].has(func);
+}
+
 function isContentCallAllowed(message: HelperMessage): boolean {
-  if (!CONTENT_ALLOWLIST[message.obj]?.has(message.func)) return false;
+  if (!hasAllowedMethod(CONTENT_ALLOWLIST, message.obj, message.func)) {
+    return false;
+  }
   if (message.obj === "page") {
     const subMethod = message.params[0];
     return (
       typeof subMethod === "string" &&
-      Boolean(CONTENT_PAGE_METHODS[message.func]?.has(subMethod))
+      hasAllowedMethod(CONTENT_PAGE_METHODS, message.func, subMethod)
     );
   }
   return true;
 }
 
 function isSdkCallAllowed(message: HelperMessage): boolean {
-  if (!SDK_ALLOWLIST[message.obj]?.has(message.func)) return false;
+  if (!hasAllowedMethod(SDK_ALLOWLIST, message.obj, message.func)) {
+    return false;
+  }
   if (message.obj === "coordinator" && message.func === "get") {
     return message.params[0] === "isActive";
   }
@@ -204,7 +217,7 @@ function isMessageAllowed(
 ): boolean {
   switch (senderKind) {
     case "extension":
-      return Boolean(EXTENSION_ALLOWLIST[message.obj]?.has(message.func));
+      return hasAllowedMethod(EXTENSION_ALLOWLIST, message.obj, message.func);
     case "swash-content":
       return isContentCallAllowed(message) || isSdkCallAllowed(message);
     case "content":
