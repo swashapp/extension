@@ -5,21 +5,19 @@ import { deliverMessage } from "../fakes/browser";
 import { activate, call, callFromPage, install } from "./helpers";
 
 // The background dispatcher is a trust boundary: any web page's content
-// script can message it. Tests marked `it.fails` describe the rule the old
-// dispatcher breaks; the allowlisted message router in PR #188 makes them
-// pass, and that commit turns them into plain `it`.
+// script can message it, so it answers only the calls each sender needs.
 
 const PAGE = "https://example.com/article";
 
 describe("content scripts on ordinary sites", () => {
-  it.fails("cannot read the wallet private key", async () => {
+  it("cannot read the wallet private key", async () => {
     await install();
     await activate();
 
     await expect(callFromPage(PAGE, "wallet", "get")).rejects.toThrow();
   });
 
-  it.fails("cannot replace the wallet", async () => {
+  it("cannot replace the wallet", async () => {
     await install();
 
     await expect(
@@ -27,7 +25,7 @@ describe("content scripts on ordinary sites", () => {
     ).rejects.toThrow();
   });
 
-  it.fails("cannot change privacy filters", async () => {
+  it("cannot change privacy filters", async () => {
     await install();
     await activate();
 
@@ -36,7 +34,7 @@ describe("content scripts on ordinary sites", () => {
     ).rejects.toThrow();
   });
 
-  it.fails("cannot turn Swash off", async () => {
+  it("cannot turn Swash off", async () => {
     await install();
     await activate();
 
@@ -46,7 +44,7 @@ describe("content scripts on ordinary sites", () => {
     expect(await call("coordinator", "get", "isActive")).toBe(true);
   });
 
-  it.fails("cannot use the Swash website SDK bridge", async () => {
+  it("cannot use the Swash website SDK bridge", async () => {
     await install();
     await activate();
 
@@ -57,7 +55,7 @@ describe("content scripts on ordinary sites", () => {
 });
 
 describe("other senders", () => {
-  it.fails("rejects messages from another extension", async () => {
+  it("rejects messages from another extension", async () => {
     await install();
     await activate();
 
@@ -73,7 +71,7 @@ describe("other senders", () => {
     ).rejects.toThrow();
   });
 
-  it.fails("rejects a call to an unknown helper", async () => {
+  it("rejects a call to an unknown helper", async () => {
     await install();
 
     await expect(call("nothing", "here")).rejects.toThrow();

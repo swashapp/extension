@@ -18,6 +18,7 @@ export class SdkHandler extends BaseScriptHandler {
     super();
     this.contentScriptId = "SdkHandler";
     this.scripts = ["/core/scripts/sdk.script.js"];
+    this.matches = ["https://swashapp.io/*", "https://*.swashapp.io/*"];
 
     this.getVersion = this.getVersion.bind(this);
     this.openProfilePage = this.openProfilePage.bind(this);
