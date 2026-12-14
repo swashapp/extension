@@ -3,6 +3,7 @@ import { Tabs, tabs } from "webextension-polyfill";
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialFilters } from "@/core/data/initial-filters";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { MatchType } from "@/enums/pattern.enum";
 import { FilterStorage, PrivacyStorage } from "@/types/storage/privacy.type";
 import { getExtensionURL, setBrowserIcon } from "@/utils/browser.util";
@@ -20,10 +21,13 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
   private static instance: PrivacyManager;
 
   private constructor(protected coordinator: AppCoordinator) {
-    super({
-      filters: InitialFilters,
-      masks: [],
-    });
+    super(
+      {
+        filters: InitialFilters,
+        masks: [],
+      },
+      LOCAL_STORAGE_KEYS.PRIVACY,
+    );
     this.onActiveChange = this.onActiveChange.bind(this);
     this.onTabUpdate = this.onTabUpdate.bind(this);
     this.onTabActivate = this.onTabActivate.bind(this);

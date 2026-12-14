@@ -76,13 +76,18 @@ page. This is a material trust boundary; see the first next step in the
 
 ## Managers, services, and stages
 
-`bootstrap()` creates these singletons in the background:
+[`getHelpers()`](../src/core/runtime.ts) initializes the background singletons
+once per service worker lifetime via a single-flight promise (retrying if an
+earlier attempt rejects) and awaits `PageService.init()`:
 
 - Managers in [`src/core/managers`](../src/core/managers): cache,
   configuration, image, message, preferences, privacy, and wallet, plus the
   [`AppCoordinator`](../src/core/app-coordinator.ts).
 - Services in [`src/core/services`](../src/core/services): ads, backup, cloud,
   data, earn, page, payment, restore, and user.
+- Dynamic content scripts are synced via `scripting.registerContentScripts` on
+  install, update, browser startup, `isActive` changes, and configuration
+  updates rather than on every service worker wake-up.
 
 The coordinator stores the app stage: `initial`, `onboarding`, `migrating`, or
 `ready`. A fresh install sets `onboarding`. An update from a version below
@@ -104,7 +109,8 @@ below 3.1.5 cap it at one hour.
 
 - `browser.storage.local`: each manager extends
   [`BaseStorageManager`](../src/core/base/storage.manager.ts) and stores one
-  key derived from its class name.
+  explicit key from [`src/core/storage/keys.ts`](../src/core/storage/keys.ts)
+  (preserving the existing key names).
 - The wallet manager stores the wallet private key there as the raw string
   value; it does not override serialization.
 - IndexedDB through `jsstore` ([`database.service.ts`](../src/core/base/database.service.ts)):

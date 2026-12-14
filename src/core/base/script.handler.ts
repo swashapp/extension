@@ -31,7 +31,7 @@ export abstract class BaseScriptHandler {
     }
   }
 
-  protected async registerContentScript() {
+  public async registerContentScript() {
     if (this.scripts.length === 0) {
       this.logger.warn("No scripts to register");
       return;
@@ -59,8 +59,14 @@ export abstract class BaseScriptHandler {
     }
   }
 
-  protected async unregisterContentScript() {
+  public async unregisterContentScript() {
+    if (this.scripts.length === 0) return;
     try {
+      const script = await scripting.getRegisteredContentScripts({
+        ids: [this.contentScriptId],
+      });
+      if (script.length === 0) return;
+
       await scripting.unregisterContentScripts({
         ids: [this.contentScriptId],
       });
@@ -70,6 +76,6 @@ export abstract class BaseScriptHandler {
     }
   }
 
-  public abstract load(): void;
-  public abstract unload(): void;
+  public abstract load(syncScripts?: boolean): Promise<void> | void;
+  public abstract unload(syncScripts?: boolean): Promise<void> | void;
 }

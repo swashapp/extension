@@ -8,6 +8,7 @@ import {
 import { BaseError } from "@/base-error";
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { SystemMessage } from "@/enums/message.enum";
 import { WithdrawType } from "@/enums/withdraw.enum";
 import { Any } from "@/types/any.type";
@@ -20,7 +21,7 @@ export class WalletManager extends BaseStorageManager<string> {
   private wallet!: Wallet | HDNodeWallet;
 
   private constructor(private coordinator: AppCoordinator) {
-    super(Wallet.createRandom().privateKey);
+    super(() => Wallet.createRandom().privateKey, LOCAL_STORAGE_KEYS.WALLET);
     this.logger.debug("Wallet manager instance created");
   }
 

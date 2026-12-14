@@ -19,6 +19,7 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     private preferences: PreferenceManager,
   ) {
     super(ModuleHandler.ADS, onDiskModules, os);
+    this.contentScriptId = "AdsHandler";
     this.scripts = ["/core/scripts/ads.script.js"];
 
     this.checkAndRedirectNewTab = this.checkAndRedirectNewTab.bind(this);
@@ -46,8 +47,8 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
       await this.checkAndRedirectNewTab(tab);
   }
 
-  protected override async registerContentScript() {
-    await super.registerContentScript();
+  public async load(syncScripts: boolean = true) {
+    if (syncScripts) await this.registerContentScript();
 
     if (!tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
       tabs.onCreated.addListener(this.checkAndRedirectNewTab);
@@ -55,21 +56,13 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
       tabs.onUpdated.addListener(this.handleTabUpdated);
   }
 
-  protected override async unregisterContentScript() {
-    await super.unregisterContentScript();
+  public async unload(syncScripts: boolean = true) {
+    if (syncScripts) await this.unregisterContentScript();
 
     if (tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
       tabs.onCreated.removeListener(this.checkAndRedirectNewTab);
     if (tabs.onUpdated.hasListener(this.handleTabUpdated))
       tabs.onUpdated.removeListener(this.handleTabUpdated);
-  }
-
-  public async load() {
-    await this.registerContentScript();
-  }
-
-  public async unload() {
-    await this.unregisterContentScript();
   }
 
   public async getModules(url: string) {
