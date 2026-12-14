@@ -5,6 +5,7 @@ import { Logger } from "@/utils/log.util";
 
 export abstract class BaseScriptHandler {
   protected scripts: string[] = [];
+  protected matches: string[] = ["http://*/*", "https://*/*"];
   protected contentScriptId = this.constructor.name;
   protected readonly logger = new Logger(this.constructor.name);
 
@@ -41,15 +42,22 @@ export abstract class BaseScriptHandler {
         ids: [this.contentScriptId],
       });
       if (script.length > 0) {
-        this.logger.warn("Content script already registered");
-        return;
+        const currentMatches = [...(script[0].matches ?? [])].sort().join(",");
+        const desiredMatches = [...this.matches].sort().join(",");
+        if (currentMatches === desiredMatches) {
+          this.logger.warn("Content script already registered");
+          return;
+        }
+        await scripting.unregisterContentScripts({
+          ids: [this.contentScriptId],
+        });
       }
 
       await scripting.registerContentScripts([
         {
           id: this.contentScriptId,
           js: this.scripts,
-          matches: ["http://*/*", "https://*/*"],
+          matches: this.matches,
           runAt: "document_start",
         },
       ]);

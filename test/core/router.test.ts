@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { isSwashOrigin } from "@/core/events/messages";
+
 import { deliverMessage, extensionSender } from "../fakes/browser";
 
 import { activate, call, callFromPage, install } from "./helpers";
 
-// Edge cases of the background message dispatcher, a trust boundary. Tests
-// marked `it.fails` break on the reflective dispatcher; the allowlisted
-// router turns them into plain `it`.
+// Edge cases of the background message dispatcher, a trust boundary.
 
 const SWASH = "https://www.swashapp.io/earn";
 
 describe("malformed messages", () => {
-  it.fails("rejects a message that is not a helper call", async () => {
+  it("rejects a message that is not a helper call", async () => {
     await install();
 
     await expect(deliverMessage("hello", extensionSender())).rejects.toThrow();
@@ -20,7 +20,7 @@ describe("malformed messages", () => {
     ).rejects.toThrow();
   });
 
-  it.fails("rejects object prototype names as helpers", async () => {
+  it("rejects object prototype names as helpers", async () => {
     await install();
 
     for (const obj of ["__proto__", "constructor", "hasOwnProperty"]) {
@@ -36,7 +36,7 @@ describe("malformed messages", () => {
 });
 
 describe("extension pages", () => {
-  it.fails("cannot call helper methods the dashboard never uses", async () => {
+  it("cannot call helper methods the dashboard never uses", async () => {
     await install();
 
     await expect(
@@ -58,7 +58,7 @@ describe("the Swash website", () => {
     ).resolves.toBe(true);
   });
 
-  it.fails("cannot read other app state", async () => {
+  it("cannot read other app state", async () => {
     await install();
     await activate();
 
@@ -67,7 +67,7 @@ describe("the Swash website", () => {
     ).rejects.toThrow();
   });
 
-  it.fails("is not matched by lookalike origins", async () => {
+  it("is not matched by lookalike origins", async () => {
     await install();
     await activate();
 
@@ -81,5 +81,20 @@ describe("the Swash website", () => {
         url,
       ).rejects.toThrow();
     }
+  });
+});
+
+describe("Swash origin check", () => {
+  it.each([
+    ["https://swashapp.io/", true],
+    ["https://www.swashapp.io/earn", true],
+    ["https://swashapp.io", true],
+    ["http://swashapp.io/", false],
+    ["https://swashapp.io.evil.test/", false],
+    ["https://evilswashapp.io/", false],
+    ["not a url", false],
+    [undefined, false],
+  ])("%s is %s", (url, expected) => {
+    expect(isSwashOrigin(url)).toBe(expected);
   });
 });

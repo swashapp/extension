@@ -3,8 +3,21 @@ import { Any } from "@/types/any.type";
 import { SdkMessageEvent } from "@/types/handler/sdk.type";
 import { getExtensionURL } from "@/utils/browser.util";
 
+function isSwashOrigin(origin: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(origin);
+    return (
+      protocol === "https:" &&
+      (hostname === "swashapp.io" || hostname.endsWith(".swashapp.io"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 const SdkScript = (function () {
   const init = () => {
+    if (!isSwashOrigin(window.location.origin)) return;
     embed("core/scripts/inpage/sdk.script.js");
     addMessageHandler();
   };
@@ -26,7 +39,15 @@ const SdkScript = (function () {
 
   const addMessageHandler = () => {
     window.addEventListener("message", async (event: Any) => {
-      if (event.data && event.data.__fromCS) return;
+      if (event.source !== window || !isSwashOrigin(event.origin)) return;
+      if (!event.data || event.data.__fromCS) return;
+      if (
+        typeof event.data.obj !== "string" ||
+        typeof event.data.func !== "string" ||
+        !Array.isArray(event.data.params)
+      ) {
+        return;
+      }
 
       try {
         const data = await sendMessage(event.data);

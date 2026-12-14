@@ -3,12 +3,12 @@ import { Runtime, runtime, storage } from "webextension-polyfill";
 
 import { registerAlarmEvents } from "@/core/events/alarms";
 import { registerCollectionEvents } from "@/core/events/collection";
+import { registerMessageEvents } from "@/core/events/messages";
 import { registerTabEvents } from "@/core/events/tabs";
 import { getHelpers, syncAlarms, syncContentScripts } from "@/core/runtime";
 import { AppStages } from "@/enums/app.enum";
 import { OnInstalledReason } from "@/enums/event.enum";
 import { SystemMessage } from "@/enums/message.enum";
-import { HelperMessage } from "@/types/app.type";
 import { getAppVersion, notify } from "@/utils/browser.util";
 import { Logger } from "@/utils/log.util";
 
@@ -90,14 +90,4 @@ runtime.onStartup.addListener(onStartup);
 registerTabEvents();
 registerCollectionEvents();
 registerAlarmEvents();
-
-runtime.onMessage.addListener(async (message: HelperMessage) => {
-  const helpers = await getHelpers();
-
-  if (!Object.keys(helpers).includes(message.obj)) return true;
-  logger.debug("Received a message", message);
-
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  return helpers[message.obj][message.func](...message.params);
-});
+registerMessageEvents();
