@@ -64,4 +64,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0042](0042-website-type-shape-and-motion.md)                | Accepted   | Take the website's type weight, corners and motion timing           |
 | [0043](0043-one-offer-in-wallet-popup-and-earn-more.md)      | Accepted   | Show one offer in Wallet, the popup and Earn more                   |
 | [0044](0044-wallet-ad-beside-withdrawal.md)                  | Accepted   | No Wallet ad beside a latest withdrawal                             |
+| [0045](0045-ephemeral-mv3-core.md)                           | Accepted   | Redesign background core for ephemeral MV3 service workers          |
 | [0047](0047-vitest-and-browser-fakes.md)                     | Accepted   | Test the background core with Vitest and browser fakes              |

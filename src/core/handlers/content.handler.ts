@@ -8,17 +8,18 @@ import { wildcard } from "@/utils/pattern.util";
 export class ContentHandler extends BaseModuleHandler<ModuleHandler.CONTENT> {
   constructor(onDiskModules: ModuleConfiguration, os: PlatformOS) {
     super(ModuleHandler.CONTENT, onDiskModules, os);
+    this.contentScriptId = "ContentHandler";
     this.scripts = ["/core/scripts/content.script.js"];
 
     this.getModules = this.getModules.bind(this);
   }
 
-  public async load() {
-    await this.registerContentScript();
+  public async load(syncScripts: boolean = true) {
+    if (syncScripts) await this.registerContentScript();
   }
 
-  public async unload() {
-    await this.unregisterContentScript();
+  public async unload(syncScripts: boolean = true) {
+    if (syncScripts) await this.unregisterContentScript();
   }
 
   public async getModules(url: string) {

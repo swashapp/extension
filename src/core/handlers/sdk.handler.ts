@@ -16,6 +16,7 @@ export class SdkHandler extends BaseScriptHandler {
 
   constructor() {
     super();
+    this.contentScriptId = "SdkHandler";
     this.scripts = ["/core/scripts/sdk.script.js"];
 
     this.getVersion = this.getVersion.bind(this);
@@ -23,12 +24,12 @@ export class SdkHandler extends BaseScriptHandler {
     this.openPopupPage = this.openPopupPage.bind(this);
   }
 
-  public async load() {
-    await this.registerContentScript();
+  public async load(syncScripts: boolean = true) {
+    if (syncScripts) await this.registerContentScript();
   }
 
-  public async unload() {
-    await this.unregisterContentScript();
+  public async unload(syncScripts: boolean = true) {
+    if (syncScripts) await this.unregisterContentScript();
   }
 
   public async getVersion() {

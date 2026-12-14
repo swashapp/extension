@@ -1,6 +1,7 @@
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialConfiguration } from "@/core/data/initial-configuration";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { GetAppConfigRes } from "@/types/api/app.type";
 import {
   ConfigurationStorage,
@@ -14,7 +15,7 @@ export class ConfigurationManager extends BaseStorageManager<ConfigurationStorag
     | undefined;
 
   private constructor(protected coordinator: AppCoordinator) {
-    super(InitialConfiguration);
+    super(InitialConfiguration, LOCAL_STORAGE_KEYS.CONFIGURATION);
   }
 
   public override async init() {

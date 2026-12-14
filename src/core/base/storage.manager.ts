@@ -7,7 +7,7 @@ import { copy } from "@/utils/object.util";
 export abstract class BaseStorageManager<T> {
   private _cache!: T;
   private readonly name: string;
-  private readonly initialData: T;
+  private readonly initialData: T | (() => T);
   protected readonly logger = new Logger(this.constructor.name);
 
   private set cache(value: T) {
@@ -23,8 +23,9 @@ export abstract class BaseStorageManager<T> {
     this.cache = data;
   }
 
-  protected constructor(value: T) {
-    this.name = this.constructor.name.replace("Manager", "").toLowerCase();
+  protected constructor(value: T | (() => T), storageKey?: string) {
+    this.name =
+      storageKey ?? this.constructor.name.replace("Manager", "").toLowerCase();
     this.initialData = value;
     this.logger.info("Initialization completed");
   }
@@ -43,12 +44,14 @@ export abstract class BaseStorageManager<T> {
     this.logger.debug("Init process completed");
   }
 
-  protected async create(value: T): Promise<void> {
+  protected async create(value: T | (() => T)): Promise<void> {
     this.logger.debug(`Fetch local storage data`);
     const local = await storage.local.get(this.name);
     if (!(this.name in local)) {
       this.logger.info(`No storage record, creating new record`);
-      await this.setAll(value);
+      const resolved =
+        typeof value === "function" ? (value as () => T)() : value;
+      await this.setAll(resolved);
       this.logger.info("Storage record created");
     } else {
       this.logger.info(`Storage record exists, loading data`);
