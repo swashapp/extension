@@ -62,16 +62,17 @@ it opens and moves on when all seven are answered
 
 UI pages and content scripts call the background through
 [`src/helper.ts`](../src/helper.ts). `helper("<obj>").<func>(...params)` sends
-`{ obj, func, params }` with `runtime.sendMessage`. The background listener in
-`src/core/main.ts` waits for bootstrap and then calls
-`helpers[obj][func](...params)` for any registered manager or service. There is
-no per-sender or per-method allowlist.
+`{ obj, func, params }` with `runtime.sendMessage`. The background router in
+[`src/core/events/messages.ts`](../src/core/events/messages.ts) validates the
+message shape, classifies the sender (`extension`, `swash-content`, or
+`content`), and enforces an explicit per-sender method allowlist before calling
+the target helper through [`getHelpers()`](../src/core/runtime.ts).
 
-The SDK content script (`src/core/scripts/sdk.script.ts`) listens to
-`window.postMessage` on every page where it is registered and forwards the
-message data unchanged to this dispatcher, then posts the result back to the
-page. This is a material trust boundary; see the first next step in the
-[active plan](./PLAN.md).
+The SDK content script (`src/core/scripts/sdk.script.ts`) registers only on
+`https://swashapp.io/*` and `https://*.swashapp.io/*`, verifies `event.source`
+and `event.origin` before forwarding `window.postMessage` requests, and is
+restricted by the background router to the explicit SDK allowlist (no wallet
+private key, backup, restore, or withdrawal methods).
 
 ## Managers, services, and stages
 

@@ -1,7 +1,8 @@
 # Active Project Plan
 
-- **Status:** MV3 core rewrite Phase 3 committed on `refactor/mv3-core`
-  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); proceeding to Phase 4
+- **Status:** MV3 core rewrite complete (all 4 phases committed on
+  `refactor/mv3-core`, step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md));
+  awaiting owner review and browser verification
 - **Date:** 2026-12-14
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
@@ -953,9 +954,13 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         `ConfigurationManager` refresh to `alarms.onAlarm`; remove
         `caffeine.script.ts`. Verified with ESLint, Prettier, `tsc --noEmit`,
         `git diff --check`, and a stubbed alarms + queue-flush harness.
-  - [ ] **Phase 4 — Explicit RPC router and sender allowlists.** Replace
+  - [x] **Phase 4 — Explicit RPC router and sender allowlists.** Replace
         reflective `helpers[obj][func]` dispatch with a typed per-sender
-        allowlist (extension pages, content scripts, and `swashapp.io` SDK).
+        allowlist (extension pages, content scripts, and `swashapp.io` SDK),
+        scope `SdkHandler` / `sdk.script.ts` to `https://*.swashapp.io/*`, and
+        re-register dynamic scripts when match patterns change on update.
+        Verified with ESLint, Prettier, `tsc --noEmit`, `git diff --check`,
+        and a stubbed sender-allowlist security harness.
 
 - [ ] **47. Automated tests for the background core** (2026-12-15, owner
       request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
@@ -1129,8 +1134,10 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 46 (Phase 1 → Phase 4 on `refactor/mv3-core`): review Phase 1 commit,
-   then proceed through Phases 2, 3, and 4 (one commit each).
+1. Step 46 (complete on `refactor/mv3-core`): owner review of the 4 commits,
+   rebuild `dist/` when ready (`yarn build:prod`), and verify in Chrome/Firefox
+   after letting the service worker sleep (optional new tab on/off, toolbar
+   icon, delayed-queue alarm flush, Swash SDK on `swashapp.io`).
 2. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
 3. Step 44: owner review of the popup ban line and the new tab's banned

@@ -78,7 +78,7 @@ describe("while Swash is off", () => {
 });
 
 describe("Swash website SDK script", () => {
-  it.fails("runs only on swashapp.io", async () => {
+  it("runs only on swashapp.io", async () => {
     await install();
     await activate();
 
