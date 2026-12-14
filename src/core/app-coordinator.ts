@@ -1,4 +1,5 @@
 import { BaseError } from "@/base-error";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { AppStages } from "@/enums/app.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { INTERNAL_PATHS } from "@/paths";
@@ -15,11 +16,14 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
     new Map();
 
   private constructor() {
-    super({
-      stage: AppStages.INITIAL,
-      isActive: false,
-      isOutOfDate: false,
-    });
+    super(
+      {
+        stage: AppStages.INITIAL,
+        isActive: false,
+        isOutOfDate: false,
+      },
+      LOCAL_STORAGE_KEYS.COORDINATOR,
+    );
 
     this.subscribe("stage", (stage) => {
       if (stage !== AppStages.READY) this.openPendingFlow();

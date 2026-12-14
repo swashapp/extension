@@ -1,6 +1,7 @@
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialPreferences } from "@/core/data/initial-preferences";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { AdsType } from "@/types/ads.type";
 import {
   NewTabDateTime,
@@ -14,7 +15,7 @@ export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
   private static instance: PreferenceManager;
 
   private constructor(protected coordinator: AppCoordinator) {
-    super(InitialPreferences);
+    super(InitialPreferences, LOCAL_STORAGE_KEYS.PREFERENCES);
   }
 
   public static async getInstance(

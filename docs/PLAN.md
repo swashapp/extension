@@ -1,10 +1,9 @@
 # Active Project Plan
 
-- **Status:** Dashboard redesign built; website type, corners and its three
-  motions taken (step 42); one offer in Wallet, the popup and Earn more
-  (step 43); no Wallet ad beside a latest withdrawal (step 45);
-  awaiting owner review
-- **Date:** 2026-12-13
+- **Status:** MV3 core rewrite Phase 1 committed on `refactor/mv3-core`
+  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); awaiting owner review
+  before Phase 2
+- **Date:** 2026-12-14
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
   [ADR 0009](adr/0009-glass-dock-both-themes.md),
@@ -928,6 +927,34 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Owner review; a check in a loaded extension with a test account,
         Wallet with and without a withdrawal.
 
+- [ ] **46. Ephemeral MV3 background core rewrite** (2026-12-14, owner
+      request, [ADR 0045](adr/0045-ephemeral-mv3-core.md)). Four phases on
+      `refactor/mv3-core`, one commit per phase (owner granted commit and push
+      exception on this branch; stop for owner review after each phase):
+
+  - [x] **Phase 1 — Lifecycle, explicit storage keys, and lazy runtime.**
+        Add `src/core/storage/keys.ts` and `src/core/runtime.ts`; replace
+        `hasRun`/`isReady` polling with single-flight promises; make
+        `WalletManager` default key generation lazy; await `PageService`
+        initialization and sync `scripting.registerContentScripts` only on
+        install, active-state toggle, or config updates. Verified with ESLint,
+        Prettier, `tsc --noEmit` (unchanged 2 pre-existing errors),
+        `git diff --check`, and a stubbed single-flight + minified-key runtime
+        harness.
+  - [ ] **Phase 2 — Top-level synchronous event routers and
+        `storage.session`.** Move `tabs`, `bookmarks`, and `webRequest`
+        listeners to top level (keeping Swash New Tab optional via a fast-path
+        `storage.local` read); move AJAX recording and OAuth tab state to
+        `storage.session`; fix anonymous `tabs` listener leaks in
+        `AjaxHandler`.
+  - [ ] **Phase 3 — Alarms and `caffeine.script.ts` removal.** Add `"alarms"`
+        permission; migrate `DataService.sendDelayed` and
+        `ConfigurationManager` refresh to `alarms.onAlarm`; remove
+        `caffeine.script.ts`.
+  - [ ] **Phase 4 — Explicit RPC router and sender allowlists.** Replace
+        reflective `helpers[obj][func]` dispatch with a typed per-sender
+        allowlist (extension pages, content scripts, and `swashapp.io` SDK).
+
 - [ ] **47. Automated tests for the background core** (2026-12-15, owner
       request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
       commits on top of this branch, before the MV3 core rewrite in PR #188
@@ -1100,8 +1127,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 47: replay PR #188 on T1 and T2 with its MV3 scenario tests as
-   the first commit, keeping every commit green.
+1. Step 46 (Phase 1 → Phase 4 on `refactor/mv3-core`): review Phase 1 commit,
+   then proceed through Phases 2, 3, and 4 (one commit each).
 2. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
 3. Step 44: owner review of the popup ban line and the new tab's banned

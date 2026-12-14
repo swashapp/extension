@@ -22,6 +22,7 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
     protected data: DataService,
   ) {
     super(ModuleHandler.AJAX, onDiskModules, os);
+    this.contentScriptId = "AjaxHandler";
     this.scripts = ["/core/scripts/ajax.script.js"];
 
     this.getModules = this.getModules.bind(this);
@@ -178,7 +179,7 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
     });
   }
 
-  public async load() {
+  public async load(syncScripts: boolean = true) {
     this.addTabListeners();
 
     for (const collector of this.modules) {
@@ -188,10 +189,10 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
         }
       }
     }
-    await this.registerContentScript();
+    if (syncScripts) await this.registerContentScript();
   }
 
-  public async unload() {
+  public async unload(syncScripts: boolean = true) {
     for (const collector of this.modules) {
       for (const item of collector.items) {
         const name = `${collector.name}_${item.name}`;
@@ -204,7 +205,7 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
       }
     }
 
-    await this.unregisterContentScript();
+    if (syncScripts) await this.unregisterContentScript();
     this.removeTabListeners();
 
     this.enabledCallbacks = {};
