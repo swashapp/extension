@@ -100,7 +100,7 @@ describe("stream outages", { timeout: 60_000 }, () => {
     expect(stream.published).toHaveLength(1);
   });
 
-  it.fails("keeps a delayed message the stream refused", async () => {
+  it("keeps a delayed message the stream refused", async () => {
     vi.useFakeTimers({
       toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
     });

@@ -1,9 +1,10 @@
 import { satisfies } from "compare-versions";
 import { Runtime, runtime, storage } from "webextension-polyfill";
 
+import { registerAlarmEvents } from "@/core/events/alarms";
 import { registerCollectionEvents } from "@/core/events/collection";
 import { registerTabEvents } from "@/core/events/tabs";
-import { getHelpers, syncContentScripts } from "@/core/runtime";
+import { getHelpers, syncAlarms, syncContentScripts } from "@/core/runtime";
 import { AppStages } from "@/enums/app.enum";
 import { OnInstalledReason } from "@/enums/event.enum";
 import { SystemMessage } from "@/enums/message.enum";
@@ -19,6 +20,7 @@ async function onInstall(info: Runtime.OnInstalledDetailsType) {
     const helpers = await getHelpers();
     await helpers.coordinator.set("stage", AppStages.ONBOARDING);
     await syncContentScripts();
+    await syncAlarms();
     notify(
       "default",
       SystemMessage.WELCOME_TO_INSTALLED_SWASH,
@@ -62,6 +64,7 @@ async function onInstall(info: Runtime.OnInstalledDetailsType) {
         await helpers.preferences.set("delay", 3600000);
     }
     await syncContentScripts();
+    await syncAlarms();
     notify(
       "default",
       SystemMessage.WELCOME_TO_UPDATED_SWASH,
@@ -70,6 +73,7 @@ async function onInstall(info: Runtime.OnInstalledDetailsType) {
   } else {
     logger.info("Processing browser update flow");
     await syncContentScripts();
+    await syncAlarms();
   }
 }
 
@@ -78,12 +82,14 @@ async function onStartup() {
   const helpers = await getHelpers();
   await helpers.cache.clearVolatileData();
   await syncContentScripts();
+  await syncAlarms();
 }
 
 runtime.onInstalled.addListener(onInstall);
 runtime.onStartup.addListener(onStartup);
 registerTabEvents();
 registerCollectionEvents();
+registerAlarmEvents();
 
 runtime.onMessage.addListener(async (message: HelperMessage) => {
   const helpers = await getHelpers();

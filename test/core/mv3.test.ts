@@ -53,7 +53,7 @@ describe("after the worker restarts", { timeout: 60_000 }, () => {
     expect(published).toHaveLength(1);
   });
 
-  it.fails("still sends the delayed queue", async () => {
+  it("still sends the delayed queue", async () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
     const { published } = await readyToCollect(10_000);
     await search();

@@ -34,7 +34,6 @@ zips `dist/` into `releases/` with `web-ext`.
 | Popup           | [`src/ui/popup.html`](../src/ui/popup.html)         | On/off switch, balance, one Swash Earn offer, and links into the dashboard.                                                                                                       |
 | Dashboard       | [`src/ui/dashboard.html`](../src/ui/dashboard.html) | Onboarding, v3 upgrade, and the account pages, routed with a `HashRouter`.                                                                                                        |
 | New tab         | [`src/ui/new-tab.html`](../src/ui/new-tab.html)     | Replaces new browser tabs only while Swash is active and the full-page ads preference is on (top-level `tabs` router in [`src/core/events/tabs.ts`](../src/core/events/tabs.ts)). |
-| Static content  | `src/core/scripts/other/caffeine.script.ts`         | Runs on all URLs and messages the background every three seconds to keep it alive.                                                                                                |
 | Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                                                                                    |
 | In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://*.swashapp.io/*`; embedded by the SDK content script.                                                                                             |
 
@@ -88,6 +87,10 @@ earlier attempt rejects) and awaits `PageService.init()`:
 - Dynamic content scripts are synced via `scripting.registerContentScripts` on
   install, update, browser startup, `isActive` changes, and configuration
   updates rather than on every service worker wake-up.
+- Periodic work (configuration refresh and delayed data-queue flushing) runs
+  through `browser.alarms`
+  ([`src/core/events/alarms.ts`](../src/core/events/alarms.ts)) instead of
+  `setInterval` or keep-alive pings.
 
 The coordinator stores the app stage: `initial`, `onboarding`, `migrating`, or
 `ready`. A fresh install sets `onboarding`. An update from a version below
