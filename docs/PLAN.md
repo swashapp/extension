@@ -1,7 +1,7 @@
 # Active Project Plan
 
-- **Status:** MV3 core rewrite Phase 2 committed on `refactor/mv3-core`
-  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); proceeding to Phase 3
+- **Status:** MV3 core rewrite Phase 3 committed on `refactor/mv3-core`
+  (step 46, [ADR 0045](adr/0045-ephemeral-mv3-core.md)); proceeding to Phase 4
 - **Date:** 2026-12-14
 - **Decision:** [ADR 0002](adr/0002-five-tab-dashboard.md),
   [ADR 0003](adr/0003-website-design-system.md),
@@ -948,10 +948,11 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         `AjaxHandler`. Verified with ESLint, Prettier, `tsc --noEmit`,
         `git diff --check`, and a stubbed top-level event + session-storage
         harness.
-  - [ ] **Phase 3 — Alarms and `caffeine.script.ts` removal.** Add `"alarms"`
+  - [x] **Phase 3 — Alarms and `caffeine.script.ts` removal.** Add `"alarms"`
         permission; migrate `DataService.sendDelayed` and
         `ConfigurationManager` refresh to `alarms.onAlarm`; remove
-        `caffeine.script.ts`.
+        `caffeine.script.ts`. Verified with ESLint, Prettier, `tsc --noEmit`,
+        `git diff --check`, and a stubbed alarms + queue-flush harness.
   - [ ] **Phase 4 — Explicit RPC router and sender allowlists.** Replace
         reflective `helpers[obj][func]` dispatch with a typed per-sender
         allowlist (extension pages, content scripts, and `swashapp.io` SDK).

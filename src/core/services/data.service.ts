@@ -1,3 +1,5 @@
+import { Mutex } from "@/core/base/mutex.lock";
+import { ensureFlushAlarm, scheduleDelayedFlush } from "@/core/events/alarms";
 import { UserService } from "@/core/services/user.service";
 import { StreamCategory, StreamCategoryLowered } from "@/enums/stream.enum";
 import { Managers } from "@/types/app.type";
@@ -16,7 +18,7 @@ import { anonymiseIdentity, enforcePolicy } from "@/utils/privacy.util";
 import { StreamService } from "./stream.service";
 
 export class DataService {
-  private sendInterval: NodeJS.Timeout | undefined;
+  private readonly flushMutex = new Mutex();
   private streams: Record<string, StreamService> = {};
   private readonly logger = new Logger(this.constructor.name);
 
@@ -51,13 +53,16 @@ export class DataService {
   }
 
   private onActiveChange(value: boolean): void {
-    clearInterval(this.sendInterval);
-    this.logger.debug("Cleared send interval");
+    void ensureFlushAlarm(value).catch((error) => {
+      this.logger.error("Failed to sync flush alarm", error);
+    });
     if (value) {
-      this.sendInterval = setInterval(this.sendDelayed, 1000);
-      this.logger.info("Send interval started");
+      this.logger.info("Delayed flush alarm enabled");
+      void this.sendDelayed().catch((error) => {
+        this.logger.error("Failed to flush overdue messages", error);
+      });
     } else {
-      this.logger.info("Send interval stopped");
+      this.logger.info("Delayed flush alarm disabled");
     }
   }
 
@@ -125,6 +130,7 @@ export class DataService {
     if (delay > 0) {
       this.logger.debug("Adding message to delayed queue");
       await this.managers.message.add(message);
+      await scheduleDelayedFlush(delay);
     } else {
       this.logger.debug("Sending message immediately");
       delete message.origin;
@@ -136,14 +142,21 @@ export class DataService {
   }
 
   public async sendDelayed(): Promise<void> {
-    const age = getTimestamp() - this.managers.preferences.get("delay");
-    const rows = await this.managers.message.getOlderThan(age);
-    for (const row of rows) {
-      const message = { ...row.message };
-      delete message.origin;
-      this.logger.debug("Sending delayed message");
-      this.send(message);
+    await this.flushMutex.lock();
+    try {
+      const age = getTimestamp() - this.managers.preferences.get("delay");
+      const rows = await this.managers.message.getOlderThan(age);
+      if (rows.length === 0) return;
+
+      for (const row of rows) {
+        const message = { ...row.message };
+        delete message.origin;
+        this.logger.debug("Sending delayed message");
+        this.send(message);
+      }
+      await this.managers.message.removeOlderThan(age);
+    } finally {
+      this.flushMutex.unlock();
     }
-    await this.managers.message.removeOlderThan(age);
   }
 }

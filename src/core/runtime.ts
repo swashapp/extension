@@ -1,6 +1,10 @@
 import { storage } from "webextension-polyfill";
 
 import { AppCoordinator } from "@/core/app-coordinator";
+import {
+  ensureConfigRefreshAlarm,
+  ensureFlushAlarm,
+} from "@/core/events/alarms";
 import { CacheManager } from "@/core/managers/cache.manager";
 import { ConfigurationManager } from "@/core/managers/configuration.manager";
 import { ImageManager } from "@/core/managers/image.manager";
@@ -34,6 +38,7 @@ const logger = new Logger("Runtime");
 
 let helpersPromise: Promise<Helpers> | null = null;
 let pageService: PageService | null = null;
+let configManager: ConfigurationManager | null = null;
 let cachedIsActive: boolean | null = null;
 
 storage.onChanged.addListener((changes, areaName) => {
@@ -86,6 +91,7 @@ async function initializeRuntime(): Promise<Helpers> {
   configs.setUpdater(user.getAppConfig);
   await page.init({ syncScripts: false });
   pageService = page;
+  configManager = configs;
 
   const helpers = {
     ...managers,
@@ -109,6 +115,7 @@ export function getHelpers(): Promise<Helpers> {
     helpersPromise = initializeRuntime().catch((error) => {
       helpersPromise = null;
       pageService = null;
+      configManager = null;
       throw error;
     });
   }
@@ -132,6 +139,21 @@ export async function syncContentScripts(): Promise<void> {
   if (pageService) {
     await pageService.syncContentScripts();
   }
+}
+
+export async function getConfigManager(): Promise<ConfigurationManager> {
+  await getHelpers();
+  return configManager!;
+}
+
+export async function syncAlarms(): Promise<void> {
+  const helpers = await getHelpers();
+  const { interval } = configManager!.get("update");
+  const isActive = Boolean(await helpers.coordinator.get("isActive"));
+  await Promise.all([
+    ensureConfigRefreshAlarm(interval),
+    ensureFlushAlarm(isActive),
+  ]);
 }
 
 export async function readLocalState<K extends keyof LocalStateMap>(
