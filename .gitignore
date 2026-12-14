@@ -32,8 +32,11 @@ yarn-error.log*
 .env.*
 
 # build info
-yarn.lock
 package-lock.json
+npm-shrinkwrap.json
+pnpm-lock.yaml
+bun.lock
+bun.lockb
 
 # ide
 .idea

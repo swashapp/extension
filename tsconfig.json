@@ -1,17 +1,18 @@
 {
   "compilerOptions": {
-    "target": "es6",
+    "target": "es2020",
     "module": "esnext",
     "lib": ["ESNext", "DOM"],
     "jsx": "react-jsx",
-    "baseUrl": ".",
     "paths": {
       "~/*": ["./public/*"],
       "@/*": ["./src/*"]
     },
 
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
 
     "outDir": "dist",
     "sourceMap": true,
