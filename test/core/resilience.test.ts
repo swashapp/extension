@@ -76,15 +76,15 @@ describe("browser startup", () => {
 });
 
 describe("stream outages", { timeout: 60_000 }, () => {
-  // The old core retries a failed publish five times, then drops it. PR #188
-  // keeps the message instead; its fixing commits turn these into plain `it`.
+  // A message the stream refuses stays queued and goes out once the stream
+  // recovers.
   function flakyStream() {
     let healthy = false;
     const api = fakeSwashApi(() => (healthy ? 200 : 503));
     return { ...api, recover: () => (healthy = true) };
   }
 
-  it.fails("keeps an immediate message the stream refused", async () => {
+  it("keeps an immediate message the stream refused", async () => {
     vi.useFakeTimers({
       toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
     });

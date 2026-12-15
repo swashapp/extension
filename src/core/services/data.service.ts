@@ -17,6 +17,8 @@ import { anonymiseIdentity, enforcePolicy } from "@/utils/privacy.util";
 import { PublishOutcome, StreamService } from "./stream.service";
 
 const MAX_REJECTED_BEFORE_SEND = 3;
+// Any positive delay queues the message; the alarm then flushes it.
+const IMMEDIATE_FALLBACK_DELAY_MS = 1;
 
 export class DataService {
   private flushPromise: Promise<void> | null = null;
@@ -128,7 +130,18 @@ export class DataService {
 
     enforcePolicy(message, this.managers.privacy.get("masks"));
     this.logger.debug("Message prepared for sending");
-    await this.send(message, this.managers.preferences.get("delay"));
+    // Two tries are enough now that a failure falls back to the queue.
+    const outcome = await this.send(
+      message,
+      this.managers.preferences.get("delay"),
+      { maxRetries: 2 },
+    );
+    // Queue only here, not in send(): the flush also calls send(message, 0)
+    // and must not queue its own rows again.
+    if (outcome === "retryable") {
+      this.logger.warn("Immediate send failed; moving message to the queue");
+      await this.send(message, IMMEDIATE_FALLBACK_DELAY_MS);
+    }
   }
 
   public async send(
