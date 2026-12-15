@@ -5,8 +5,10 @@ import {
   contentSender,
   deliverMessage,
   fireDueAlarms,
+  putTab,
   runtime,
   storage,
+  tabs,
   urlMatchesPattern,
   webRequest,
 } from "./browser";
@@ -91,6 +93,14 @@ describe("fake browser", () => {
     await restartWorker();
     expect(webRequest.onCompleted.hasListener(listener)).toBe(false);
     expect(await storage.local.get("kept")).toEqual({ kept: true });
+  });
+
+  it("keeps one active tab per window", async () => {
+    const first = await tabs.create({ url: "https://a.test/" });
+    putTab({ id: 50, url: "https://b.test/" });
+
+    expect((await tabs.get(first.id)).active).toBe(false);
+    expect((await tabs.query({ active: true })).map((t) => t.id)).toEqual([50]);
   });
 });
 

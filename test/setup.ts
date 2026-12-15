@@ -5,6 +5,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 
 import { resetBrowser } from "./fakes/browser";
 import { fakeFetch, resetNetwork } from "./fakes/network";
+import { clearWorkerTimers, trackIntervals } from "./fakes/timers";
 
 // The background runs in a service worker, where `self` is the global scope.
 // JsStore checks for ServiceWorkerGlobalScope to run queries in-thread.
@@ -16,14 +17,8 @@ scope.self ??= globalThis;
 scope.ServiceWorkerGlobalScope ??= class ServiceWorkerGlobalScope {};
 
 // A core loaded by an earlier test keeps its intervals after the modules are
-// reset. Track real intervals so each test ends them and starts clean.
-const intervals = new Set<ReturnType<typeof setInterval>>();
-const realSetInterval = globalThis.setInterval;
-globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
-  const id = realSetInterval(...args);
-  intervals.add(id);
-  return id;
-}) as typeof setInterval;
+// reset, so each test ends them and starts clean.
+trackIntervals();
 
 beforeEach(() => {
   resetBrowser();
@@ -40,7 +35,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  clearWorkerTimers();
   vi.useRealTimers();
-  for (const id of intervals) clearInterval(id);
-  intervals.clear();
 });

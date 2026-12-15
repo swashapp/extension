@@ -8,7 +8,9 @@ import {
   deliverMessage,
   extensionSender,
   fireDueAlarms,
+  putTab,
   runtime,
+  webRequest,
 } from "../fakes/browser";
 import { json, route } from "../fakes/network";
 import { startWorker } from "../fakes/worker";
@@ -70,9 +72,12 @@ export async function passTime(ms: number): Promise<void> {
   // does in a browser, before the next tick starts.
   for (let left = ms; left > 0; left -= 1000) {
     await vi.advanceTimersByTimeAsync(Math.min(left, 1000));
-    await fireDueAlarms();
+    // Chrome does not wait for alarm listeners. Awaiting one here would
+    // deadlock on a retry that sleeps on the faked setTimeout.
+    void fireDueAlarms();
     await settle();
   }
+  await settle(50);
 }
 
 /** A published stream message, as the Swash stream endpoint received it. */
@@ -80,24 +85,26 @@ export type Published = { category: string; body: any };
 
 /**
  * Serves the Swash API calls collection needs and records every message
- * published to a stream. `publishStatus` sets the stream endpoint's reply.
+ * published to a stream. `publishStatus` sets the stream endpoint's reply
+ * for each message; `attempts` records every publish call it answered.
  */
-export function fakeSwashApi(publishStatus: () => number = () => 200) {
+export function fakeSwashApi(publishStatus: (body: any) => number = () => 200) {
   const published: Published[] = [];
+  const attempts: Published[] = [];
   const ok = (data: unknown) => json({ status: "success", data });
   route("/sync/v1/public/timestamp", () => ok({ timestamp: Date.now() }));
   route("/user/v3/auth/info/additional", () => ok({}));
   route(/\/extension\/v1\/auth\/publish\/(\w+)$/, (url, init) => {
-    const status = publishStatus();
-    if (status === 200) {
-      published.push({
-        category: url.split("/").pop()!,
-        body: JSON.parse(String(init.body)),
-      });
-    }
+    const sent = {
+      category: url.split("/").pop()!,
+      body: JSON.parse(String(init.body)),
+    };
+    attempts.push(sent);
+    const status = publishStatus(sent.body);
+    if (status === 200) published.push(sent);
     return new Response(null, { status });
   });
-  return { published };
+  return { published, attempts };
 }
 
 const root = resolve(__dirname, "../..");
@@ -125,4 +132,42 @@ export function uiHelperCalls(): [string, string][] {
     }
   }
   return [...calls].sort().map((c) => c.split(".") as [string, string]);
+}
+
+/**
+ * Fires the request Chrome reports for a Google search for `query` in its
+ * own tab. Not awaited: a refused publish may sleep on a faked setTimeout.
+ */
+export async function googleSearch(query: string, tabId = 7): Promise<void> {
+  const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  putTab({ id: tabId, url });
+  void webRequest.onBeforeRequest.dispatch({
+    url,
+    method: "GET",
+    type: "main_frame",
+    tabId,
+    requestId: `${tabId}`,
+    timeStamp: Date.now(),
+  });
+  await settle(50);
+}
+
+/**
+ * Rows waiting in the delayed queue, read straight from IndexedDB so the
+ * check does not depend on the core's own message path.
+ */
+export function queuedRows(): Promise<any[]> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("SwashCollectedDataDB");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const read = db.transaction("messages").objectStore("messages").getAll();
+      read.onerror = () => reject(read.error);
+      read.onsuccess = () => {
+        db.close();
+        resolve(read.result);
+      };
+    };
+  });
 }

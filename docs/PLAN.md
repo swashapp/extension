@@ -965,6 +965,19 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         owner decision. Verified with 148 tests over three runs, mutation
         checks on the refresh timer and the startup clear, ESLint, Prettier,
         `tsc` (2 existing errors), and `git diff --check`.
+  - [x] **B1 — MV3 scenarios.** First commit of the rebuilt PR #188. Tests
+        for a restarted worker (collecting when a search is the first event,
+        still sending the delayed queue), no `webRequest` listener while
+        Swash is off, and the SDK script limited to swashapp.io. The queue
+        tests allow one alarm period (one minute) after the delay; a
+        restarted worker loses its timers; alarm listeners are not awaited,
+        as in Chrome. Each later commit turns the `it.fails` tests it fixes
+        into plain `it`.
+  - [ ] **B2 — Tests per MV3 commit.** Each PR #188 commit adds tests for
+        its own change: single-flight start and storage keys; cold-worker
+        new tab, icon and session state; alarms; router edge cases; session
+        locks and the hardening fixes; the queue failure policy; listener
+        re-attach; the immediate-send fallback and URL pattern cache.
 
 ## Current state
 
