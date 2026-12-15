@@ -1,6 +1,8 @@
 import {
   bookmarks,
   Bookmarks,
+  Storage,
+  storage,
   WebRequest,
   webRequest,
 } from "webextension-polyfill";
@@ -8,7 +10,9 @@ import {
 import { AjaxHandler } from "@/core/handlers/ajax.handler";
 import { BrowsingHandler } from "@/core/handlers/browsing.handler";
 import { getPageService, isExtensionActive } from "@/core/runtime";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { ModuleHandler } from "@/enums/handler.enum";
+import { AppStates } from "@/types/coordinator.type";
 import { Logger } from "@/utils/log.util";
 
 const logger = new Logger("CollectionEvents");
@@ -91,7 +95,7 @@ async function onBookmarkChanged(
   }
 }
 
-export function registerCollectionEvents(): void {
+function attachWebRequestListeners(): void {
   if (!webRequest.onBeforeRequest.hasListener(onBeforeRequest)) {
     webRequest.onBeforeRequest.addListener(
       onBeforeRequest,
@@ -107,6 +111,50 @@ export function registerCollectionEvents(): void {
   if (!webRequest.onCompleted.hasListener(onCompleted)) {
     webRequest.onCompleted.addListener(onCompleted, { urls: ["*://*/*"] });
   }
+}
+
+function detachWebRequestListeners(): void {
+  webRequest.onBeforeRequest.removeListener(onBeforeRequest);
+  webRequest.onHeadersReceived.removeListener(onHeadersReceived);
+  webRequest.onCompleted.removeListener(onCompleted);
+}
+
+function syncWebRequestListeners(active: boolean): void {
+  if (active) attachWebRequestListeners();
+  else detachWebRequestListeners();
+}
+
+// Set once a storage change reports isActive, so a slower startup read
+// cannot apply a stale value after it (ADR 0046).
+let activeFromChange = false;
+
+function onStorageChanged(
+  changes: Record<string, Storage.StorageChange>,
+  areaName: string,
+): void {
+  if (areaName !== "local") return;
+  const change = changes[LOCAL_STORAGE_KEYS.COORDINATOR];
+  if (!change) return;
+  activeFromChange = true;
+  const next = change.newValue as Partial<AppStates> | undefined;
+  syncWebRequestListeners(Boolean(next?.isActive));
+}
+
+export function registerCollectionEvents(): void {
+  // Registered at top level so a wake never misses the first request; removed
+  // below while Swash is off so requests stop waking the worker (ADR 0046).
+  attachWebRequestListeners();
+  if (!storage.onChanged.hasListener(onStorageChanged)) {
+    storage.onChanged.addListener(onStorageChanged);
+  }
+  void isExtensionActive()
+    .then((active) => {
+      if (!activeFromChange) syncWebRequestListeners(active);
+    })
+    .catch((error) => {
+      logger.error("Failed to read active state for webRequest sync", error);
+    });
+
   if (!bookmarks.onCreated.hasListener(onBookmarkCreated)) {
     bookmarks.onCreated.addListener(onBookmarkCreated);
   }

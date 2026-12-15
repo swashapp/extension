@@ -104,9 +104,12 @@ not `ready`, the coordinator opens the onboarding or upgrade page in a new tab.
 Collection rules live in [`src/core/data/modules`](../src/core/data/modules)
 (beauty, general, music, news, search, shopping, social). The page service
 loads handlers that use `webRequest`, `bookmarks`, tab events, and the dynamic
-content scripts. The data service applies the privacy manager's masks and
-domain filters, then sends each message to its configured stream endpoint
-either at once or through a delayed queue. The delay is a user preference; updates from versions
+content scripts. The `webRequest` listeners in
+[`src/core/events/collection.ts`](../src/core/events/collection.ts) are
+registered at top level and removed while Swash is off
+([ADR 0046](adr/0046-detach-webrequest-while-off.md)). The data service
+applies the privacy manager's masks and domain filters, then sends each
+message to its configured stream endpoint either at once or through a delayed queue. The delay is a user preference; updates from versions
 below 3.1.5 cap it at one hour.
 
 ## Storage
