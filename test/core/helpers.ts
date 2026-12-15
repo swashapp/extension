@@ -55,7 +55,8 @@ export async function deactivate(): Promise<void> {
 /** Lets fire-and-forget work started by listeners finish. */
 export async function settle(rounds = 20): Promise<void> {
   for (let i = 0; i < rounds; i++) {
-    await new Promise((r) => setTimeout(r, 0));
+    // setImmediate, so tests that fake setTimeout can still settle.
+    await new Promise((r) => setImmediate(r));
   }
 }
 
