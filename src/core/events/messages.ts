@@ -1,14 +1,17 @@
 import { Runtime, runtime } from "webextension-polyfill";
 
+import {
+  Allowlist,
+  hasAllowedMethod,
+  isSdkCallAllowed,
+} from "@/core/events/sdk-calls";
 import { getHelpers } from "@/core/runtime";
-import { ModuleHandler, OtherHandler } from "@/enums/handler.enum";
+import { ModuleHandler } from "@/enums/handler.enum";
 import { Any } from "@/types/any.type";
 import { HelperMessage, Helpers } from "@/types/app.type";
 import { Logger } from "@/utils/log.util";
 
 const logger = new Logger("MessageEvents");
-
-type Allowlist = Record<string, ReadonlySet<string>>;
 
 const EXTENSION_ALLOWLIST: Allowlist = {
   ads: new Set(["getAdSlot"]),
@@ -107,25 +110,6 @@ const CONTENT_PAGE_METHODS: Record<string, ReadonlySet<string>> = {
   [ModuleHandler.CONTENT]: new Set(["getModules"]),
 };
 
-const SDK_ALLOWLIST: Allowlist = {
-  cache: new Set(["get", "getData"]),
-  coordinator: new Set(["get"]),
-  earn: new Set([
-    "getEarnHistory",
-    "getOffers",
-    "getOfferUrl",
-    "getOfferWallUrl",
-  ]),
-  page: new Set([OtherHandler.SDK]),
-  user: new Set(["getAccountDetails", "getAdditionalInfo"]),
-};
-
-const SDK_PAGE_METHODS = new Set([
-  "getVersion",
-  "openPopupPage",
-  "openProfilePage",
-]);
-
 export function isSwashOrigin(urlOrOrigin?: string): boolean {
   if (!urlOrOrigin) return false;
   try {
@@ -169,15 +153,6 @@ function isValidMessage(value: unknown): value is HelperMessage {
   );
 }
 
-function hasAllowedMethod(
-  allowlist: Allowlist,
-  obj: string,
-  func: string,
-): boolean {
-  if (!Object.prototype.hasOwnProperty.call(allowlist, obj)) return false;
-  return allowlist[obj].has(func);
-}
-
 function isContentCallAllowed(message: HelperMessage): boolean {
   if (!hasAllowedMethod(CONTENT_ALLOWLIST, message.obj, message.func)) {
     return false;
@@ -187,25 +162,6 @@ function isContentCallAllowed(message: HelperMessage): boolean {
     return (
       typeof subMethod === "string" &&
       hasAllowedMethod(CONTENT_PAGE_METHODS, message.func, subMethod)
-    );
-  }
-  return true;
-}
-
-function isSdkCallAllowed(message: HelperMessage): boolean {
-  if (!hasAllowedMethod(SDK_ALLOWLIST, message.obj, message.func)) {
-    return false;
-  }
-  if (message.obj === "coordinator" && message.func === "get") {
-    return message.params[0] === "isActive";
-  }
-  if (message.obj === "cache") {
-    return message.params[0] === "location";
-  }
-  if (message.obj === "page" && message.func === OtherHandler.SDK) {
-    return (
-      typeof message.params[0] === "string" &&
-      SDK_PAGE_METHODS.has(message.params[0])
     );
   }
   return true;
