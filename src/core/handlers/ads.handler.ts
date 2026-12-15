@@ -1,5 +1,6 @@
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { PreferenceManager } from "@/core/managers/preference.manager";
+import { getHelpers } from "@/core/runtime";
 import { ModuleHandler } from "@/enums/handler.enum";
 import { PlatformOS } from "@/enums/platform.enum";
 import { InMemoryModules } from "@/types/handler/module.type";
@@ -18,6 +19,7 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     this.scripts = ["/core/scripts/ads.script.js"];
 
     this.getModules = this.getModules.bind(this);
+    this.getAdSlot = this.getAdSlot.bind(this);
   }
 
   public async load(syncScripts: boolean = true) {
@@ -61,5 +63,10 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     }
 
     return modules;
+  }
+
+  // ads.script.ts asks for a slot per placement; the ads service owns zones.
+  public async getAdSlot(width: number, height: number) {
+    return (await getHelpers()).ads.getAdSlot(width, height);
   }
 }

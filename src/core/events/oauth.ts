@@ -15,6 +15,8 @@ import { Logger } from "@/utils/log.util";
 export interface PendingOAuthTab {
   name: keyof CacheStorage["session"];
   ttl: number;
+  // The redirect URL given to the provider; only it may hand back a token.
+  redirect: string;
   expiresAt: number;
 }
 
@@ -36,6 +38,19 @@ function extractAccessTokenFromUrl(url: URL): string | undefined {
     return params.get("access_token") || undefined;
   }
   return;
+}
+
+// A page reached in the sign-in tab must not be able to plant its own token.
+function isRedirect(url: string, entry: PendingOAuthTab): boolean {
+  try {
+    const actual = new URL(url);
+    const expected = new URL(entry.redirect);
+    return (
+      actual.origin === expected.origin && actual.pathname === expected.pathname
+    );
+  } catch {
+    return false;
+  }
 }
 
 function extractAccessTokenFromTitle(title: string): string | null {
@@ -162,23 +177,23 @@ export async function handleOAuthTabUpdated(
 
   try {
     const tab = await tabs.get(tabId);
-    if (tab?.url) {
-      const accessToken = extractAccessTokenFromUrl(new URL(tab.url));
-      if (accessToken) {
-        logger.debug("Auth token found in URL");
-        await completeOAuthTab(tabId, entry, accessToken);
-        return;
-      }
+    if (!tab?.url || !isRedirect(tab.url, entry)) return;
+
+    const accessToken = extractAccessTokenFromUrl(new URL(tab.url));
+    if (accessToken) {
+      logger.debug("Auth token found in URL");
+      await completeOAuthTab(tabId, entry, accessToken);
+      return;
     }
 
     const results = await getTabTitle(tabId);
     if (runtime.lastError || !results || !results.length) return;
 
     const title = results[0].result || results[0];
-    const accessToken = extractAccessTokenFromTitle(String(title));
-    if (accessToken) {
+    const titleToken = extractAccessTokenFromTitle(String(title));
+    if (titleToken) {
       logger.debug("Auth token found in tab title");
-      await completeOAuthTab(tabId, entry, accessToken);
+      await completeOAuthTab(tabId, entry, titleToken);
     }
   } catch (error) {
     logger.error("Error during token extraction from updated tab", error);
@@ -193,7 +208,7 @@ export async function handleOAuthTabActivated(
 
   try {
     const tab = await tabs.get(activeInfo.tabId);
-    if (tab?.url && tab.status === "complete") {
+    if (tab?.url && tab.status === "complete" && isRedirect(tab.url, entry)) {
       const accessToken = extractAccessTokenFromUrl(new URL(tab.url));
       if (accessToken) {
         logger.debug("Auth token found on tab activation");

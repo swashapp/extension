@@ -9,7 +9,7 @@ export const InitialFilters: FilterStorage[] = [
   },
   {
     value:
-      "(http|https)://(localhost|([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(\\d{1,3}\\.){3}\\d{1,3}).*",
+      "(http|https)://(localhost|\\[[0-9A-Fa-f:.]+\\]|([0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(\\d{1,3}\\.){3}\\d{1,3}).*",
     type: MatchType.Regex,
     immutable: true,
   },

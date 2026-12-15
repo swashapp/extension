@@ -54,16 +54,23 @@ function UpgradePopup({
     [masterPass, confirmMasterPass],
   );
 
+  // Set once the account is migrated, so a retry after a failed balance merge
+  // only retries the merge.
+  const migrated = useRef(false);
+
   const migrate = useCallback(async () => {
     safeRun(
       async () => {
         setLoading(true);
         if (isPasswordValid && email) {
-          await helper("user").migrate(email, masterPass);
-          await helper("user").login();
+          if (!migrated.current) {
+            await helper("user").migrate(email, masterPass);
+            await helper("user").login();
+            migrated.current = true;
+          }
 
           if (balance && withdrawn)
-            helper("user").merge(balance, withdrawn).then();
+            await helper("user").merge(balance, withdrawn);
 
           ref.current?.next();
         }
@@ -76,7 +83,7 @@ function UpgradePopup({
     );
   }, [balance, email, isPasswordValid, masterPass, safeRun, withdrawn]);
 
-  useEffect(() => {
+  const loadStatus = useCallback(() => {
     safeRun(
       async () => {
         setLoading(true);
@@ -95,15 +102,21 @@ function UpgradePopup({
           setBalance(balance);
           setWithdrawn(withdrawn);
         }
-        setLoading(false);
       },
       {
         failure: () => {
           toastMessage("error", SystemMessage.FAILED_MIGRATION_STATUS);
         },
+        finally: () => {
+          setLoading(false);
+        },
       },
     );
   }, [onMigrate, safeRun]);
+
+  useEffect(() => {
+    loadStatus();
+  }, [loadStatus]);
 
   return (
     <div className={styles.popup}>
@@ -132,7 +145,9 @@ function UpgradePopup({
             className={"full-width-button"}
             loading={loading}
             onClick={() => {
-              ref.current?.next();
+              // Without the status there is no email to migrate: load it again.
+              if (email) ref.current?.next();
+              else loadStatus();
             }}
           />
         </div>

@@ -14,6 +14,7 @@ import {
   StopDonation,
 } from "@/ui/components/donate/stop-donation";
 import { Link } from "@/ui/components/link/link";
+import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
 import styles from "./charity.module.css";
 
@@ -35,15 +36,22 @@ export function Charity({
   onDonate?: (ongoing: OngoingDonationRes) => void;
   onStop?: () => void;
 }): ReactNode {
+  const { safeRun } = useErrorHandler();
   const fav = (
     <FavButton
       enable={favorite}
       label={`Favourite ${charity.name}`}
-      onClick={async (status: boolean) => {
-        if (status)
-          await helper("preferences").addCharityToFavorite(charity.id);
-        else await helper("preferences").removeCharityToFavorite(charity.id);
-      }}
+      onClick={async (status: boolean) =>
+        Boolean(
+          await safeRun(async () => {
+            if (status)
+              await helper("preferences").addCharityToFavorite(charity.id);
+            else
+              await helper("preferences").removeCharityToFavorite(charity.id);
+            return true;
+          }),
+        )
+      }
     />
   );
   const chip = ongoing ? (

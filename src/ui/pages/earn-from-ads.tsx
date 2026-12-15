@@ -124,10 +124,12 @@ export function EarnFromAds(): ReactNode {
 
   const onToggleClick = useCallback(
     async (name: keyof AdsType, value: boolean) => {
-      await helper("preferences").setAdsStatus({ ...ads, [name]: value });
-      await updateValues();
+      await safeRun(async () => {
+        await helper("preferences").setAdsStatus({ ...ads, [name]: value });
+        await updateValues();
+      });
     },
-    [ads, updateValues],
+    [ads, safeRun, updateValues],
   );
 
   useEffect(() => {

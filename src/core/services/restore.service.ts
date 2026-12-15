@@ -12,9 +12,11 @@ export class RestoreService {
   constructor(protected managers: Managers) {}
 
   private async restoreLegacy(backup: LegacyBackupFormat): Promise<void> {
+    // An unreadable file is reported as invalid, not as a decryption failure.
+    const encrypted = getLegacyWallet(backup);
     try {
       this.logger.debug("Restoring legacy backup");
-      await this.managers.wallet.assign({ encrypted: getLegacyWallet(backup) });
+      await this.managers.wallet.assign({ encrypted });
       this.logger.info("Legacy backup restored");
     } catch (error) {
       this.logger.error("Legacy restoration failed", error);
@@ -29,12 +31,28 @@ export class RestoreService {
       throw new BaseError(SystemMessage.INVALID_PRIVATE_KEY);
     }
 
-    this.logger.debug("Restoring wallet from backup");
-    await this.managers.wallet.assign({ privateKey: backup.wallet });
-    this.logger.debug("Restoring privacy settings from backup");
-    await this.managers.privacy.setAll(backup?.privacy);
-    this.logger.debug("Restoring preferences from backup");
-    await this.managers.preferences.setAll(backup?.preferences?.extension);
+    const { privacy, preferences } = this.managers;
+    const previous = {
+      privacy: privacy.getAll(),
+      preferences: preferences.getAll(),
+    };
+    // The wallet goes last, so a failed settings write never leaves a
+    // half-restored account; the settings already written are rolled back.
+    try {
+      this.logger.debug("Restoring privacy settings from backup");
+      await privacy.setAll(backup?.privacy);
+      this.logger.debug("Restoring preferences from backup");
+      await preferences.setAll(backup?.preferences?.extension);
+      this.logger.debug("Restoring wallet from backup");
+      await this.managers.wallet.assign({ privateKey: backup.wallet });
+    } catch (error) {
+      this.logger.error("Backup restore failed, rolling back settings");
+      await Promise.allSettled([
+        privacy.setAll(previous.privacy),
+        preferences.setAll(previous.preferences),
+      ]);
+      throw error;
+    }
     this.logger.info("Backup restored successfully");
   }
 
@@ -50,6 +68,11 @@ export class RestoreService {
       this.logger.info("Backup file parsed successfully");
     } catch (error) {
       this.logger.error("Failed to parse backup file", error);
+      throw new BaseError(SystemMessage.INVALID_BACKUP_FILE);
+    }
+
+    if (!conf || typeof conf !== "object") {
+      this.logger.error("Backup file is not an object");
       throw new BaseError(SystemMessage.INVALID_BACKUP_FILE);
     }
 

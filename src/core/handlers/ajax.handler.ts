@@ -120,19 +120,22 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
     if (!tabId || tabId < 0) return;
     if (!(await AjaxHandler.isTabRecording(tabId))) return;
 
+    // The tab's page is checked for exclusion too, not only the request host.
+    let pageUrl: string | undefined;
+    try {
+      pageUrl = (await tabs.get(tabId))?.url;
+    } catch {
+      return;
+    }
+
     const enabledTabs = await getSessionValue<TabMatchMap>(
       SESSION_STORAGE_KEYS.AJAX_TABS,
       {},
     );
     let isMatchedTab = enabledTabs[String(tabId)];
     if (isMatchedTab === undefined) {
-      try {
-        const tab = await tabs.get(tabId);
-        isMatchedTab = this.matchesAnyModule(tab?.url);
-        await this.setTabMatch(tabId, tab?.url);
-      } catch {
-        return;
-      }
+      isMatchedTab = this.matchesAnyModule(pageUrl);
+      await this.setTabMatch(tabId, pageUrl);
     }
     if (!isMatchedTab) return;
 
@@ -156,44 +159,47 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
         const filter = item.filter ?? module.filter;
         if (!matchesWebRequestFilter(url, type, filter)) continue;
 
-        await this.data.collect({
-          origin: url,
-          header: createMessageHeader("ajax", item.name, module),
-          data: {
-            out: {
-              frameId,
-              fromCache,
-              initiator,
-              method,
-              parentFrameId,
-              requestId,
-              statusCode,
-              statusLine,
-              tabId,
-              timeStamp,
-              type,
-              url,
+        await this.data.collect(
+          {
+            origin: url,
+            header: createMessageHeader("ajax", item.name, module),
+            data: {
+              out: {
+                frameId,
+                fromCache,
+                initiator,
+                method,
+                parentFrameId,
+                requestId,
+                statusCode,
+                statusLine,
+                tabId,
+                timeStamp,
+                type,
+                url,
+              },
+              schems: [
+                { jpath: "$.documentId", type: "id" },
+                { jpath: "$.documentLifecycle", type: "text" },
+                { jpath: "$.frameId", type: "id" },
+                { jpath: "$.frameType", type: "text" },
+                { jpath: "$.fromCache", type: "text" },
+                { jpath: "$.initiator", type: "url" },
+                { jpath: "$.method", type: "text" },
+                { jpath: "$.parentDocumentId", type: "id" },
+                { jpath: "$.parentFrameId", type: "id" },
+                { jpath: "$.requestId", type: "id" },
+                { jpath: "$.statusCode", type: "text" },
+                { jpath: "$.statusLine", type: "text" },
+                { jpath: "$.tabId", type: "id" },
+                { jpath: "$.timeStamp", type: "time" },
+                { jpath: "$.type", type: "text" },
+                { jpath: "$.url", type: "url" },
+              ],
             },
-            schems: [
-              { jpath: "$.documentId", type: "id" },
-              { jpath: "$.documentLifecycle", type: "text" },
-              { jpath: "$.frameId", type: "id" },
-              { jpath: "$.frameType", type: "text" },
-              { jpath: "$.fromCache", type: "text" },
-              { jpath: "$.initiator", type: "url" },
-              { jpath: "$.method", type: "text" },
-              { jpath: "$.parentDocumentId", type: "id" },
-              { jpath: "$.parentFrameId", type: "id" },
-              { jpath: "$.requestId", type: "id" },
-              { jpath: "$.statusCode", type: "text" },
-              { jpath: "$.statusLine", type: "text" },
-              { jpath: "$.tabId", type: "id" },
-              { jpath: "$.timeStamp", type: "date" },
-              { jpath: "$.type", type: "text" },
-              { jpath: "$.url", type: "url" },
-            ],
           },
-        });
+          pageUrl,
+        );
       }
     }
   }
@@ -223,14 +229,10 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
     return modules;
   }
 
-  public async record(duration: number) {
-    const [activeTab] = await tabs.query({
-      active: true,
-      lastFocusedWindow: true,
-    });
-
-    if (activeTab?.id !== undefined) {
-      const tabId = activeTab.id;
+  // `page` is the sender's tab, which the dispatcher takes from the browser.
+  public async record(duration: number, page?: { id?: number; url?: string }) {
+    if (page?.id !== undefined) {
+      const tabId = page.id;
       const expiresAt = Date.now() + duration;
       await updateSessionValue<RecordingMap>(
         SESSION_STORAGE_KEYS.AJAX_RECORDING,
@@ -240,7 +242,7 @@ export class AjaxHandler extends BaseModuleHandler<ModuleHandler.AJAX> {
           [String(tabId)]: expiresAt,
         }),
       );
-      await this.setTabMatch(tabId, activeTab.url);
+      await this.setTabMatch(tabId, page.url);
     }
   }
 }

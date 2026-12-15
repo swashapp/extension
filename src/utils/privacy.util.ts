@@ -78,7 +78,7 @@ function anonymiseObject(
     case ObjectType.TimeString:
       return anonymiseTimeString(object, message);
     case ObjectType.URL:
-      return anonymiseUrl(object, message);
+      return anonymiseUrl(object, message, masks);
     case ObjectType.Time:
       return anonymiseTime(object, message);
     case ObjectType.Text:
@@ -90,16 +90,37 @@ function anonymiseObject(
   }
 }
 
-function anonymiseUrl(url: string, message: Message) {
+// Hides each hidden word in the decoded path segments and query values.
+function maskUrl(urlObj: URL, masks: MaskStorage[]) {
+  const hide = (text: string) =>
+    maskText(text, masks, (mask) => "*".repeat(mask.length));
+  const path = urlObj.pathname.split("/").map((segment) => {
+    try {
+      const decoded = decodeURIComponent(segment);
+      const masked = hide(decoded);
+      return masked === decoded ? segment : encodeURIComponent(masked);
+    } catch {
+      return hide(segment);
+    }
+  });
+  if (path.join("/") !== urlObj.pathname) urlObj.pathname = path.join("/");
+  const params = [...urlObj.searchParams];
+  const masked = params.map(([key, value]) => [key, hide(value)]);
+  if (masked.some(([, value], i) => value !== params[i][1]))
+    urlObj.search = new URLSearchParams(masked).toString();
+}
+
+function anonymiseUrl(url: string, message: Message, masks: MaskStorage[]) {
   const urlObj = new URL(url);
+  maskUrl(urlObj, masks);
   let path = [];
   switch (message.header.privacyLevel) {
     case 0:
       return urlObj.href;
     case 1:
-      urlObj.searchParams.forEach((item) => {
-        urlObj.searchParams.set(item[0], "");
-      });
+      urlObj.search = new URLSearchParams(
+        [...urlObj.searchParams.keys()].map((key) => [key, ""]),
+      ).toString();
       return urlObj.href;
     case 2:
       path = urlObj.pathname.split("/");
@@ -121,7 +142,6 @@ function anonymiseUrl(url: string, message: Message) {
 
 function anonymiseTime(time: number, message: Message) {
   const date = new Date();
-  let date2;
   date.setTime(time);
   switch (message.header.privacyLevel) {
     case 0:
@@ -130,53 +150,52 @@ function anonymiseTime(time: number, message: Message) {
       date.setHours(0, 0, 0, 0);
       return date.getTime();
     case 2:
-      date2 = new Date(0);
-      date2.setFullYear(date.getFullYear(), date.getMonth());
-      return date2.getTime();
+      return new Date(date.getFullYear(), date.getMonth(), 1).getTime();
     case 3:
-      date2 = new Date(0);
-      date2.setFullYear(date.getFullYear(), 0);
-      return date2.getTime();
+      return new Date(date.getFullYear(), 0, 1).getTime();
     default:
       return date.getTime();
   }
+}
+
+function escapeRegExp(text: string) {
+  return text.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&");
+}
+
+// A hidden word matched as a whole word in any language; `\b` only knows ASCII.
+function maskPattern(mask: string) {
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}_])${escapeRegExp(mask)}(?![\\p{L}\\p{N}_])`,
+    "giu",
+  );
+}
+
+function maskText(
+  text: string,
+  masks: MaskStorage[],
+  replacement: (mask: string) => string,
+) {
+  return masks
+    .filter(Boolean)
+    .reduce(
+      (result, mask) => result.replace(maskPattern(mask), replacement(mask)),
+      text,
+    );
 }
 
 function anonymiseText(text: string, message: Message, masks: MaskStorage[]) {
   let retText = JSON.stringify(text);
   switch (message.header.privacyLevel) {
     case 0:
-      for (let i = 0; i < masks.length; i++) {
-        retText = retText.replace(
-          new RegExp("\\b" + masks[i] + "\\b", "ig"),
-          new Array(masks[i].length + 1).join("*"),
-        );
-      }
+      retText = maskText(retText, masks, (mask) => "*".repeat(mask.length));
       break;
     case 1:
-      for (let i = 0; i < masks.length; i++) {
-        retText = retText.replace(
-          new RegExp("\\b" + masks[i] + "\\b", "ig"),
-          "",
-        );
-      }
-      break;
     case 2:
-      for (let i = 0; i < masks.length; i++) {
-        retText = retText.replace(
-          new RegExp("\\b" + masks[i] + "\\b", "ig"),
-          "",
-        );
-      }
+      retText = maskText(retText, masks, () => "");
       break;
     case 3:
-      for (let i = 0; i < masks.length; i++) {
-        const res = retText.match(new RegExp("\\b" + masks[i] + "\\b", "ig"));
-        if (res) {
-          retText = '""';
-          break;
-        }
-      }
+      if (masks.filter(Boolean).some((mask) => maskPattern(mask).test(retText)))
+        retText = '""';
       break;
     default:
       return "";

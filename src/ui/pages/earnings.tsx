@@ -427,7 +427,9 @@ function WithdrawCrypto({
             isValidWallet(receiver) &&
             token &&
             amount >= token.min &&
-            amount <= balance
+            amount <= balance &&
+            // -1 while the receive estimate loads (R11 shows it).
+            receiving >= 0
           )
         }
         loading={loading}
@@ -567,21 +569,27 @@ export function Earnings(): ReactNode {
     };
   }, [forcePolling, info, safeRun]);
 
-  useEffect(() => {
-    if (vouchers.length > 0) return;
-    safeRun(async () => {
-      const response = await helper("payment").getVouchers();
-      const vouchers: VoucherRes[] = [];
+  // Loads on open and again after a redeem, when the member returns here.
+  const loadVouchers = useCallback(
+    () =>
+      safeRun(async () => {
+        const response = await helper("payment").getVouchers();
+        const vouchers: VoucherRes[] = [];
 
-      Object.keys(response).forEach((key) => {
-        response[key].forEach((voucher) => {
-          vouchers.push(voucher);
+        Object.keys(response).forEach((key) => {
+          response[key].forEach((voucher) => {
+            vouchers.push(voucher);
+          });
         });
-      });
 
-      setVouchers(vouchers);
-    });
-  }, [vouchers.length, safeRun]);
+        setVouchers(vouchers);
+      }),
+    [safeRun],
+  );
+
+  useEffect(() => {
+    loadVouchers();
+  }, [loadVouchers]);
 
   const onLoadAvailableGiftCards = useCallback(async () => {
     setLink("");
@@ -636,12 +644,14 @@ export function Earnings(): ReactNode {
     safeRun(
       async () => {
         let link: string;
-        if (voucher)
+        if (voucher) {
           link = await helper("payment").withdrawByVoucher(
             voucher,
             selected?.id,
           );
-        else
+          // A redeemed voucher cannot be used again.
+          setVouchers((list) => list.filter((item) => item.id !== voucher.id));
+        } else
           link = await helper("payment").withdrawByGiftCard(
             +amount,
             selected?.id,
@@ -1070,6 +1080,7 @@ export function Earnings(): ReactNode {
                 onClick={() => {
                   setLink("");
                   ref.current?.back(3);
+                  loadVouchers();
                 }}
                 link={{
                   url: link,

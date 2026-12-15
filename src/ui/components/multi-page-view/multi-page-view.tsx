@@ -6,6 +6,7 @@ import {
   useCallback,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -21,29 +22,30 @@ export const MultiPageView = forwardRef(function MultiPageView(
   ref,
 ) {
   const [active, setActive] = useState<number>(0);
+  // Read outside state updaters, so onChange never updates the parent while
+  // this component renders.
+  const current = useRef(0);
   const [direction, setDirection] = useState<"next" | "back">("next");
   const pages = useMemo(() => Children.toArray(children), [children]);
 
   const next = useCallback(
     (page: number = 1) => {
+      const value = Math.min(current.current + page, pages.length - 1);
+      current.current = value;
       setDirection("next");
-      setActive((prev) => {
-        const value = Math.min(prev + page, pages.length - 1);
-        if (onChange) onChange(value);
-        return value;
-      });
+      setActive(value);
+      if (onChange) onChange(value);
     },
     [onChange, pages.length],
   );
 
   const back = useCallback(
     (page: number = 1) => {
+      const value = Math.max(current.current - page, 0);
+      current.current = value;
       setDirection("back");
-      setActive((prev) => {
-        const value = Math.max(prev - page, 0);
-        if (onChange) onChange(value);
-        return value;
-      });
+      setActive(value);
+      if (onChange) onChange(value);
     },
     [onChange],
   );

@@ -30,7 +30,9 @@ export async function swashResponseTransformer<T>(
 // Turns a typed site ("example.com") into a full URL for the site lists.
 export function siteUrlTransformer(url: string): string {
   try {
-    return new URL(url.startsWith("http") ? url : `https://${url}`).toString();
+    return new URL(
+      /^https?:\/\//i.test(url) ? url : `https://${url}`,
+    ).toString();
   } catch (error) {
     return url;
   }

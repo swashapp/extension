@@ -24,7 +24,8 @@ export function CopyEndAdornment({
           type={"button"}
           className={styles.action}
           aria-label={"Copy"}
-          onClick={() => toastMessage("success", toast)}
+          // Nothing is copied when there is no text.
+          onClick={() => value && toastMessage("success", toast)}
         >
           <CopyIcon aria-hidden={true} />
         </button>

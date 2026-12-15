@@ -13,7 +13,8 @@ export function FavButton({
 }: {
   enable: boolean;
   label: string;
-  onClick: (e: boolean) => void;
+  // Resolves true when the new state was saved.
+  onClick: (e: boolean) => Promise<boolean>;
 }): ReactNode {
   const [status, setStatus] = useState(enable);
 
@@ -28,9 +29,9 @@ export function FavButton({
       disableRipple
       checked={status}
       inputProps={{ "aria-label": label }}
-      onClick={() => {
-        onClick(!status);
-        setStatus(!status);
+      onClick={async () => {
+        const next = !status;
+        if (await onClick(next)) setStatus(next);
       }}
       icon={<HeartIcon className={styles.heart} aria-hidden={true} />}
       checkedIcon={

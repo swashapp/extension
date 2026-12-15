@@ -110,7 +110,7 @@ export const BbcModule: OnDiskModule = {
         description:
           "This item collects category, title, author, date and time of news",
         title: "bbc sportNews details",
-        url_match: "*://*.bbc.com/sport/^(?!.*(live))*",
+        url_match: "*://*.bbc.com/sport/*",
         type: "event",
         is_enabled: true,
         events: [
@@ -133,11 +133,6 @@ export const BbcModule: OnDiskModule = {
                 selector: ".qa-contributor-name.gel-long-primer",
                 property: "innerText",
                 name: "Author",
-                type: "text",
-              },
-              {
-                category: "sport",
-                name: "category",
                 type: "text",
               },
               {

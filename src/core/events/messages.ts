@@ -167,6 +167,26 @@ function isContentCallAllowed(message: HelperMessage): boolean {
   return true;
 }
 
+// The sender's page comes from the browser, never from the message, so a
+// content script cannot claim another tab or site.
+function contentParams(
+  message: HelperMessage,
+  sender: Runtime.MessageSender,
+): Any[] {
+  const url = sender.tab?.url ?? sender.url;
+  if (message.obj === "data" && message.func === "collect") {
+    return [message.params[0], url];
+  }
+  if (
+    message.obj === "page" &&
+    message.func === ModuleHandler.AJAX &&
+    message.params[0] === "record"
+  ) {
+    return [message.params[0], message.params[1], { id: sender.tab?.id, url }];
+  }
+  return message.params;
+}
+
 function isMessageAllowed(
   senderKind: SenderKind,
   message: HelperMessage,
@@ -217,7 +237,9 @@ async function handleMessage(
 
   return (fn as (...args: Any[]) => unknown).apply(
     target as Helpers[keyof Helpers],
-    rawMessage.params,
+    senderKind === "extension"
+      ? rawMessage.params
+      : contentParams(rawMessage, sender),
   );
 }
 

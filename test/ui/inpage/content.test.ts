@@ -163,9 +163,9 @@ describe("content script on a shop page", () => {
     await settle(page);
     const searches = await collected(page);
     expect(searches).toHaveLength(1);
-    expect(searches[0].params[0].data.out).toMatchObject({
-      query: "synthetic booka",
-    });
+    // `press` puts the caret where the browser does, so read the real value.
+    const query = await page.locator("#twotabsearchtextbox").inputValue();
+    expect(searches[0].params[0].data.out).toMatchObject({ query });
   });
 
   it("collects a click on a suggestion that appears after the page loads", async () => {

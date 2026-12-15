@@ -189,7 +189,9 @@ describe("content-script calls", () => {
     await expect(
       fromPage(ORDINARY, "page", handler, [method, 1]),
     ).resolves.toBe(REPLY);
-    expect(spy).toHaveBeenCalledWith(1);
+    // The dispatcher appends the browser-reported page to an ajax recording.
+    const page = method === "record" ? [{ id: 1, url: ORDINARY }] : [];
+    expect(spy).toHaveBeenCalledWith(1, ...page);
   });
 
   // ads.script.ts asks `page.ads("getAdSlot", width, height)` for each ad

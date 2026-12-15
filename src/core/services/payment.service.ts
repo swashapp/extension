@@ -37,6 +37,7 @@ import { Managers } from "@/types/app.type";
 import { PaymentServicesConfiguration } from "@/types/storage/configuration.type";
 import { formatDate } from "@/utils/date.util";
 import { purgeNumber } from "@/utils/string.util";
+import { SolidityValue } from "@/utils/web3.util";
 
 export class PaymentService extends BaseSwashService<PaymentServicesConfiguration> {
   constructor({ coordinator, cache, configs, wallet }: Managers) {
@@ -161,7 +162,8 @@ export class PaymentService extends BaseSwashService<PaymentServicesConfiguratio
         userSignature: this.wallet.signCheck(
           type,
           parseUnits(`${amount}`, 18),
-          company,
+          // A brand name, even when it looks like a number.
+          new SolidityValue("string", company),
           timestamp,
           validity,
         ),
@@ -191,7 +193,8 @@ export class PaymentService extends BaseSwashService<PaymentServicesConfiguratio
         userSignature: this.wallet.signCheck(
           type,
           parseUnits(`${amount}`, 18),
-          company,
+          // A brand name, even when it looks like a number.
+          new SolidityValue("string", company),
           +voucherId,
           timestamp,
           validity,

@@ -69,3 +69,5 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0047](0047-vitest-and-browser-fakes.md)                     | Accepted   | Test the background core with Vitest and browser fakes              |
 | [0048](0048-every-change-comes-with-tests.md)                | Accepted   | Every change comes with tests                                       |
 | [0049](0049-isolated-ui-interaction-tests.md)                | Accepted   | Run UI interaction tests in a throwaway harness                     |
+| [0050](0050-site-exclusion-covers-www.md)                    | Accepted   | Site exclusion covers the www subdomain only                        |
+| [0051](0051-sign-company-as-text.md)                         | Accepted   | Sign the gift-card company as text                                  |

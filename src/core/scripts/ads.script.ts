@@ -237,10 +237,10 @@ const adsScript = (function () {
     div.style.background = "rgb(245, 245, 245)";
     div.style.position = "fixed";
     div.style.zIndex = `${Number.MAX_SAFE_INTEGER}`;
-    if (top) div.style.top = `${top}px`;
-    if (right) div.style.right = `${right}px`;
-    if (bottom) div.style.bottom = `${bottom}px`;
-    if (left) div.style.left = `${left}px`;
+    if (top !== undefined) div.style.top = `${top}px`;
+    if (right !== undefined) div.style.right = `${right}px`;
+    if (bottom !== undefined) div.style.bottom = `${bottom}px`;
+    if (left !== undefined) div.style.left = `${left}px`;
 
     addClose(div);
     const body = document.querySelector("body");
@@ -275,18 +275,23 @@ const adsScript = (function () {
       for (const item of module.items) {
         const { name, type, size } = item;
 
-        const info = await sendMessage<{ uuid?: string }>({
-          obj: "page",
-          func: ModuleHandler.ADS,
-          params: ["getAdSlot", item.size.width, item.size.height],
-        });
+        // One failed placement must not stop the rest or throw on the host page.
+        try {
+          const info = await sendMessage<{ uuid?: string }>({
+            obj: "page",
+            func: ModuleHandler.ADS,
+            params: ["getAdSlot", item.size.width, item.size.height],
+          });
 
-        const placementId = info?.uuid;
-        if (!placementId) continue;
-        else if (type === "sticky")
-          addStickyAd(name, placementId, size, item.position);
-        else if (type === "embedded")
-          addEmbeddedAd(name, item.selector, placementId, size);
+          const placementId = info?.uuid;
+          if (!placementId) continue;
+          else if (type === "sticky")
+            addStickyAd(name, placementId, size, item.position);
+          else if (type === "embedded")
+            addEmbeddedAd(name, item.selector, placementId, size);
+        } catch (error) {
+          Logger.warn(`Skipped ad ${name}:`, error);
+        }
       }
     }
   };

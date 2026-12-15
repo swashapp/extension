@@ -1,3 +1,5 @@
+import { decodeToken } from "jsontokens";
+
 import { CacheManager } from "@/core/managers/cache.manager";
 import { WalletManager } from "@/core/managers/wallet.manager";
 import { ApiService } from "@/core/services/api.service";
@@ -93,6 +95,11 @@ export abstract class BaseSwashService<T extends SwashServiceConfiguration> {
   ): Promise<string> {
     this.logger.debug(`Generating token for auth type ${type}`);
     let token = this.cache.getSession(type);
+    // A restore or wallet assign changes the key; never reuse its old token.
+    if (token && type === AcceptedAuth.EWT && !this.signedByWallet(token)) {
+      this.logger.debug("Cached EWT token belongs to another wallet");
+      token = undefined;
+    }
 
     if (!token) {
       this.logger.debug(`No session token found for auth type ${type}`);
@@ -111,6 +118,16 @@ export abstract class BaseSwashService<T extends SwashServiceConfiguration> {
     }
 
     return this.tokenToString(type, token || "");
+  }
+
+  private signedByWallet(token: string): boolean {
+    try {
+      const { payload } = decodeToken(token);
+      const key = typeof payload === "string" ? undefined : payload.public_key;
+      return key === this.wallet.getSigner().signingKey.compressedPublicKey;
+    } catch {
+      return false;
+    }
   }
 
   public async getServerTimestamp() {

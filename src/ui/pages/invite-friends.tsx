@@ -329,11 +329,8 @@ function ReferralLinks({
             async () => {
               setLoading(true);
               await helper("user").setDefaultReferralLink(link.id);
+              // The row's Default chip confirms the change.
               updateDefaultLink(link);
-              toastMessage(
-                "success",
-                SystemMessage.SUCCESSFULLY_ADDED_REFERRAL_LINK,
-              );
             },
             {
               finally: () => {
@@ -368,6 +365,7 @@ function ReferralLinks({
                 "success",
                 SystemMessage.SUCCESSFULLY_ADDED_REFERRAL_LINK,
               );
+              ref.current?.back();
             },
             {
               finally: () => {
@@ -375,7 +373,6 @@ function ReferralLinks({
               },
             },
           );
-          ref.current?.back();
         }}
       />
     </MultiPageView>

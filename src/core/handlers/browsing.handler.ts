@@ -1,4 +1,4 @@
-import { Bookmarks, tabs, Tabs, WebRequest } from "webextension-polyfill";
+import { Bookmarks, tabs, WebRequest } from "webextension-polyfill";
 
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { DataService } from "@/core/services/data.service";
@@ -39,7 +39,7 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
     if (!matchesWebRequestFilter(details.url, details.type, filter)) return;
 
     let res: CollectedMessage | null = null;
-    let tab: Tabs.Tab;
+    let pageUrl: string | undefined;
 
     const targetListener = item.target_listener ?? "inspectRequest";
     try {
@@ -48,8 +48,10 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
           res = this.inspectRequestPatterns(module, item, details);
           break;
         case "inspectReferrer":
-          tab = await tabs.get(details.tabId);
-          res = this.inspectReferrer(module, item, details, tab.url ?? "");
+          // The destination is the origin; the page it was left from is
+          // checked for exclusion too.
+          pageUrl = (await tabs.get(details.tabId)).url;
+          res = this.inspectReferrer(module, item, details);
           break;
         case "inspectVisit":
           res = this.inspectVisit(module, item, details);
@@ -58,7 +60,7 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
           Logger.warn(`Unknown target listener: ${targetListener}`);
       }
 
-      if (res) await this.data.collect(res);
+      if (res) await this.data.collect(res, pageUrl);
     } catch (error) {
       Logger.error(`Error in handleWebRequest callback: ${error}`);
     }
@@ -97,7 +99,6 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
     module: InMemoryModules<ModuleHandler.BROWSING>,
     item: CollectorBase<WebRequestCollector>,
     requestDetails: WebRequest.OnBeforeRequestDetailsType,
-    origin: string,
   ): CollectedMessage | null {
     if (
       requestDetails.type !== "main_frame" ||
@@ -106,7 +107,7 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
       return null;
     }
     return {
-      origin,
+      origin: requestDetails.url,
       header: createMessageHeader("browsing", item.name, module),
       data: {
         out: {
@@ -201,16 +202,16 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
             }
             break;
           case "form":
+            // The browser has already decoded form values.
             if (requestDetails.requestBody?.formData?.[p.key || ""]) {
-              val = decodeURIComponent(
-                requestDetails.requestBody.formData[p.key || ""][0],
-              );
+              val = requestDetails.requestBody.formData[p.key || ""][0];
             }
             break;
           case "query":
+            // searchParams already decodes; decoding again breaks on "%".
             query = new URL(requestDetails.url).searchParams.get(p.key ?? "");
             if (query) {
-              val = decodeURIComponent(query);
+              val = query;
             }
             break;
           case "link":
@@ -299,14 +300,15 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
               module,
             ),
             data: {
+              // A copy: the privacy policy rewrites it per module in place.
               out: {
-                bookmark,
+                bookmark: { ...bookmark },
               },
               schems: [
                 { jpath: "$.bookmark.id", type: "id" },
                 { jpath: "$.bookmark.parentId", type: "id" },
                 { jpath: "$.bookmark.title", type: "text" },
-                { jpath: "$.bookmark.dateAdded", type: "date" },
+                { jpath: "$.bookmark.dateAdded", type: "time" },
                 { jpath: "$.bookmark.url", type: "url" },
               ],
             },

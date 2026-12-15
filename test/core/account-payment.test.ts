@@ -285,6 +285,31 @@ describe("gift-card withdrawals", () => {
     },
   );
 
+  // The company is a brand name, so it is always signed as text, even when
+  // it looks like a number or is blank.
+  it.each(["123", ""])("signs the company %j as text", async (company) => {
+    const app = await helpers();
+    route("/gift-card/link", () => success("synthetic-link"));
+    await app.payment.withdrawByGiftCard(1.25, company);
+    const body = requests.find((request) =>
+      request.url.endsWith("/gift-card/link"),
+    )!.body;
+    const digest = solidityPackedKeccak256(
+      ["uint256", "address", "uint256", "string", "uint256", "uint256"],
+      [
+        WithdrawType.GiftCard,
+        body.userWallet,
+        1250000000000000000n,
+        company,
+        body.withdrawTime,
+        body.validityTime,
+      ],
+    );
+    expect(verifyMessage(getBytes(digest), body.userSignature)).toBe(
+      app.wallet.getAddress(),
+    );
+  });
+
   it("propagates a gift-card provider error", async () => {
     const app = await helpers();
     route("/gift-card/link", () =>

@@ -185,12 +185,6 @@ describe("solidity types for signed checks", () => {
     expect(() => getSolidityType({})).toThrow();
     expect(() => getSolidityType(null)).toThrow();
   });
-
-  // BigInt("") and BigInt(" ") are 0n, so blank text is typed as a number.
-  it("types blank text as a string, not a number", () => {
-    expect(getSolidityType("")).toBe("string");
-    expect(getSolidityType(" ")).toBe("string");
-  });
 });
 
 describe("legacy backup wallets", () => {

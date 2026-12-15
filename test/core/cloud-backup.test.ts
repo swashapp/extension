@@ -61,3 +61,33 @@ describe("cloud backup uploads", () => {
     },
   );
 });
+
+describe("expired cloud sessions", () => {
+  it.each(providers)(
+    "drops the %s session after an unauthorized reply",
+    async (provider, path) => {
+      await install();
+      const app = await (await import("@/core/runtime")).getHelpers();
+      await app.cache.setSession(provider, "synthetic-token", 60000);
+      route(path, () => new Response("unauthorized", { status: 401 }));
+      await expect(
+        app.cloud.downloadFile(provider, "synthetic"),
+      ).rejects.toThrow();
+      expect(app.cache.getSession(provider)).toBeUndefined();
+    },
+  );
+
+  it.each(providers)(
+    "keeps the %s session after a server error",
+    async (provider, path) => {
+      await install();
+      const app = await (await import("@/core/runtime")).getHelpers();
+      await app.cache.setSession(provider, "synthetic-token", 60000);
+      route(path, () => new Response("busy", { status: 429 }));
+      await expect(
+        app.cloud.downloadFile(provider, "synthetic"),
+      ).rejects.toThrow();
+      expect(app.cache.getSession(provider)).toBe("synthetic-token");
+    },
+  );
+});

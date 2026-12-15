@@ -88,7 +88,12 @@ export class DataService {
     return sessionId;
   }
 
-  public async collect(collected: CollectedMessage): Promise<void> {
+  // `pageUrl` is the page the data came from, when it differs from the
+  // origin; an excluded page drops the message too.
+  public async collect(
+    collected: CollectedMessage,
+    pageUrl?: string,
+  ): Promise<void> {
     this.logger.debug("Collecting message");
     // Content scripts injected before Swash was turned off still send.
     if (!this.managers.coordinator.get("isActive")) {
@@ -96,7 +101,11 @@ export class DataService {
       return;
     }
     if (!collected.origin) collected.origin = "undetermined";
-    if (match(collected.origin, this.managers.privacy.get("filters"))) {
+    const filters = this.managers.privacy.get("filters");
+    if (
+      match(collected.origin, filters) ||
+      (pageUrl !== undefined && match(pageUrl, filters))
+    ) {
       this.logger.info("Message filtered due to privacy rules");
       return;
     }
@@ -143,7 +152,7 @@ export class DataService {
     );
     // Queue only here, not in send(): the flush also calls send(message, 0)
     // and must not queue its own rows again.
-    if (outcome === "retryable") {
+    if (outcome === "retryable" || outcome === "no-stream") {
       this.logger.warn("Immediate send failed; moving message to the queue");
       await this.send(message, IMMEDIATE_FALLBACK_DELAY_MS);
     }
@@ -153,7 +162,7 @@ export class DataService {
     message: Message,
     delay: number = 0,
     options?: { maxRetries?: number },
-  ): Promise<PublishOutcome | "queued"> {
+  ): Promise<PublishOutcome | "queued" | "no-stream"> {
     if (delay > 0) {
       this.logger.debug("Adding message to delayed queue");
       await this.managers.message.add(message);
@@ -169,7 +178,7 @@ export class DataService {
       this.logger.warn(
         `No stream configured for category ${message.header.category}`,
       );
-      return "retryable";
+      return "no-stream";
     }
 
     const outcome = await stream.publish(message, options?.maxRetries);
@@ -214,6 +223,9 @@ export class DataService {
       if (outcome === "sent") {
         sent++;
         await this.managers.message.remove(row.id);
+      } else if (outcome === "no-stream") {
+        // Keep the row, but let the rows behind it go out.
+        continue;
       } else if (outcome === "permanent") {
         rejected.push(row.id);
         if (sent === 0 && rejected.length >= MAX_REJECTED_BEFORE_SEND) {

@@ -2,6 +2,7 @@ import { BaseCloudService } from "@/core/base/cloud.service";
 import { CacheManager } from "@/core/managers/cache.manager";
 import { RequestMethod } from "@/enums/api.enum";
 import { CloudServices } from "@/enums/cloud.enum";
+import { SystemMessage } from "@/enums/message.enum";
 import { Any } from "@/types/any.type";
 import { CloudServicesConfiguration } from "@/types/storage/configuration.type";
 
@@ -36,9 +37,10 @@ export class GoogleDriveService extends BaseCloudService {
         pageSize: `${size}`,
       },
     });
+    await this.ensureOk(response, SystemMessage.FAILED_API_CALL);
     const data = await response.json();
     const files =
-      data?.files.map((file: Any) => ({
+      data?.files?.map((file: Any) => ({
         id: file.id,
         name: file.name,
         modifiedTime: file.modifiedTime,
@@ -70,6 +72,7 @@ export class GoogleDriveService extends BaseCloudService {
       headers: await this.getAuthorization(),
       data: body,
     });
+    await this.ensureOk(response, SystemMessage.FAILED_UPLOAD_BACKUP_FILE);
     const result = await response.json();
     this.logger.info(`Uploaded ${file.name} to Google Drive`);
     return result;
@@ -82,6 +85,7 @@ export class GoogleDriveService extends BaseCloudService {
       path: `/drive/v3/files/${file}?alt=media`,
       headers: await this.getAuthorization(),
     });
+    await this.ensureOk(response, SystemMessage.FAILED_DOWNLOAD_BACKUP_FILE);
     const blob = await response.blob();
     this.logger.info(`Downloaded file ${file} from Google Drive`);
     return blob;

@@ -180,84 +180,83 @@ export function Onboarding(): ReactNode {
     });
   }, []);
 
-  const OnboardingStep = useCallback(
-    (props: { page: OnboardingPages }) => {
-      switch (props.page) {
-        case OnboardingPages.WELCOME:
-          return <OnboardingWelcome />;
-        case OnboardingPages.PRIVACY_POLICY:
-          return <OnboardingPrivacyPolicy />;
-        case OnboardingPages.CHECK_EMAIL:
-          return <OnboardingCheckEmail />;
-        case OnboardingPages.SET_PASSWORD:
-          return <OnboardingSetPassword />;
-        case OnboardingPages.RECAPTCHA:
-          return <OnboardingRecaptcha />;
-        case OnboardingPages.SEND_EMAIL:
-          return <OnboardingWaitForDone action={verifyEmail} />;
-        case OnboardingPages.REFERRAL_CODE:
-          return <OnboardingReferralCode />;
-        case OnboardingPages.VERIFY_CODE:
-          return <OnboardingVerifyCode />;
-        case OnboardingPages.REGISTER:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await registerAccount();
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.LOGIN_WITH_USER_PASS:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await getEncryptedData();
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.RESTORE_OPTIONS:
-          return <OnboardingRestoreOptions />;
-        case OnboardingPages.RESTORE_BACKUP:
-          return <OnboardingRestoreBackup />;
-        case OnboardingPages.LOGIN_WITH_WALLET:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.RESET_PASSWORD_NOTICE:
-          return <OnboardingResetPasswordNotice />;
-        case OnboardingPages.RESET_PASSWORD_EMAIL:
-          return <OnboardingResetPasswordEmail />;
-        case OnboardingPages.SETUP_ACCOUNT_NOTICE:
-          return <OnboardingSetupAccountNotice />;
-        case OnboardingPages.RESET_PASSWORD:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await resetWallet();
-                toastMessage(
-                  "success",
-                  SystemMessage.SUCCESSFULLY_RESET_PASSWORD,
-                );
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.ABOUT_YOU:
-          return <OnboardingAboutYou />;
-        case OnboardingPages.COMPLETED:
-          return <OnboardingCompleted />;
-        default:
-          return null;
-      }
-    },
-    [getEncryptedData, login, registerAccount, resetWallet, verifyEmail],
-  );
+  // A render function, not a component: a component type made in a callback
+  // changes with its dependencies and remounts the step, which re-runs it.
+  const renderStep = (page: OnboardingPages): ReactNode => {
+    switch (page) {
+      case OnboardingPages.WELCOME:
+        return <OnboardingWelcome />;
+      case OnboardingPages.PRIVACY_POLICY:
+        return <OnboardingPrivacyPolicy />;
+      case OnboardingPages.CHECK_EMAIL:
+        return <OnboardingCheckEmail />;
+      case OnboardingPages.SET_PASSWORD:
+        return <OnboardingSetPassword />;
+      case OnboardingPages.RECAPTCHA:
+        return <OnboardingRecaptcha />;
+      case OnboardingPages.SEND_EMAIL:
+        return <OnboardingWaitForDone action={verifyEmail} />;
+      case OnboardingPages.REFERRAL_CODE:
+        return <OnboardingReferralCode />;
+      case OnboardingPages.VERIFY_CODE:
+        return <OnboardingVerifyCode />;
+      case OnboardingPages.REGISTER:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await registerAccount();
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.LOGIN_WITH_USER_PASS:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await getEncryptedData();
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.RESTORE_OPTIONS:
+        return <OnboardingRestoreOptions />;
+      case OnboardingPages.RESTORE_BACKUP:
+        return <OnboardingRestoreBackup />;
+      case OnboardingPages.LOGIN_WITH_WALLET:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.RESET_PASSWORD_NOTICE:
+        return <OnboardingResetPasswordNotice />;
+      case OnboardingPages.RESET_PASSWORD_EMAIL:
+        return <OnboardingResetPasswordEmail />;
+      case OnboardingPages.SETUP_ACCOUNT_NOTICE:
+        return <OnboardingSetupAccountNotice />;
+      case OnboardingPages.RESET_PASSWORD:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await resetWallet();
+              toastMessage(
+                "success",
+                SystemMessage.SUCCESSFULLY_RESET_PASSWORD,
+              );
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.ABOUT_YOU:
+        return <OnboardingAboutYou />;
+      case OnboardingPages.COMPLETED:
+        return <OnboardingCompleted />;
+      default:
+        return null;
+    }
+  };
 
   const pages = useMemo(() => {
     switch (flow) {
@@ -333,8 +332,8 @@ export function Onboarding(): ReactNode {
         setCode,
         resetRequestId,
 
-        next: (page = 1) => ref.current?.next(page),
-        back: (page = 1) => ref.current?.back(page),
+        next: useCallback((page = 1) => ref.current?.next(page), []),
+        back: useCallback((page = 1) => ref.current?.back(page), []),
       }}
     >
       <div className={styles.layout}>
@@ -385,8 +384,8 @@ export function Onboarding(): ReactNode {
         <main className={styles.main}>
           <MultiPageView ref={ref} onChange={setPage}>
             {pages.map((page: OnboardingPages, index: number) => (
-              <div key={`page-${index}`} className={styles.card}>
-                <OnboardingStep key={page} page={page} />
+              <div key={`${page}-${index}`} className={styles.card}>
+                {renderStep(page)}
               </div>
             ))}
           </MultiPageView>

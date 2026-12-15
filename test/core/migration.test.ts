@@ -97,6 +97,22 @@ describe("update from a 2.x extension", () => {
     expect(_backup).toEqual({ configs: { version: "2.5.0" } });
   });
 
+  it("keeps an earlier migration backup instead of replacing it", async () => {
+    const legacy = legacyStorage();
+    migrationStatus(() =>
+      json({ status: "success", data: { migratable: true } }),
+    );
+    await updateFrom2x({
+      _backup: legacy.data,
+      configs: { version: "2.5.0", marker: "partial" },
+    });
+
+    const { _backup } = await storage.local.get("_backup");
+    expect(_backup).toEqual(legacy.data);
+    expect(await storage.local.get("configs")).toEqual({});
+    expect(await call("wallet", "getAddress")).toBe(legacy.address);
+  });
+
   it("preserves legacy data when saving the migration backup fails", async () => {
     const data = { configs: { version: "2.5.0", marker: "synthetic" } };
     await storage.local.set(data);

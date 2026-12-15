@@ -54,11 +54,15 @@ export function ProfileQuestions({
   useEffect(() => {
     safeRun(async () => {
       const info = await helper("user").getAdditionalInfo();
-      setAnswers({
+      // An answer the member picked while the saved ones loaded wins.
+      setAnswers((picked) => ({
         ...EMPTY_ANSWERS,
         ...info,
         birth: info.birth ? `${info.birth}` : "",
-      });
+        ...Object.fromEntries(
+          Object.entries(picked).filter(([, value]) => value),
+        ),
+      }));
     }).then();
   }, [safeRun]);
 

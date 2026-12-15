@@ -60,6 +60,7 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
   protected async init() {
     this.logger.debug("Starting initialization");
     await super.init();
+    await this.refreshBuiltInFilters();
 
     this.coordinator.subscribe("isActive", this.onActiveChange);
 
@@ -67,6 +68,17 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
     const activeUrl = activeTabs?.[0]?.url;
     this.updateAppIcon(activeUrl);
     this.logger.info("Initialization completed");
+  }
+
+  // Built-in filters follow the shipped list, so fixes reach existing installs.
+  private async refreshBuiltInFilters() {
+    const stored = this.get("filters").filter((fl) => fl.immutable);
+    if (JSON.stringify(stored) === JSON.stringify(InitialFilters)) return;
+    await this.updateValue("filters", (filters) => [
+      ...InitialFilters,
+      ...filters.filter((fl) => !fl.immutable),
+    ]);
+    this.logger.info("Built-in filters refreshed");
   }
 
   public static async getInstance(
@@ -90,49 +102,39 @@ export class PrivacyManager extends BaseStorageManager<PrivacyStorage> {
   public async addFilter(url: string): Promise<void> {
     this.logger.debug("Adding filter");
     const filter = createFilter(url);
-    const exists = this.get("filters").some((fl) => fl.value === filter.value);
-
-    if (!exists) {
-      await this.set("filters", [...this.get("filters"), filter]);
-      this.logger.info("Filter added");
-    } else {
-      this.logger.debug("Filter already exists");
-    }
+    await this.updateValue("filters", (filters) =>
+      filters.some((fl) => fl.value === filter.value)
+        ? filters
+        : [...filters, filter],
+    );
   }
 
   public async removeFilter(url: string) {
     this.logger.debug("Removing filter");
     const filter = createFilter(url);
-    const filters = this.get("filters").filter(
-      (fl) =>
-        fl.value !== filter.value ||
-        fl.type !== filter.type ||
-        fl.immutable !== filter.immutable,
+    await this.updateValue("filters", (filters) =>
+      filters.filter(
+        (fl) =>
+          fl.value !== filter.value ||
+          fl.type !== filter.type ||
+          fl.immutable !== filter.immutable,
+      ),
     );
-
-    if (this.get("filters").length !== filters.length) {
-      await this.set("filters", [...filters]);
-      this.logger.info("Filter removed");
-    } else {
-      this.logger.debug("No matching filter found for removal");
-    }
   }
 
   public async addMask(mask: string) {
     this.logger.debug("Adding mask");
-    const masks = new Set(this.get("masks"));
-    masks.add(mask);
-
-    await this.set("masks", [...masks].sort());
+    await this.updateValue("masks", (masks) =>
+      [...new Set([...masks, mask])].sort(),
+    );
     this.logger.info("Mask added");
   }
 
   public async removeMask(mask: string) {
     this.logger.debug("Removing mask");
-    const masks = new Set(this.get("masks"));
-    masks.delete(mask);
-
-    await this.set("masks", [...masks].sort());
+    await this.updateValue("masks", (masks) =>
+      masks.filter((item) => item !== mask).sort(),
+    );
     this.logger.info("Mask removed");
   }
 }

@@ -11,8 +11,12 @@ import { isGreaterThan } from "@/utils/version.util";
 export function getLegacyWallet(backup: LegacyBackupFormat): EncryptedWallet {
   let data: string;
 
-  const password = backup?.configs?.salt;
-  if (isGreaterThan(backup?.configs?.version, "1.0.8"))
+  const version = backup?.configs?.version;
+  if (typeof version !== "string")
+    throw new BaseError(SystemMessage.INVALID_BACKUP_FILE);
+
+  const password = backup.configs.salt;
+  if (isGreaterThan(version, "1.0.8"))
     data = (backup as After108Backup)?.profile?.encryptedWallet;
   else data = (backup as Before108Backup)?.configs?.encryptedWallet;
 

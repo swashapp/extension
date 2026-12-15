@@ -12,7 +12,6 @@ import {
 import {
   activate,
   call,
-  callFromPage,
   deactivate,
   fakeSwashApi,
   install,
@@ -36,7 +35,11 @@ async function ready() {
 /** What the Walmart page's ajax script sends after the user clicks. */
 async function clickOnPage(tabId = 7, url = PAGE) {
   putTab({ id: tabId, url });
-  await callFromPage(url, "page", "ajax", "record", TIMEFRAME);
+  // The page's own tab sends the message, as in the browser.
+  await deliverMessage(
+    { obj: "page", func: "ajax", params: ["record", TIMEFRAME] },
+    contentSender(url, tabId),
+  );
   await settle();
 }
 

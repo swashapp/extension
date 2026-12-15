@@ -195,6 +195,7 @@ export function History(): ReactNode {
 
   useEffect(() => {
     setData([]);
+    setTotal(-1);
   }, [service, category]);
 
   useEffect(() => {
@@ -225,6 +226,8 @@ export function History(): ReactNode {
           setTotal(resp.total);
         },
         {
+          // Show the empty list instead of a spinner that never ends.
+          failure: () => setTotal(0),
           finally: () => {
             setLoading(false);
           },

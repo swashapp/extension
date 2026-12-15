@@ -12,11 +12,13 @@ import { OfferPicture, Reward } from "@/ui/components/offers/offer-parts";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { Switch } from "@/ui/components/switch/switch";
+import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useCountUp } from "@/ui/hooks/use-count-up";
+import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { useOffers } from "@/ui/hooks/use-offers";
 import { getExtensionURL } from "@/utils/browser.util";
 import { formatFigure } from "@/utils/string.util";
@@ -72,10 +74,15 @@ function App() {
       .then((value) => setActive(value as boolean));
   }, [isReady]);
 
-  const onActiveChange = useCallback(async (checked: boolean) => {
-    await helper("coordinator").set("isActive", checked);
-    setActive(checked);
-  }, []);
+  const { safeRun } = useErrorHandler();
+  const onActiveChange = useCallback(
+    (checked: boolean) =>
+      safeRun(async () => {
+        await helper("coordinator").set("isActive", checked);
+        setActive(checked);
+      }),
+    [safeRun],
+  );
 
   const showPageOnTab = useCallback(async (url: string) => {
     await browser.windows.getAll({
@@ -283,6 +290,7 @@ root.render(
   <StyledEngineProvider injectFirst>
     <ThemeProvider>
       <App />
+      <ToastContainer />
     </ThemeProvider>
   </StyledEngineProvider>,
 );

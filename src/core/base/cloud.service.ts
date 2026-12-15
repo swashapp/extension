@@ -44,6 +44,7 @@ export abstract class BaseCloudService {
       const accessToken = await waitForOAuthToken(tab.id, {
         name: this.name,
         ttl: this.ttl,
+        redirect: this.REDIRECT_URL,
       });
       this.logger.debug("Auth token acquired successfully");
       await this.cache.setSession(this.name, accessToken, this.ttl);
@@ -69,6 +70,15 @@ export abstract class BaseCloudService {
     return {
       Authorization: await this.generateToken(),
     };
+  }
+
+  // Providers answer an expired token with 401; clear it so the next call
+  // signs in again instead of reusing it.
+  protected async ensureOk(response: Response, message: SystemMessage) {
+    if (response.ok) return;
+    this.logger.error("Cloud request failed", response.status);
+    if (response.status === 401) await this.cache.clearSession(this.name);
+    throw new BaseError(message);
   }
 
   public abstract list(size?: number): Promise<OnlineFile[]>;

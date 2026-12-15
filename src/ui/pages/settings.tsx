@@ -11,6 +11,7 @@ import {
 import CopyToClipboard from "react-copy-to-clipboard";
 import QRCode from "react-qr-code";
 
+import { BaseError } from "@/base-error";
 import { VerificationActionType, VerificationType } from "@/enums/api.enum";
 import { ButtonColors } from "@/enums/button.enum";
 import { CloudServices } from "@/enums/cloud.enum";
@@ -174,11 +175,13 @@ function MergeAccount() {
     getMergeHistory();
   }, [getMergeHistory]);
 
+  // Options are read inside safeRun so a bad backup file shows its error.
   const merge = useCallback(
-    async (options: WalletOptions) => {
+    async (getOptions: () => WalletOptions) =>
       safeRun(
         async () => {
           setLoading(true);
+          const options = getOptions();
           const status = await helper("user").getMigrationStatus(options);
           if (status.mergeable) {
             await helper("user").merge(
@@ -192,7 +195,11 @@ function MergeAccount() {
             setCheck1(false);
             setCheck2(false);
             setCheck3(false);
+            // Closes the private key dialog so the key leaves the screen.
+            closePopup();
             ref.current?.back();
+          } else {
+            throw new BaseError(SystemMessage.NOT_MERGEABLE_ACCOUNT);
           }
         },
         {
@@ -200,21 +207,28 @@ function MergeAccount() {
             setLoading(false);
           },
         },
-      );
-    },
+      ),
     [getMergeHistory, safeRun],
   );
 
   const onPrivateKey = useCallback(
     async (privateKey: string) => {
-      await merge({ privateKey });
+      await merge(() => ({ privateKey }));
     },
     [merge],
   );
 
   const onBackupFile = useCallback(
     async (backup: string) => {
-      await merge({ encrypted: getLegacyWallet(JSON.parse(backup)) });
+      await merge(() => {
+        let parsed;
+        try {
+          parsed = JSON.parse(backup);
+        } catch {
+          throw new BaseError(SystemMessage.INVALID_BACKUP_FILE);
+        }
+        return { encrypted: getLegacyWallet(parsed) };
+      });
     },
     [merge],
   );

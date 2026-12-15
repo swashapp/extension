@@ -118,6 +118,53 @@ describe("URL privacy levels", () => {
   });
 });
 
+describe("hidden words in addresses", () => {
+  const url =
+    "https://shop.example.test/synthetic-secret/item?q=synthetic-secret&page=2";
+
+  it("hides a hidden word in the path and query at level 0", () => {
+    const out = anonymise("url", url, 0, ["synthetic-secret"]);
+    expect(out).not.toContain("synthetic-secret");
+    expect(new URL(out).searchParams.get("page")).toBe("2");
+  });
+
+  it("hides an encoded hidden word in the path", () => {
+    const out = anonymise("url", "https://example.test/caf%C3%A9/menu", 0, [
+      "café",
+    ]);
+    expect(decodeURIComponent(new URL(out).pathname)).toBe("/****/menu");
+  });
+
+  it("keeps an address without hidden words unchanged", () => {
+    expect(anonymise("url", url, 0, ["absent"])).toBe(url);
+  });
+
+  it("hides a hidden word in the path before hashing it at level 2", () => {
+    const plain = anonymise("url", "https://example.test/synthetic-secret", 2);
+    const masked = anonymise(
+      "url",
+      "https://example.test/synthetic-secret",
+      2,
+      ["synthetic-secret"],
+    );
+    expect(masked).not.toBe(plain);
+  });
+});
+
+describe("unusual hidden words", () => {
+  it("masks a word with brackets without throwing", () => {
+    expect(anonymise("text", "see (synthetic] here", 0, ["(synthetic]"])).toBe(
+      "see *********** here",
+    );
+  });
+
+  it("ignores an empty hidden word", () => {
+    expect(anonymise("text", "a synthetic note", 3, [""])).toBe(
+      "a synthetic note",
+    );
+  });
+});
+
 describe("time privacy levels", () => {
   const zone = process.env.TZ;
   afterEach(() => {
@@ -251,8 +298,28 @@ describe("excluded site matching", () => {
     expect(match("https://evilexample.test/", excluded)).toBe(false);
   });
 
-  it("matches subdomains of an excluded site", () => {
+  // ADR 0050: only the www subdomain is covered.
+  it("matches the www subdomain of an excluded site", () => {
     expect(match("https://www.example.test/", excluded)).toBe(true);
+    expect(match("https://WWW.example.test/a", excluded)).toBe(true);
+  });
+
+  it("matches the bare site when its www address was excluded", () => {
+    const www = [
+      {
+        type: MatchType.Wildcard,
+        value: "*://www.example.test/*",
+        immutable: false,
+      },
+    ];
+    expect(match("https://example.test/", www)).toBe(true);
+  });
+
+  it("does not match other subdomains or www lookalikes", () => {
+    expect(match("https://mail.example.test/", excluded)).toBe(false);
+    expect(match("https://www.example.test.evil.test/", excluded)).toBe(false);
+    expect(match("https://wwwexample.test/", excluded)).toBe(false);
+    expect(match("https://www.www.example.test/", excluded)).toBe(false);
   });
 
   it("matches nothing without filters", () => {

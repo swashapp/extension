@@ -68,17 +68,23 @@ describe("message contract", () => {
     expect(spy).toHaveBeenCalledWith("a", 1);
   });
 
+  // `data.collect` also gets the sender's page, as the browser reports it.
   it.each([
-    ["data", "collect"],
-    ["preferences", "addAdsFilter"],
-    ["preferences", "pauseAd"],
-  ])("content scripts reach %s.%s", async (obj, func) => {
+    ["data", "collect", ["x", "https://shop.example/"]],
+    ["preferences", "addAdsFilter", ["x"]],
+    ["preferences", "pauseAd", ["x"]],
+  ])("content scripts reach %s.%s", async (obj, func, args) => {
     await install();
-    const spy = await stub(obj, func);
-    expect(await callFromPage("https://shop.example/", obj, func, "x")).toBe(
-      REPLY,
-    );
-    expect(spy).toHaveBeenCalledWith("x");
+    const spy = await stub(obj as string, func as string);
+    expect(
+      await callFromPage(
+        "https://shop.example/",
+        obj as string,
+        func as string,
+        "x",
+      ),
+    ).toBe(REPLY);
+    expect(spy).toHaveBeenCalledWith(...(args as string[]));
   });
 
   it.each([

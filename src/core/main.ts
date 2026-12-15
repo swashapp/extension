@@ -33,15 +33,17 @@ async function onInstall(info: Runtime.OnInstalledDetailsType) {
 
     if (satisfies(previousVersion, "<3.0.0")) {
       logger.info("Processing migration flow");
-      const data = await storage.local.get();
-      delete data._backup;
-      await storage.local.clear();
-      await storage.local.set({ _backup: data });
+      const { _backup: existing, ...legacy } = await storage.local.get();
+      // Write the backup before removing anything, and keep an earlier
+      // backup: it holds the oldest legacy data.
+      const backup = existing ?? legacy;
+      if (!existing) await storage.local.set({ _backup: backup });
+      await storage.local.remove(Object.keys(legacy));
       logger.info("Legacy data backed up");
 
       helpers = await getHelpers();
       try {
-        await helpers.restore.fromBackup(JSON.stringify(data));
+        await helpers.restore.fromBackup(JSON.stringify(backup));
         const status = await helpers.user.getMigrationStatus();
         logger.info("User migration status checked", status);
 

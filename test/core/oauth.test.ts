@@ -10,7 +10,11 @@ import { install, settle } from "./helpers";
 // Cloud backup opens a sign-in tab and waits for the provider to redirect it
 // to a URL that carries the access token.
 const REDIRECT = "https://swashapp.io/oauth#access_token=tok-1";
-const ENTRY = { name: CloudServices.GOOGLE_DRIVE, ttl: 60_000 };
+const ENTRY = {
+  name: CloudServices.GOOGLE_DRIVE,
+  ttl: 60_000,
+  redirect: "https://swashapp.io/oauth",
+};
 
 async function oauth() {
   await install();
@@ -54,6 +58,20 @@ describe("cloud sign-in tab", () => {
       await oauth();
     const app = await (await import("@/core/runtime")).getHelpers();
     putTab({ id: 41, url: "https://example.test/#access_token=synthetic" });
+    const token = waitForOAuthToken(41, ENTRY);
+    void token.catch(() => undefined);
+    await settle();
+    await handleOAuthTabUpdated(41, { status: "complete" });
+    const accepted = Boolean(app.cache.getSession(ENTRY.name));
+    await handleOAuthTabRemoved(41);
+    expect(accepted).toBe(false);
+  });
+
+  it("does not accept a token from another path on the redirect origin", async () => {
+    const { waitForOAuthToken, handleOAuthTabUpdated, handleOAuthTabRemoved } =
+      await oauth();
+    const app = await (await import("@/core/runtime")).getHelpers();
+    putTab({ id: 41, url: "https://swashapp.io/other#access_token=synthetic" });
     const token = waitForOAuthToken(41, ENTRY);
     void token.catch(() => undefined);
     await settle();

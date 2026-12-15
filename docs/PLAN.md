@@ -1,5 +1,14 @@
 # Active Project Plan
 
+## Fix the bugs pinned by failing tests
+
+- **Outcome:** Every product bug pinned by the 69 failing tests is fixed at its root cause, and each pinning test passes without a weaker expectation.
+- **Deliverables:** Fixes for privacy masking and site exclusion, collection and the send queue, concurrent settings writes, wallet and restore safety, cloud status handling, the 2.x migration backup order, OAuth token origin, content and ad scripts, data modules, and the UI flows listed under High-priority test coverage. Site exclusion covers `www.` only ([ADR 0050](adr/0050-site-exclusion-covers-www.md)).
+- **Current state:** Fixed: all 46 bugs. 68 pinning tests pass and the 69th was replaced (below), with new tests for added behavior (sender page, built-in filter refresh, 401 session clear). Five test-setup mistakes were corrected without weakening expectations: the ajax recording sender tab, the content-call argument lists that now carry the sender page, the Amazon query text, and the merge toast selector. The blank-text typing test was replaced: per [ADR 0051](adr/0051-sign-company-as-text.md) only `company` is signed as `string`, and generic type guessing is unchanged.
+- **Future direction:** Keep each fix with the test that pins it; add tests for any new behavior a fix introduces.
+- **Consequences:** Fixes touch the dispatcher, privacy and wallet code, which are security-sensitive; automated tests do not prove loaded-extension or live-service behavior.
+- **Next steps:** Confirm the server verifies `company` as `string`; decide whether the 2.x migration should keep both an earlier `_backup` and newer legacy data; verify OAuth sign-in, cloud backup and in-page ads in a loaded extension with non-production accounts.
+
 ## Isolated UI test environment
 
 - **Outcome:** Exercise critical UI interactions in CI without loading the extension or contacting Swash services.

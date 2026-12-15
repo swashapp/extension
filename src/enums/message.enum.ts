@@ -30,6 +30,7 @@ export enum SystemMessage {
   SUCCESSFULLY_COPIED_PRIVATE_KEY = "Private key copied successfully",
   SUCCESSFULLY_COPIED_WALLET_ADDRESS = "Wallet address copied successfully",
   SUCCESSFULLY_MERGED_ACCOUNT = "Account has been merged",
+  NOT_MERGEABLE_ACCOUNT = "This account cannot be merged",
   SUCCESSFULLY_SET_PASSWORD = "Master password has been set",
   SUCCESSFULLY_RESET_PASSWORD = "Master password has been reset",
   SUCCESSFULLY_STOP_ONGOING_DONATION = "Ongoing donation has been stopped",

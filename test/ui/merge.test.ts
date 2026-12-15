@@ -83,7 +83,9 @@ describe("merging an older account", () => {
     await expect
       .poll(async () => (await calls(page, "user.getMigrationStatus")).length)
       .toBe(1);
-    await page.getByRole("alert").first().waitFor({ timeout: 2000 });
+    // The open dialog hides the page root from the accessibility tree, so
+    // `getByRole` cannot see the toast; match its role attribute instead.
+    await page.locator('[role="alert"]').first().waitFor({ timeout: 2000 });
     expect(await calls(page, "user.merge")).toEqual([]);
   });
 

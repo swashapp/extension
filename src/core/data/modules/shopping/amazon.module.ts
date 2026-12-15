@@ -78,15 +78,11 @@ export const AmazonModule: OnDiskModule = {
         title: "Search Query",
         type: "event",
         is_enabled: true,
+        // One submit per search: Enter also clicks the submit button.
         events: [
           {
-            selector: "#nav-search input[type=submit]",
-            event_name: "click",
-          },
-          {
-            selector: "#twotabsearchtextbox",
-            event_name: "keydown",
-            key_code: 13,
+            selector: "#nav-search",
+            event_name: "submit",
           },
         ],
         objects: [
@@ -761,15 +757,11 @@ export const AmazonModule: OnDiskModule = {
         title: "Search Query",
         type: "event",
         is_enabled: true,
+        // One submit per search: Enter also clicks the submit button.
         events: [
           {
-            selector: "#nav-search-form input[type=submit]",
-            event_name: "click",
-          },
-          {
-            selector: "#nav-search-keywords",
-            event_name: "keydown",
-            key_code: 13,
+            selector: "#nav-search-form",
+            event_name: "submit",
           },
         ],
         objects: [
