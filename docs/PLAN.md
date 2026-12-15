@@ -987,11 +987,22 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         registration) that fails when the race guard or the detach is
         removed. Still to verify in a browser: the worker stays stopped while
         browsing with Swash off.
+  - [x] **Queue failed immediate sends and parse request URLs once.** With
+        `delay = 0`, `collect()` puts a message whose publish is `retryable`
+        into the delayed queue instead of dropping it; `permanent` results
+        are not queued. The fallback lives in `collect()`, not `send()`, so a
+        flush never queues its own rows again. `matchPatternUrl` reuses the
+        parsed parts of the last URL so each request is parsed once. Immediate
+        sends try twice before falling back. Verified with ESLint, Prettier,
+        `tsc`, the queue harness (13 cases, including 503 queued, 400 and 200
+        not queued, and no re-queue from a flush), and 936 old-versus-new
+        pattern comparisons; each check fails when its fix is broken.
 
-- [ ] **47. Automated tests for the background core** (2026-12-15, owner
-      request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
-      commits on top of this branch, before the MV3 core rewrite in PR #188
-      is replayed on them. No `src/core` change.
+- [x] **47. Automated tests for the background core** (2026-12-15, owner
+      request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). T1 to T3
+      are PR #189 on this branch, with no `src/core` change. PR #188 is
+      rebuilt on them: B1 first, then its eight MV3 commits unchanged in
+      `src/`. Every commit passes `yarn test`.
 
   - [x] **T1 — Test system.** Vitest on the existing Vite setup; in-memory
         fakes for the `webextension-polyfill` APIs the core uses; a helper
@@ -1026,18 +1037,26 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         checks on the refresh timer and the startup clear, ESLint, Prettier,
         `tsc` (2 existing errors), and `git diff --check`.
   - [x] **B1 — MV3 scenarios.** First commit of the rebuilt PR #188. Tests
-        for a restarted worker (collecting when a search is the first event,
-        still sending the delayed queue), no `webRequest` listener while
-        Swash is off, and the SDK script limited to swashapp.io. The queue
-        tests allow one alarm period (one minute) after the delay; a
-        restarted worker loses its timers; alarm listeners are not awaited,
-        as in Chrome. Each later commit turns the `it.fails` tests it fixes
-        into plain `it`.
-  - [ ] **B2 — Tests per MV3 commit.** Each PR #188 commit adds tests for
-        its own change: single-flight start and storage keys; cold-worker
-        new tab, icon and session state; alarms; router edge cases; session
-        locks and the hardening fixes; the queue failure policy; listener
-        re-attach; the immediate-send fallback and URL pattern cache.
+        for a restarted worker (first-event collection, new tab, icon,
+        delayed queue, config refresh, start recovery), no `webRequest`
+        listener while off, router edge cases, the SDK scope, and the delayed
+        queue against a refusing stream. The queue tests allow one alarm
+        period (one minute) after the delay; a restarted worker loses its
+        timers; alarm listeners are not awaited, as in Chrome; the tab fake
+        keeps one active tab per window. Each later commit turns the
+        `it.fails` tests it fixes into plain `it`. Two tests regress inside
+        the PR and are `it.fails` only until fixed again: "no listener after
+        a restart while off" (top-level listeners to the detach commit) and
+        "drops rejected rows once a fresh row is sent" (hardening to the
+        failure policy commit). No `it.fails` remains at the head.
+  - [x] **B2 — Tests per MV3 commit.** Each PR #188 commit adds tests for
+        its own change: storage key names and no script re-registration on
+        restart; Chrome match-pattern rules and session state across a
+        restart; the config and flush alarms; the Swash origin check;
+        concurrent session updates; network failures and streams left out
+        of date; listener re-attach from stored state; matching that does not
+        depend on the previous URL. Mutation checks: subdomain matching, the
+        session lock, the storage listener, and the URL cache key.
 
 ## Current state
 
@@ -1160,43 +1179,46 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 46 (complete on `refactor/mv3-core`): owner review of the branch,
+1. Step 47: merge PR #189 into `feat/dashboard-redesign` first, then
+   retarget PR #188 to it. CI runs only against `main`, so run `yarn test`
+   by hand on both until then.
+2. Step 46 (complete on `refactor/mv3-core`): owner review of the branch,
    rebuild `dist/` when ready (`yarn build:prod`), and verify in Chrome/Firefox
    after letting the service worker sleep (optional new tab on/off, toolbar
    icon, delayed-queue alarm flush, Swash SDK on `swashapp.io`).
-2. Step 45: owner review, then a check in a loaded extension that Wallet
+3. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
-3. Step 44: owner review of the popup ban line and the new tab's banned
+4. Step 44: owner review of the popup ban line and the new tab's banned
    status in both themes, with a banned test account on dev.
-4. Step 43: owner review of the offer card, popup line and Earn more pager
+5. Step 43: owner review of the offer card, popup line and Earn more pager
    in both themes, then a check in a loaded extension with a test account:
    offer images load, offers open in a new tab, and the popup closes.
    Confirm with the earn team that the earner offers call filters by
    country, and decide whether new accounts (balance 0, no price) should get
    "Covers the rest".
-5. Step 42: owner review of corners, heading weight, hover feedback and the
+6. Step 42: owner review of corners, heading weight, hover feedback and the
    three motions (theme reveal, page cross-fade, title rise) on every page,
    the popup and the new tab in both themes, at 360 and 1440 px, then
    `yarn capture:dist` with approval. Check the motions in Firefox.
-6. Step 41: owner review of the new copy, then `yarn build:prod` and
+7. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-7. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page
+8. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page
    in both themes, including the soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-8. Owner review of steps 20 to 28, then a check in the loaded extension
+9. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-9. Owner review of steps 7 to 12 and the whole redesign on
-   `feat/dashboard-redesign`, including
-   the draft copy listed above, then a check in a loaded extension with a
-   test account before merging.
-10. The SDK message-relay risk is fixed in step 46 (Swash-origin relay and
+10. Owner review of steps 7 to 12 and the whole redesign on
+    `feat/dashboard-redesign`, including
+    the draft copy listed above, then a check in a loaded extension with a
+    test account before merging.
+11. The SDK message-relay risk is fixed in step 46 (Swash-origin relay and
     per-sender allowlist, see
     [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch)). Before release,
     check the Swash SDK on `swashapp.io` in a loaded extension.
-11. Owner review of step 39's capture images and mock data; run
+12. Owner review of step 39's capture images and mock data; run
     `yarn playwright install chromium` once per machine, or set
     `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-12. Decide the lockfile authority and track it. The ads configuration still
+13. Decide the lockfile authority and track it. The ads configuration still
     carries `supply_register` and `supply_find`, which no code calls since
     `getAdHash` went; drop them with the next configuration change.
