@@ -24,6 +24,7 @@ interface OAuthWaiter {
   resolve: (token: string) => void;
   reject: (error: Error) => void;
   timeoutId: ReturnType<typeof setTimeout>;
+  entry: PendingOAuthTab;
 }
 
 const logger = new Logger("OAuthEvents");
@@ -92,20 +93,17 @@ export async function waitForOAuthToken(
       });
     }, timeout);
 
-    // Register the waiter before persisting to session storage so a fast
-    // tab completion cannot arrive in the gap and miss the waiter.
-    waiters.set(tabId, { resolve, reject, timeoutId });
+    // The tab handlers read the waiter's entry first, so a tab that
+    // completes before the session write below still gets its token.
+    const pending = { ...entry, expiresAt: Date.now() + timeout };
+    waiters.set(tabId, { resolve, reject, timeoutId, entry: pending });
 
     void updateSessionValue<PendingOAuthMap>(
       SESSION_STORAGE_KEYS.OAUTH_TABS,
       {},
-      (map) => ({
-        ...map,
-        [String(tabId)]: {
-          ...entry,
-          expiresAt: Date.now() + timeout,
-        },
-      }),
+      // Skip the write if the tab already finished.
+      (map) =>
+        waiters.has(tabId) ? { ...map, [String(tabId)]: pending } : undefined,
     ).catch((error) => {
       settleWaiter(tabId, {
         error: error instanceof Error ? error : new Error(String(error)),
@@ -138,8 +136,8 @@ async function completeOAuthTab(
 }
 
 async function getPendingEntry(tabId: number): Promise<PendingOAuthTab | null> {
-  const map = await readOAuthTabs();
-  const entry = map[String(tabId)];
+  const entry =
+    waiters.get(tabId)?.entry ?? (await readOAuthTabs())[String(tabId)];
   if (!entry) return null;
 
   if (Date.now() > entry.expiresAt) {
