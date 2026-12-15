@@ -39,7 +39,9 @@ afterEach(() => vi.useRealTimers());
 
 describe("configuration refresh", { timeout: 60_000 }, () => {
   it("asks for a new configuration every five minutes", async () => {
-    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
     fakeSwashApi();
     route("/user/v3/public/app/config", () =>
       json({ status: "success", data: {} }),
@@ -53,7 +55,9 @@ describe("configuration refresh", { timeout: 60_000 }, () => {
   });
 
   it("applies a configuration that arrived during onboarding later", async () => {
-    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
     fakeSwashApi();
     const config = structuredClone(InitialConfiguration);
     config.version = "9";

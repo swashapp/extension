@@ -191,7 +191,9 @@ describe("delayed queue", { timeout: 60_000 }, () => {
   const FLUSH = 60_000;
 
   async function queued() {
-    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
     const api = await readyToCollect(DELAY);
     await search();
     return api;
@@ -213,7 +215,9 @@ describe("delayed queue", { timeout: 60_000 }, () => {
   });
 
   it("masks queued messages before they are stored", async () => {
-    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
     const { published } = await readyToCollect(DELAY);
     await call("privacy", "addMask", "hello");
     await search();

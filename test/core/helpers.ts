@@ -65,7 +65,10 @@ export async function settle(rounds = 20): Promise<void> {
 /**
  * Lets `ms` pass and gives the core every chance to flush its queue: the old
  * core uses a 1-second interval, an MV3 core uses alarms. Use with
- * `vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] })`.
+ * `vi.useFakeTimers({ toFake: ["Date", "setTimeout", "setInterval", "clearInterval"] })`.
+ * Fake `setTimeout` too: JsStore closes an idle database on a real 100 ms
+ * timer, and a close in the middle of a run delays its queries past the
+ * time the test allows.
  */
 export async function passTime(ms: number): Promise<void> {
   // Step one second at a time so each tick's IndexedDB work finishes, as it
