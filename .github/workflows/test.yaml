@@ -1,0 +1,43 @@
+name: Test for PR and push on main branch
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test, lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checking out
+        uses: actions/checkout@v4
+
+      - name: Setting up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+
+      - name: Enabling Yarn 1.22.22
+        run: corepack enable
+
+      - name: Installing dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Running tests
+        run: yarn test
+
+      - name: Linting
+        run: yarn eslint "src/**/*.{ts,tsx}" "test/**/*.ts" vitest.config.ts
+
+      - name: Checking format
+        run: yarn prettier --check test vitest.config.ts .github
+
+      - name: Building
+        run: yarn build:prod

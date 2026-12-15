@@ -146,7 +146,7 @@ The following are not safe read-only verification steps:
 `yarn test` runs Vitest over `test/` with in-memory fakes for the browser APIs,
 `fake-indexeddb` for JsStore, and a network router that refuses unknown URLs
 ([ADR 0047](adr/0047-vitest-and-browser-fakes.md)).
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs a frozen-lockfile
+[`.github/workflows/test.yaml`](../.github/workflows/test.yaml) runs a frozen-lockfile
 install, the tests, ESLint, Prettier on test files, and the production build.
 The rest of the baseline is in [`AGENTS.md`](../AGENTS.md#verification).
 `tsc --noEmit` currently reports two existing errors, so it is not in CI.
