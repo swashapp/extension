@@ -1076,8 +1076,13 @@ accounts, production services, or the onboarding and upgrade flows end to end.
     gets its token: the handlers read the in-memory waiter first.
   - A remote config stores its revision only after it is applied, so a
     config refused during onboarding is applied on a later check.
-  - Open: responses from requests without a tab (`tabId -1`, such as page
-    service-worker fetches) are no longer collected. Owner decision.
+  - Responses from requests without a tab (`tabId -1`, such as page
+    service-worker fetches) are no longer collected. The owner accepted
+    this on 2026-12-15.
+  - The SDK relay on swashapp.io forwards only SDK-allowlisted calls, so
+    page scripts there can no longer reach content-only methods such as
+    `data.collect`. The SDK allowlist lives in `src/core/events/sdk-calls.ts`,
+    shared by the router and the relay.
 
 ## Current state
 
@@ -1200,50 +1205,48 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 49: owner decision on collecting responses from requests without
-   a tab.
-2. Step 48: from now on, ask for tests with every behavior change, and
+1. Step 48: from now on, ask for tests with every behavior change, and
    check the pull request template's test section in review.
-3. Step 47: merge PR #189 into `feat/dashboard-redesign` first, then
+2. Step 47: merge PR #189 into `feat/dashboard-redesign` first, then
    retarget PR #188 to it. CI runs only against `main`, so run `yarn test`
    by hand on both until then.
-4. Step 46 (complete on `refactor/mv3-core`): owner review of the branch,
+3. Step 46 (complete on `refactor/mv3-core`): owner review of the branch,
    rebuild `dist/` when ready (`yarn build:prod`), and verify in Chrome/Firefox
    after letting the service worker sleep (optional new tab on/off, toolbar
    icon, delayed-queue alarm flush, Swash SDK on `swashapp.io`).
-5. Step 45: owner review, then a check in a loaded extension that Wallet
+4. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
-6. Step 44: owner review of the popup ban line and the new tab's banned
+5. Step 44: owner review of the popup ban line and the new tab's banned
    status in both themes, with a banned test account on dev.
-7. Step 43: owner review of the offer card, popup line and Earn more pager
+6. Step 43: owner review of the offer card, popup line and Earn more pager
    in both themes, then a check in a loaded extension with a test account:
    offer images load, offers open in a new tab, and the popup closes.
    Confirm with the earn team that the earner offers call filters by
    country, and decide whether new accounts (balance 0, no price) should get
    "Covers the rest".
-8. Step 42: owner review of corners, heading weight, hover feedback and the
+7. Step 42: owner review of corners, heading weight, hover feedback and the
    three motions (theme reveal, page cross-fade, title rise) on every page,
    the popup and the new tab in both themes, at 360 and 1440 px, then
    `yarn capture:dist` with approval. Check the motions in Firefox.
-9. Step 41: owner review of the new copy, then `yarn build:prod` and
+8. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-10. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page
-    in both themes, including the soft-yellow attention edge and graphite selection; then a check in the
-    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-11. Owner review of steps 20 to 28, then a check in the loaded extension
+9. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page
+   in both themes, including the soft-yellow attention edge and graphite selection; then a check in the
+   loaded extension. Run `yarn lint:palette` with the baseline from now on.
+10. Owner review of steps 20 to 28, then a check in the loaded extension
     (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
     server has a `300x250` zone for the Wallet ad.
-12. Owner review of steps 7 to 12 and the whole redesign on
+11. Owner review of steps 7 to 12 and the whole redesign on
     `feat/dashboard-redesign`, including
     the draft copy listed above, then a check in a loaded extension with a
     test account before merging.
-13. The SDK message-relay risk is fixed in step 46 (Swash-origin relay and
+12. The SDK message-relay risk is fixed in step 46 (Swash-origin relay and
     per-sender allowlist, see
     [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch)). Before release,
     check the Swash SDK on `swashapp.io` in a loaded extension.
-14. Owner review of step 39's capture images and mock data; run
+13. Owner review of step 39's capture images and mock data; run
     `yarn playwright install chromium` once per machine, or set
     `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-15. Decide the lockfile authority and track it. The ads configuration still
+14. Decide the lockfile authority and track it. The ads configuration still
     carries `supply_register` and `supply_find`, which no code calls since
     `getAdHash` went; drop them with the next configuration change.

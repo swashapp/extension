@@ -1,3 +1,4 @@
+import { isSdkCallAllowed } from "@/core/events/sdk-calls";
 import { sendMessage } from "@/helper";
 import { Any } from "@/types/any.type";
 import { SdkMessageEvent } from "@/types/handler/sdk.type";
@@ -46,6 +47,11 @@ const SdkScript = (function () {
         typeof event.data.func !== "string" ||
         !Array.isArray(event.data.params)
       ) {
+        return;
+      }
+      // Any script on the page can post here; forward only SDK calls.
+      if (!isSdkCallAllowed(event.data)) {
+        sendResponse(event, { error: "Not allowed" });
         return;
       }
 
