@@ -967,6 +967,16 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         subdomains; assign singleton `.instance` only after `init()` succeeds;
         guard RPC allowlists with `hasOwnProperty`; skip AJAX boot on non-HTTP
         tabs; serialize flush-alarm transitions with a mutex.
+  - [ ] **Delayed-queue failure policy** (uncommitted). `publish()` returns
+        `sent`, `retryable`, or `permanent` and never throws. Only 400, 413,
+        and 422 are permanent. A retryable failure or a missing stream stops
+        the flush and keeps the row. A flush tries the newest rows first, and
+        it drops rejected rows only after another row in the same flush sent,
+        stopping after 3 rejections with no send. Streams are built at startup
+        even if `isOutOfDate` was left `true`. Delayed sends retry twice;
+        flushes are single-flight. Verified with ESLint, Prettier, `tsc`, and
+        a stubbed harness of 9 cases that fails when any of 5 old bugs is put
+        back.
 
 - [ ] **47. Automated tests for the background core** (2026-12-15, owner
       request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
@@ -1160,8 +1170,8 @@ links match the five sections.
    `yarn capture:dist` with approval. Check the motions in Firefox.
 6. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-7. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
-   soft-yellow attention edge and graphite selection; then a check in the
+7. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page
+   in both themes, including the soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
 8. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
@@ -1170,10 +1180,10 @@ links match the five sections.
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-10. Before release, fix the SDK message-relay risk recorded in
-    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
-    own messages from Swash origins, and add a per-sender allowlist of helper
-    methods in the background dispatcher.
+10. The SDK message-relay risk is fixed in step 46 (Swash-origin relay and
+    per-sender allowlist, see
+    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch)). Before release,
+    check the Swash SDK on `swashapp.io` in a loaded extension.
 11. Owner review of step 39's capture images and mock data; run
     `yarn playwright install chromium` once per machine, or set
     `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.

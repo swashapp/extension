@@ -1,4 +1,3 @@
-import { Mutex } from "@/core/base/mutex.lock";
 import { ensureFlushAlarm, scheduleDelayedFlush } from "@/core/events/alarms";
 import { UserService } from "@/core/services/user.service";
 import { StreamCategory, StreamCategoryLowered } from "@/enums/stream.enum";
@@ -15,10 +14,12 @@ import { uuid } from "@/utils/id.util";
 import { Logger } from "@/utils/log.util";
 import { anonymiseIdentity, enforcePolicy } from "@/utils/privacy.util";
 
-import { StreamService } from "./stream.service";
+import { PublishOutcome, StreamService } from "./stream.service";
+
+const MAX_REJECTED_BEFORE_SEND = 3;
 
 export class DataService {
-  private readonly flushMutex = new Mutex();
+  private flushPromise: Promise<void> | null = null;
   private streams: Record<string, StreamService> = {};
   private readonly logger = new Logger(this.constructor.name);
 
@@ -30,8 +31,9 @@ export class DataService {
     this.onActiveChange = this.onActiveChange.bind(this);
     this.sendDelayed = this.sendDelayed.bind(this);
 
-    const isOutOfDate = this.managers.coordinator.get("isOutOfDate");
-    this.onOutOfDate(isOutOfDate, !isOutOfDate);
+    // Build from the stored config even if isOutOfDate was left true by a
+    // worker that stopped mid-update; the stored config is always complete.
+    this.buildStreams();
     this.managers.coordinator.subscribe("isOutOfDate", this.onOutOfDate);
 
     this.onActiveChange(this.managers.coordinator.get("isActive"));
@@ -39,17 +41,20 @@ export class DataService {
   }
 
   private onOutOfDate(value: boolean, oldValue: boolean): void {
-    if (value !== oldValue && !value)
-      for (const key of Object.values(StreamCategory)) {
-        this.streams[key] = new StreamService(
-          this.managers.configs.get("apis").streams[
-            key.toLowerCase() as StreamCategoryLowered
-          ],
-          this.managers.wallet,
-          this.managers.cache,
-        );
-        this.logger.info(`Initialization completed for ${key} stream`);
-      }
+    if (value !== oldValue && !value) this.buildStreams();
+  }
+
+  private buildStreams(): void {
+    for (const key of Object.values(StreamCategory)) {
+      this.streams[key] = new StreamService(
+        this.managers.configs.get("apis").streams[
+          key.toLowerCase() as StreamCategoryLowered
+        ],
+        this.managers.wallet,
+        this.managers.cache,
+      );
+      this.logger.info(`Initialization completed for ${key} stream`);
+    }
   }
 
   private onActiveChange(value: boolean): void {
@@ -126,44 +131,91 @@ export class DataService {
     await this.send(message, this.managers.preferences.get("delay"));
   }
 
-  public async send(message: Message, delay: number = 0): Promise<void> {
+  public async send(
+    message: Message,
+    delay: number = 0,
+    options?: { maxRetries?: number },
+  ): Promise<PublishOutcome | "queued"> {
     if (delay > 0) {
       this.logger.debug("Adding message to delayed queue");
       await this.managers.message.add(message);
       await scheduleDelayedFlush(delay);
-    } else {
-      this.logger.debug("Sending message immediately");
-      delete message.origin;
-      await this.streams[message.header.category].publish(message);
-      this.logger.info("Message published to stream");
-      await this.managers.message.increment(message.header.module);
-      this.logger.debug("Message count incremented");
+      return "queued";
     }
+
+    this.logger.debug("Sending message immediately");
+    delete message.origin;
+    const stream = this.streams[message.header.category];
+    if (!stream) {
+      // A missing stream is a local state problem, not a bad message: keep it.
+      this.logger.warn(
+        `No stream configured for category ${message.header.category}`,
+      );
+      return "retryable";
+    }
+
+    const outcome = await stream.publish(message, options?.maxRetries);
+    if (outcome === "sent") {
+      this.logger.info("Message published to stream");
+      try {
+        await this.managers.message.increment(message.header.module);
+        this.logger.debug("Message count incremented");
+      } catch (error) {
+        this.logger.error("Failed to increment message stats", error);
+      }
+    }
+    return outcome;
   }
 
-  public async sendDelayed(): Promise<void> {
-    await this.flushMutex.lock();
-    try {
-      const age = getTimestamp() - this.managers.preferences.get("delay");
-      const rows = await this.managers.message.getOlderThan(age);
-      if (rows.length === 0) return;
+  public sendDelayed(): Promise<void> {
+    if (this.flushPromise) return this.flushPromise;
 
-      for (const row of rows) {
-        const message = { ...row.message };
-        delete message.origin;
-        this.logger.debug("Sending delayed message");
-        try {
-          await this.send(message);
-          await this.managers.message.remove(row.id);
-        } catch (error) {
-          this.logger.error(
-            `Failed to send delayed message ${row.id}; keeping in queue`,
-            error,
+    this.flushPromise = this.runDelayedFlush().finally(() => {
+      this.flushPromise = null;
+    });
+    return this.flushPromise;
+  }
+
+  private async runDelayedFlush(): Promise<void> {
+    const age = getTimestamp() - this.managers.preferences.get("delay");
+    const rows = await this.managers.message.getOlderThan(age);
+    if (rows.length === 0) return;
+
+    // Rejected rows are dropped only after another row in this flush was
+    // accepted. That proves the endpoint works, so a misconfigured endpoint
+    // rejecting every row can never wipe the queue. Newest rows go first so
+    // old rejected rows can never block fresh rows from proving the endpoint.
+    const rejected: number[] = [];
+    let sent = 0;
+
+    for (const row of [...rows].sort((a, b) => b.id - a.id)) {
+      const message = { ...row.message };
+      delete message.origin;
+      this.logger.debug("Sending delayed message");
+      const outcome = await this.send(message, 0, { maxRetries: 2 });
+      if (outcome === "sent") {
+        sent++;
+        await this.managers.message.remove(row.id);
+      } else if (outcome === "permanent") {
+        rejected.push(row.id);
+        if (sent === 0 && rejected.length >= MAX_REJECTED_BEFORE_SEND) {
+          this.logger.warn(
+            "Stopping delayed flush: endpoint rejects every message",
           );
+          break;
         }
+      } else {
+        this.logger.warn(
+          `Stopping delayed flush at message ${row.id}; will retry on next alarm`,
+        );
+        break;
       }
-    } finally {
-      this.flushMutex.unlock();
+    }
+
+    if (sent === 0) return;
+    for (const id of rejected) {
+      this.logger.warn(`Dropping rejected delayed message ${id}`);
+      await this.managers.message.remove(id);
     }
   }
 }
