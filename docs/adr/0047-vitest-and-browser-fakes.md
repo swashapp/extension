@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-15
 - **Supersedes:** None
-- **Superseded by:** None
+- **Superseded by:** [0048](0048-every-change-comes-with-tests.md) in part (test scope and CI triggers)
 
 ## Context
 
