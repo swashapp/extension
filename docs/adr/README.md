@@ -68,3 +68,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0046](0046-detach-webrequest-while-off.md)                  | Accepted   | Detach webRequest listeners while Swash is off                      |
 | [0047](0047-vitest-and-browser-fakes.md)                     | Accepted   | Test the background core with Vitest and browser fakes              |
 | [0048](0048-every-change-comes-with-tests.md)                | Accepted   | Every change comes with tests                                       |
+| [0049](0049-isolated-ui-interaction-tests.md)                | Accepted   | Run UI interaction tests in a throwaway harness                     |

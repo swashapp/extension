@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   getSessionValue,
   updateSessionValue,
 } from "@/core/storage/session-store";
+
+import { storage } from "../fakes/browser";
 
 describe("session updates", () => {
   // Listeners for different tabs update the same session map at once.
@@ -26,5 +28,29 @@ describe("session updates", () => {
     await updateSessionValue("swash_keep", 0, () => undefined);
 
     expect(await getSessionValue("swash_keep", 0)).toBe(2);
+  });
+
+  it("allows a later update after a session write fails", async () => {
+    vi.spyOn(storage.session, "set").mockRejectedValueOnce(
+      new Error("storage failed"),
+    );
+    await expect(updateSessionValue("swash_retry", 0, () => 1)).rejects.toThrow(
+      "storage failed",
+    );
+    await expect(
+      updateSessionValue("swash_retry", 0, (value) => value + 1),
+    ).resolves.toBe(1);
+    expect(await getSessionValue("swash_retry", 0)).toBe(1);
+  });
+
+  it("allows a later update after the updater throws", async () => {
+    await expect(
+      updateSessionValue("swash_throw", 0, () => {
+        throw new Error("invalid update");
+      }),
+    ).rejects.toThrow("invalid update");
+    await expect(updateSessionValue("swash_throw", 0, () => 2)).resolves.toBe(
+      2,
+    );
   });
 });

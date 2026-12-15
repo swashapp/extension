@@ -122,6 +122,37 @@ describe(
 
 describe("stream failures that are not the message's fault", () => {
   it(
+    "retries an expired stream session without the old token",
+    { timeout: 60_000 },
+    async () => {
+      vi.useFakeTimers({
+        toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+      });
+      fakeSwashApi();
+      await install();
+      await activate();
+      await call("preferences", "set", "delay", 0);
+      const app = await (await import("@/core/runtime")).getHelpers();
+      await app.cache.setSession("stream", "synthetic-old-token", 60000);
+      const tokens: (string | null)[] = [];
+      route(/\/extension\/v1\/auth\/publish\/search$/, (_url, init) => {
+        tokens.push(new Headers(init.headers).get("Swash-Session-Token"));
+        return tokens.length === 1
+          ? new Response(null, { status: 401 })
+          : new Response(null, {
+              status: 200,
+              headers: { "Swash-Session-Token": "synthetic-new-token" },
+            });
+      });
+      await googleSearch("synthetic");
+      await passTime(5000);
+      expect(tokens).toEqual(["synthetic-old-token", null]);
+      expect(app.cache.getSession("stream")).toBe("synthetic-new-token");
+      expect(await queuedRows()).toHaveLength(0);
+    },
+  );
+
+  it(
     "keep queued rows when the network fails",
     { timeout: 60_000 },
     async () => {

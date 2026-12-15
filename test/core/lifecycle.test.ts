@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { notificationCalls, runtime, storage, tabs } from "../fakes/browser";
 import { restartWorker, startWorker } from "../fakes/worker";
@@ -66,6 +66,35 @@ describe("wallet", () => {
       previousVersion: "3.1.6",
     });
     expect(await call("wallet", "getAddress")).toBe(address);
+  });
+
+  it("does not replace a wallet after onboarding is complete", async () => {
+    await install();
+    await finishOnboarding();
+    const address = await call("wallet", "getAddress");
+    await expect(
+      call("wallet", "assign", { privateKey: `0x${"1".repeat(64)}` }),
+    ).rejects.toThrow();
+    expect((await call("wallet", "getAddress")) === address).toBe(true);
+  });
+
+  it("keeps the active wallet unchanged if saving its replacement fails", async () => {
+    await install();
+    const app = await (await import("@/core/runtime")).getHelpers();
+    const originalAddress = app.wallet.getAddress();
+    const originalKey = app.wallet.get();
+    const set = storage.local.set.bind(storage.local);
+    vi.spyOn(storage.local, "set").mockImplementation(async (items) => {
+      if ("wallet" in items) throw new Error("storage failed");
+      await set(items);
+    });
+    await expect(
+      app.wallet.assign({ privateKey: `0x${"1".repeat(64)}` }),
+    ).rejects.toThrow("storage failed");
+    expect(
+      app.wallet.get() === originalKey &&
+        app.wallet.getAddress() === originalAddress,
+    ).toBe(true);
   });
 });
 

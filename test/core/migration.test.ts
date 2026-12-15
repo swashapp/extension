@@ -1,5 +1,5 @@
 import { encryptKeystoreJsonSync, Wallet } from "ethers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { runtime, storage } from "../fakes/browser";
 import { json, requests, route } from "../fakes/network";
@@ -95,5 +95,24 @@ describe("update from a 2.x extension", () => {
     expect(await call("coordinator", "get", "stage")).toBe("migrating");
     const { _backup } = await storage.local.get("_backup");
     expect(_backup).toEqual({ configs: { version: "2.5.0" } });
+  });
+
+  it("preserves legacy data when saving the migration backup fails", async () => {
+    const data = { configs: { version: "2.5.0", marker: "synthetic" } };
+    await storage.local.set(data);
+    await startWorker();
+    const set = storage.local.set.bind(storage.local);
+    vi.spyOn(storage.local, "set").mockImplementation(async (items) => {
+      if ("_backup" in items) throw new Error("storage failed");
+      await set(items);
+    });
+    await expect(
+      runtime.onInstalled.dispatch({
+        reason: "update",
+        previousVersion: "2.5.0",
+      }),
+    ).rejects.toThrow("storage failed");
+    const remaining = await storage.local.get();
+    expect(Boolean(remaining.configs || remaining._backup)).toBe(true);
   });
 });

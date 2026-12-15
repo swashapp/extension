@@ -158,6 +158,16 @@ describe("collection from a page", () => {
     expect(published).toHaveLength(0);
   });
 
+  it("does not collect on an excluded domain when the message claims a different origin", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addFilter", PAGE);
+    const message = pageMessage("synthetic");
+    message.origin = "https://other.example/";
+    await callFromPage(PAGE, "data", "collect", message).catch(() => undefined);
+    await settle();
+    expect(published).toHaveLength(0);
+  });
+
   it("masks what a content script collected", async () => {
     const { published } = await readyToCollect(0);
     await call("privacy", "addMask", "secret");
@@ -165,6 +175,34 @@ describe("collection from a page", () => {
     await settle();
 
     expect(published[0].body.data.arguments).toBe("my ******");
+  });
+
+  it("removes query values from URLs at privacy level 1", async () => {
+    const { published } = await readyToCollect(0);
+    const original = pageMessage("synthetic");
+    const message = {
+      ...original,
+      header: { ...original.header, privacyLevel: 1 },
+      data: {
+        out: {
+          url: "https://example.test/search?query=synthetic-value&sort=new",
+        },
+        schems: [{ jpath: "$.url", type: "url" }],
+      },
+    };
+    await callFromPage(PAGE, "data", "collect", message);
+    await settle();
+    const url = new URL(published[0].body.data.url);
+    expect(url.searchParams.get("query")).toBe("");
+    expect(url.searchParams.get("sort")).toBe("");
+  });
+
+  it("masks a literal protected word containing regex characters", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addMask", "user+tag");
+    await callFromPage(PAGE, "data", "collect", pageMessage("user+tag"));
+    await settle();
+    expect(published[0].body.data.arguments).toBe("********");
   });
 
   it("drops what a page sends while Swash is off", async () => {

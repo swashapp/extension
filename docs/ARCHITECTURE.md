@@ -167,6 +167,26 @@ restarts, message dispatch and sender trust, collection, privacy filters and
 masks, the delayed queue and its failure policy, alarms, the toolbar icon, the
 new tab, content scripts, URL pattern matching, and session state.
 [`test/fakes`](../test/fakes) holds the fakes and their own tests.
+`yarn test:ui` copies UI test inputs to a temporary directory and runs
+Playwright against a local Vite harness with a stubbed extension helper and
+blocked external browser requests ([ADR 0049](adr/0049-isolated-ui-interaction-tests.md)).
+The suite exercises verification, backup restore and privacy controls.
+[`test/ui/global-setup.ts`](../test/ui/global-setup.ts) starts one Vite server
+for all UI test files. [`test/ui/harness.ts`](../test/ui/harness.ts) starts the
+browser, blocks requests outside the server for the whole browser context,
+fails a test on an uncaught page error or `console.error`, and closes its pages.
+It replaces `@/helper`, Recaptcha and `webextension-polyfill` with stubs in
+`test/ui`; an unstubbed helper or browser call fails the test.
+`test/ui/dashboard.html` loads the real dashboard router. Pages in
+`test/ui/inpage` load the real content and ad scripts against synthetic HTML;
+scripts under `src/core/scripts` keep the real `src/helper.ts`, and the browser
+stub answers their `runtime.sendMessage` calls.
+[`test/ui/main.tsx`](../test/ui/main.tsx) maps each URL hash to a fixture and
+wraps it in `StyledEngineProvider injectFirst`, as the app's page roots do.
+Arguments after `yarn test:ui` pass to Vitest. Local runs need
+`yarn playwright install chromium`, or `UI_TEST_CHROMIUM` set to a Chromium
+or Chrome executable.
+CI installs Chromium and runs this suite in a separate job.
 [`.github/workflows/test.yaml`](../.github/workflows/test.yaml) runs a
 frozen-lockfile install, the tests, ESLint, Prettier on test files, and the
 production build for pull requests into `main` and pushes to `main`. Every

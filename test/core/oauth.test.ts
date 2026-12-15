@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CloudServices } from "@/enums/cloud.enum";
 
 import { putTab, tabs } from "../fakes/browser";
+import { restartWorker } from "../fakes/worker";
 
-import { install } from "./helpers";
+import { install, settle } from "./helpers";
 
 // Cloud backup opens a sign-in tab and waits for the provider to redirect it
 // to a URL that carries the access token.
@@ -27,5 +28,49 @@ describe("cloud sign-in tab", () => {
     await tabs.onUpdated.dispatch(41, { status: "complete" }, { id: 41 });
 
     await expect(token).resolves.toBe("tok-1");
+  });
+
+  it("rejects when the user closes the sign-in tab", async () => {
+    const { waitForOAuthToken, handleOAuthTabRemoved } = await oauth();
+    putTab({ id: 41, url: "https://example.test/" });
+    const token = waitForOAuthToken(41, ENTRY);
+    const rejection = expect(token).rejects.toThrow();
+    await settle();
+    await handleOAuthTabRemoved(41);
+    await rejection;
+  });
+
+  it("rejects when sign-in times out", async () => {
+    const { waitForOAuthToken } = await oauth();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const token = waitForOAuthToken(41, ENTRY, 1000);
+    const rejection = expect(token).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(1000);
+    await rejection;
+  });
+
+  it("does not accept a token from an unrelated redirect origin", async () => {
+    const { waitForOAuthToken, handleOAuthTabUpdated, handleOAuthTabRemoved } =
+      await oauth();
+    const app = await (await import("@/core/runtime")).getHelpers();
+    putTab({ id: 41, url: "https://example.test/#access_token=synthetic" });
+    const token = waitForOAuthToken(41, ENTRY);
+    void token.catch(() => undefined);
+    await settle();
+    await handleOAuthTabUpdated(41, { status: "complete" });
+    const accepted = Boolean(app.cache.getSession(ENTRY.name));
+    await handleOAuthTabRemoved(41);
+    expect(accepted).toBe(false);
+  });
+
+  it("stores the token if the worker restarts while sign-in is pending", async () => {
+    const { waitForOAuthToken } = await oauth();
+    putTab({ id: 41, url: REDIRECT });
+    void waitForOAuthToken(41, ENTRY).catch(() => undefined);
+    await settle();
+    await restartWorker();
+    await tabs.onUpdated.dispatch(41, { status: "complete" }, { id: 41 });
+    const app = await (await import("@/core/runtime")).getHelpers();
+    expect(app.cache.getSession(ENTRY.name)).toBe("tok-1");
   });
 });

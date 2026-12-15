@@ -36,6 +36,7 @@
     "lint:extension": "web-ext lint dist",
     "lint:palette": "node dev/check-palette.js",
     "test": "vitest run",
+    "test:ui": "node dev/test-ui.js",
     "test:watch": "vitest",
     "capture:dist": "node dev/capture/capture.js",
     "capture:screens": "run-s build:prod capture:dist",

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Synthetic page</title>
+    <!-- Loads like the registered content script, before the page parses. -->
+    <script type="module" src="/src/core/scripts/content.script.ts"></script>
+  </head>
+  <body>
+    <ul id="list">
+      <li class="item" data-sku="sku-1">
+        <a class="link" href="https://shop.example.test/one">One</a>
+      </li>
+      <li class="item" data-sku="sku-2">
+        <a class="link" href="https://shop.example.test/two">Two</a>
+      </li>
+    </ul>
+    <div class="outside"><button>Outside</button></div>
+    <p id="note">Synthetic note</p>
+    <!-- Links stay on the page, so its recorded calls survive a click. -->
+    <script>
+      document.addEventListener("click", (event) => event.preventDefault());
+    </script>
+  </body>
+</html>

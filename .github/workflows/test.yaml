@@ -34,10 +34,23 @@ jobs:
         run: yarn test
 
       - name: Linting
-        run: yarn eslint "src/**/*.{ts,tsx}" "test/**/*.ts" vitest.config.ts
+        run: yarn eslint "src/**/*.{ts,tsx}" "test/**/*.{ts,tsx}" vitest.config.ts
 
       - name: Checking format
-        run: yarn prettier --check test vitest.config.ts .github
+        run: yarn prettier --check test dev/test-ui.js vitest.config.ts .github
 
       - name: Building
         run: yarn build:prod
+
+  ui:
+    name: UI interaction tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: corepack enable
+      - run: yarn install --frozen-lockfile
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn test:ui

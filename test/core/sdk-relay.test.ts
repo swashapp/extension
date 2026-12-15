@@ -52,4 +52,29 @@ describe("SDK relay on swashapp.io", () => {
     expect(page.postMessage).toHaveBeenCalledTimes(3);
     expect(page.postMessage.mock.calls[0][0].response).toHaveProperty("error");
   });
+
+  it("ignores messages from a different window or untrusted origin", async () => {
+    const data = { obj: "page", func: "sdk", params: ["getVersion"] };
+    await onMessage({ source: {}, origin: ORIGIN, data });
+    await onMessage({
+      source: page,
+      origin: "https://swashapp.io.evil.test",
+      data,
+    });
+    expect(relayed).toHaveLength(0);
+    expect(page.postMessage).not.toHaveBeenCalled();
+  });
+
+  it("ignores malformed and self-generated messages", async () => {
+    await post({ obj: "page", func: "sdk", params: "getVersion" });
+    await post({
+      obj: "page",
+      func: "sdk",
+      params: ["getVersion"],
+      __fromCS: true,
+    });
+    await post(null);
+    expect(relayed).toHaveLength(0);
+    expect(page.postMessage).not.toHaveBeenCalled();
+  });
 });
