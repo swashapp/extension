@@ -17,8 +17,7 @@ import {
 } from "./helpers";
 
 // Chrome restarts a stopped service worker for the next event, and that event
-// may be the first thing the new worker sees. Tests marked `it.fails` break
-// on the MV3-unaware core; the commit that fixes each one makes it plain `it`.
+// may be the first thing the new worker sees.
 
 const NEW_TAB = "chrome-extension://swash-test-extension/ui/new-tab.html";
 const FULLSCREEN = { fullscreen: true, notification: false, integrated: false };
@@ -102,20 +101,32 @@ describe("Swash turned off and on", () => {
     expect(published.map((p) => p.body.data.query)).toEqual(["again"]);
   });
 
-  // Top-level listeners stay attached while off until the commit that
-  // detaches them again.
-  it.fails(
-    "keeps no webRequest listener after a restart while off",
-    async () => {
-      await install();
-      await activate();
-      await deactivate();
-      await restartWorker();
-      await settle();
+  it("keeps no webRequest listener after a restart while off", async () => {
+    await install();
+    await activate();
+    await deactivate();
+    await restartWorker();
+    await settle();
 
-      expect(webRequest.onBeforeRequest.size).toBe(0);
-    },
-  );
+    expect(webRequest.onBeforeRequest.size).toBe(0);
+  });
+});
+
+describe("webRequest listeners", () => {
+  it("follow the on state stored by another extension page", async () => {
+    await install();
+    await activate();
+    await deactivate();
+    await restartWorker();
+    await settle();
+
+    const { appcoordinator } = await storage.local.get("appcoordinator");
+    await storage.local.set({
+      appcoordinator: { ...appcoordinator, isActive: true },
+    });
+    await settle();
+    expect(webRequest.onBeforeRequest.size).toBeGreaterThan(0);
+  });
 });
 
 describe("timers after a restart", { timeout: 60_000 }, () => {

@@ -65,9 +65,7 @@ describe("after the worker restarts", { timeout: 60_000 }, () => {
 });
 
 describe("while Swash is off", () => {
-  // Top-level listeners stay attached while off until the commit that
-  // detaches them again.
-  it.fails("keeps no webRequest listener", async () => {
+  it("keeps no webRequest listener", async () => {
     await install();
     await activate();
     expect(webRequest.onBeforeRequest.size).toBeGreaterThan(0);
