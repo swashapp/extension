@@ -928,6 +928,25 @@ accounts, production services, or the onboarding and upgrade flows end to end.
   - [ ] Owner review; a check in a loaded extension with a test account,
         Wallet with and without a withdrawal.
 
+- [ ] **47. Automated tests for the background core** (2026-12-15, owner
+      request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
+      commits on top of this branch, before the MV3 core rewrite in PR #188
+      is replayed on them. No `src/core` change.
+
+  - [x] **T1 — Test system.** Vitest on the existing Vite setup; in-memory
+        fakes for the `webextension-polyfill` APIs the core uses; a helper
+        that simulates the browser stopping the service worker (module state
+        lost, storage and alarms kept); `yarn test`; a GitHub Actions
+        workflow running the verification baseline and the tests. The
+        lockfile is re-synced with `package.json` (it still listed removed
+        packages and lacked `playwright`), so CI can install with a frozen
+        lockfile. Verified with 13 fake self-tests, ESLint, Prettier, `tsc`
+        (2 existing errors), `git diff --check`, and `yarn build:prod`.
+  - [ ] **T2 — Current behavior pinned.** Tests for today's background
+        behavior that the MV3 rewrite must keep: storage keys, wallet key
+        persistence, install and update flows, message dispatch for every UI
+        call, privacy filters and masks, collection, and the delayed queue.
+
 ## Current state
 
 Step 1 is committed. The sidebar is gone; the top bar, section title, page
@@ -1049,39 +1068,41 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 45: owner review, then a check in a loaded extension that Wallet
+1. Step 47: finish T1 and T2, then replay PR #188 on them with its MV3
+   scenario tests as the first commit, keeping every commit green.
+2. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
-2. Step 44: owner review of the popup ban line and the new tab's banned
+3. Step 44: owner review of the popup ban line and the new tab's banned
    status in both themes, with a banned test account on dev.
-3. Step 43: owner review of the offer card, popup line and Earn more pager
+4. Step 43: owner review of the offer card, popup line and Earn more pager
    in both themes, then a check in a loaded extension with a test account:
    offer images load, offers open in a new tab, and the popup closes.
    Confirm with the earn team that the earner offers call filters by
    country, and decide whether new accounts (balance 0, no price) should get
    "Covers the rest".
-4. Step 42: owner review of corners, heading weight, hover feedback and the
+5. Step 42: owner review of corners, heading weight, hover feedback and the
    three motions (theme reveal, page cross-fade, title rise) on every page,
    the popup and the new tab in both themes, at 360 and 1440 px, then
    `yarn capture:dist` with approval. Check the motions in Firefox.
-5. Step 41: owner review of the new copy, then `yarn build:prod` and
+6. Step 41: owner review of the new copy, then `yarn build:prod` and
    `yarn capture:dist` to check figures, weights and labels in both themes.
-6. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
+7. Finish steps 33 to 35, then owner review of steps 30 to 35 on every page in both themes, including the
    soft-yellow attention edge and graphite selection; then a check in the
    loaded extension. Run `yarn lint:palette` with the baseline from now on.
-7. Owner review of steps 20 to 28, then a check in the loaded extension
+8. Owner review of steps 20 to 28, then a check in the loaded extension
    (lazy page loading, bundled font, Wallet `300x250` ad zone). Check that the ad
    server has a `300x250` zone for the Wallet ad.
-8. Owner review of steps 7 to 12 and the whole redesign on
+9. Owner review of steps 7 to 12 and the whole redesign on
    `feat/dashboard-redesign`, including
    the draft copy listed above, then a check in a loaded extension with a
    test account before merging.
-9. Before release, fix the SDK message-relay risk recorded in
-   [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
-   own messages from Swash origins, and add a per-sender allowlist of helper
-   methods in the background dispatcher.
-10. Owner review of step 39's capture images and mock data; run
+10. Before release, fix the SDK message-relay risk recorded in
+    [`ARCHITECTURE.md`](ARCHITECTURE.md#message-dispatch): accept only the SDK's
+    own messages from Swash origins, and add a per-sender allowlist of helper
+    methods in the background dispatcher.
+11. Owner review of step 39's capture images and mock data; run
     `yarn playwright install chromium` once per machine, or set
     `PLAYWRIGHT_CHROMIUM_EXECUTABLE`.
-11. Decide the lockfile authority and track it. The ads configuration still
+12. Decide the lockfile authority and track it. The ads configuration still
     carries `supply_register` and `supply_find`, which no code calls since
     `getAdHash` went; drop them with the next configuration change.
