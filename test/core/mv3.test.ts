@@ -15,9 +15,7 @@ import {
 } from "./helpers";
 
 // Chrome stops an idle MV3 service worker and starts it again for the next
-// event. These tests describe what must survive that. Tests marked
-// `it.fails` break on the MV3-unaware core; the PR #188 commit that fixes
-// each one turns it into plain `it`.
+// event. These tests describe what must survive that.
 
 const SEARCH = "https://www.google.com/search?q=hello";
 

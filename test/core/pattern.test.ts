@@ -51,6 +51,25 @@ describe("webRequest filter matching", () => {
   });
 });
 
+describe("webRequest filter matching across requests", () => {
+  // The last parsed URL is reused, so results must not depend on what was
+  // matched before.
+  it("gives the same answer in any order", () => {
+    const fresh = cases.map(([pattern, url]) =>
+      matchesWebRequestFilter(url, "main_frame", { urls: [pattern] }),
+    );
+    for (const order of [[...cases].reverse(), [...cases, ...cases]]) {
+      for (const [pattern, url, matches] of order) {
+        expect(
+          matchesWebRequestFilter(url, "main_frame", { urls: [pattern] }),
+          `${pattern} ${url}`,
+        ).toBe(matches);
+      }
+    }
+    expect(fresh).toEqual(cases.map(([, , matches]) => matches));
+  });
+});
+
 describe("session state", () => {
   it("survives a worker restart", async () => {
     await setSessionValue("swash_test", { tab: 7 });
