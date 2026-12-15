@@ -167,10 +167,12 @@ describe("collection from a page", () => {
   });
 });
 
-describe("delayed queue", { timeout: 30_000 }, () => {
+describe("delayed queue", { timeout: 60_000 }, () => {
   afterEach(() => vi.useRealTimers());
 
   const DELAY = 10_000;
+  // An MV3 core flushes on an alarm; Chrome's shortest period is one minute.
+  const FLUSH = 60_000;
 
   async function queued() {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
@@ -186,11 +188,11 @@ describe("delayed queue", { timeout: 30_000 }, () => {
     await passTime(DELAY - 5_000);
     expect(published).toHaveLength(0);
 
-    await passTime(10_000);
+    await passTime(5_000 + FLUSH);
     expect(published).toHaveLength(1);
     expect(published[0].body.data.query).toBe("hello world");
 
-    await passTime(DELAY * 2);
+    await passTime(FLUSH * 3);
     expect(published).toHaveLength(1);
   });
 
@@ -201,7 +203,7 @@ describe("delayed queue", { timeout: 30_000 }, () => {
     await search();
     await call("privacy", "removeMask", "hello");
 
-    await passTime(DELAY + 5_000);
+    await passTime(DELAY + FLUSH);
     expect(published).toHaveLength(1);
     expect(published[0].body.data.query).toBe("***** world");
   });
@@ -210,7 +212,7 @@ describe("delayed queue", { timeout: 30_000 }, () => {
     const { published } = await queued();
     await deactivate();
 
-    await passTime(DELAY * 2);
+    await passTime(DELAY + FLUSH * 2);
     expect(published).toHaveLength(0);
   });
 });

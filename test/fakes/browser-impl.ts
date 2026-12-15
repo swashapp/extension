@@ -247,7 +247,7 @@ export const tabs = {
       status: "complete",
       windowId: 1,
     };
-    tabStore.set(tab.id, tab);
+    storeTab(tab);
     return copy(tab);
   },
   async get(tabId: number) {
@@ -278,13 +278,20 @@ export function putTab(tab: {
   pendingUrl?: string;
   status?: string;
 }) {
-  tabStore.set(tab.id, {
-    windowId: 1,
-    status: "complete",
-    active: true,
-    ...tab,
-  });
+  storeTab({ windowId: 1, status: "complete", active: true, ...tab });
   nextTabId = Math.max(nextTabId, tab.id + 1);
+}
+
+// A window has one active tab: activating a tab deactivates the others.
+function storeTab(tab: any) {
+  if (tab.active) {
+    for (const other of tabStore.values()) {
+      if (other.id !== tab.id && other.windowId === tab.windowId) {
+        other.active = false;
+      }
+    }
+  }
+  tabStore.set(tab.id, tab);
 }
 
 export const windows = {
