@@ -123,16 +123,26 @@ Before changing the repository:
 The normal non-production baseline is:
 
 ```sh
+yarn test
 yarn build:prod
-yarn eslint "src/**/*.{ts,tsx}"
+yarn eslint "src/**/*.{ts,tsx}" "test/**/*.ts"
 yarn prettier --check <changed files>
 ```
 
 - Use the direct ESLint command above for a non-mutating check. Do not use
   `yarn lint:code` for verification because the package script applies fixes
   and its unquoted glob skips nested files.
-- The repository has no automated tests. Verify changed behavior with a focused
-  check, such as a stubbed UI harness, and report what it could not cover.
+- `yarn test` runs the Vitest suite against in-memory browser fakes
+  ([ADR 0047](docs/adr/0047-vitest-and-browser-fakes.md)). It never loads the
+  extension or calls a service. Add or update tests with every change to
+  `src/core`, and report what the fakes cannot cover.
+- When a change rewrites existing behavior, first commit tests that pin the
+  current behavior. Mark behavior the change fixes with `it.fails` and flip it
+  in the commit that fixes it. No test may go from passing to failing at any
+  commit.
+- Code outside `src/core` has little test coverage yet. Verify it with a
+  focused check, such as a stubbed UI harness, and report what it could not
+  cover.
 - `yarn tsc --noEmit -p .` is a useful focused check, but it fails on existing
   errors. Compare its output with the base branch instead of expecting a pass.
 - Format only changed files by passing their explicit paths to

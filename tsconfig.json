@@ -30,6 +30,6 @@
 
     "allowJs": true
   },
-  "include": ["src"],
+  "include": ["src", "test", "vitest.config.ts"],
   "exclude": ["dev", "dist", "node_modules"]
 }

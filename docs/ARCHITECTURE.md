@@ -143,13 +143,15 @@ The following are not safe read-only verification steps:
 
 ## Tests and verification boundary
 
-The repository has no automated tests and no CI workflow. The safe baseline is a
-production build, non-mutating ESLint over `src/**/*.{ts,tsx}`, and Prettier on
-changed files; see [`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit`
-currently reports existing errors, mostly in third-party type definitions.
+`yarn test` runs Vitest over `test/` with in-memory fakes for the browser APIs,
+`fake-indexeddb` for JsStore, and a network router that refuses unknown URLs
+([ADR 0047](adr/0047-vitest-and-browser-fakes.md)).
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs a frozen-lockfile
+install, the tests, ESLint, Prettier on test files, and the production build.
+The rest of the baseline is in [`AGENTS.md`](../AGENTS.md#verification).
+`tsc --noEmit` currently reports two existing errors, so it is not in CI.
 
-`yarn.lock` is listed in `.gitignore` and is not tracked, so dependency
-installs are not reproducible from the repository. No source file reads
+`yarn.lock` is tracked, so installs are reproducible. No source file reads
 environment variables except `TARGET` in the Vite configuration.
 
 Passing the baseline does not establish message-dispatch safety, content-script
