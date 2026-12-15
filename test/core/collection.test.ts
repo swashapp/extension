@@ -7,6 +7,7 @@ import { restartWorker } from "../fakes/worker";
 import {
   activate,
   call,
+  callFromPage,
   deactivate,
   fakeSwashApi,
   install,
@@ -103,6 +104,66 @@ describe("collection", () => {
     expect(published.map((p) => p.body.header.collector)).toContain(
       "New Bookmark",
     );
+  });
+});
+
+describe("collection from a page", () => {
+  const PAGE = "https://shop.example.com/item";
+
+  /** What the content script sends after a collector fires on `PAGE`. */
+  function pageMessage(text: string) {
+    return {
+      origin: PAGE,
+      header: {
+        id: "msg-1",
+        function: "content",
+        collector: "consoleLog",
+        module: "general_surfing",
+        category: "General",
+        privacyLevel: 0,
+        anonymityLevel: 1,
+        createdAt: Date.now(),
+      },
+      data: {
+        out: { method: "log", arguments: text },
+        schems: [
+          { jpath: "$.arguments", type: "text" },
+          { jpath: "$.method", type: "text" },
+        ],
+      },
+    };
+  }
+
+  it("publishes what a content script collected", async () => {
+    const { published } = await readyToCollect(0);
+    await callFromPage(PAGE, "data", "collect", pageMessage("hello page"));
+    await settle();
+
+    expect(published).toHaveLength(1);
+    expect(published[0].category).toBe("general");
+    expect(published[0].body.data).toEqual({
+      method: "log",
+      arguments: "hello page",
+    });
+    expect(published[0].body).not.toHaveProperty("origin");
+  });
+
+  it("drops what a content script collected on a filtered domain", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addFilter", PAGE);
+    await callFromPage(PAGE, "data", "collect", pageMessage("hello page"));
+    await settle();
+
+    expect(published).toHaveLength(0);
+  });
+
+  it("masks what a content script collected", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addMask", "secret");
+    await callFromPage(PAGE, "data", "collect", pageMessage("my secret"));
+    await settle();
+
+    expect(published[0].body.data.arguments).toBe("my ******");
   });
 });
 

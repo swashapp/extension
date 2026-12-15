@@ -952,6 +952,19 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         pinned because the rewrite narrows it. Verified with 129 tests,
         mutation checks on the domain filter and masks, ESLint, Prettier,
         `tsc` (2 existing errors), `git diff --check`, and `yarn build:prod`.
+  - [x] **T3 — Coverage gaps.** Message sender trust, the 2.x update
+        migration, the configuration refresh timer, volatile cache cleared at
+        browser startup, collection sent by a content script, and stream
+        outages. Nine tests are `it.fails`: the old dispatcher lets any page's
+        content script read the private key, replace the wallet, change
+        filters, turn Swash off, and use the SDK bridge; it answers other
+        extensions and unknown helpers; and a message the stream refuses is
+        lost. PR #188's router and queue commits turn them into plain `it`.
+        Integrated-ad module selection is not pinned: on this code it returns
+        nothing unless ads are paused, which looks inverted and needs an
+        owner decision. Verified with 148 tests over three runs, mutation
+        checks on the refresh timer and the startup clear, ESLint, Prettier,
+        `tsc` (2 existing errors), and `git diff --check`.
 
 ## Current state
 
