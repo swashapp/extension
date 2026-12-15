@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { iconCalls, putTab, storage, tabs, webRequest } from "../fakes/browser";
+import {
+  iconCalls,
+  putTab,
+  runtime,
+  storage,
+  tabs,
+  webRequest,
+} from "../fakes/browser";
 import { json, requests, route } from "../fakes/network";
 import { restartWorker } from "../fakes/worker";
 
@@ -13,6 +20,7 @@ import {
   googleSearch,
   install,
   passTime,
+  queuedRows,
   settle,
 } from "./helpers";
 
@@ -44,6 +52,31 @@ describe("startup", () => {
     vi.spyOn(storage.local, "get").mockRejectedValueOnce(new Error("busy"));
     await call("wallet", "getAddress").catch(() => undefined);
     expect(await call("wallet", "getAddress")).toBe(address);
+  });
+
+  it("sends a delayed row once after a failed start", async () => {
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
+    const api = fakeSwashApi();
+    await install();
+    await activate();
+    await call("preferences", "set", "delay", 10_000);
+    await googleSearch("once");
+    await restartWorker();
+
+    // The start fails after the services have subscribed to the coordinator.
+    vi.spyOn(runtime, "getPlatformInfo").mockRejectedValueOnce(new Error("x"));
+    await call("wallet", "getAddress").catch(() => undefined);
+    await call("wallet", "getAddress");
+
+    await deactivate();
+    vi.setSystemTime(Date.now() + 20_000);
+    await activate();
+    await passTime(1000);
+
+    expect(api.published.map((p) => p.body.data.query)).toEqual(["once"]);
+    expect(await queuedRows()).toHaveLength(0);
   });
 });
 

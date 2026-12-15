@@ -77,34 +77,43 @@ async function initializeRuntime(): Promise<Helpers> {
     wallet,
   };
 
-  const ads = new AdsService(managers);
-  const earn = new EarnService(managers);
-  const payment = new PaymentService(managers);
-  const user = new UserService(managers);
+  // The services subscribe to the shared coordinator. If this start fails,
+  // drop their observers so a retry does not leave two copies listening.
+  const restoreObservers = coordinator.markObservers();
+  let helpers: Helpers;
+  try {
+    const ads = new AdsService(managers);
+    const earn = new EarnService(managers);
+    const payment = new PaymentService(managers);
+    const user = new UserService(managers);
 
-  const backup = new BackupService(managers);
-  const cloud = new CloudService(managers);
-  const restore = new RestoreService(managers);
-  const data = new DataService(managers, user);
-  const page = new PageService(managers, data);
+    const backup = new BackupService(managers);
+    const cloud = new CloudService(managers);
+    const restore = new RestoreService(managers);
+    const data = new DataService(managers, user);
+    const page = new PageService(managers, data);
 
-  configs.setUpdater(user.getAppConfig);
-  await page.init({ syncScripts: false });
-  pageService = page;
-  configManager = configs;
+    configs.setUpdater(user.getAppConfig);
+    await page.init({ syncScripts: false });
+    pageService = page;
+    configManager = configs;
 
-  const helpers = {
-    ...managers,
-    ads,
-    backup,
-    cloud,
-    data,
-    earn,
-    page,
-    payment,
-    restore,
-    user,
-  } as unknown as Helpers;
+    helpers = {
+      ...managers,
+      ads,
+      backup,
+      cloud,
+      data,
+      earn,
+      page,
+      payment,
+      restore,
+      user,
+    } as unknown as Helpers;
+  } catch (error) {
+    restoreObservers();
+    throw error;
+  }
 
   logger.info("Application requirements set up");
   return helpers;

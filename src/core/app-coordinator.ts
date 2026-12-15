@@ -52,6 +52,16 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
     return this.instance;
   }
 
+  /** Returns a function that removes every observer added after this call. */
+  public markObservers(): () => void {
+    const saved = new Map(
+      [...this.observers].map(([key, list]) => [key, [...list]]),
+    );
+    return () => {
+      this.observers = saved;
+    };
+  }
+
   public subscribe<K extends keyof AppStates>(
     key: K,
     callback: CoordinatorCallback<AppStates[K]>,
