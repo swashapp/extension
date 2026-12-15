@@ -967,7 +967,7 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         subdomains; assign singleton `.instance` only after `init()` succeeds;
         guard RPC allowlists with `hasOwnProperty`; skip AJAX boot on non-HTTP
         tabs; serialize flush-alarm transitions with a mutex.
-  - [ ] **Delayed-queue failure policy** (uncommitted). `publish()` returns
+  - [x] **Delayed-queue failure policy** (`f4e24395`). `publish()` returns
         `sent`, `retryable`, or `permanent` and never throws. Only 400, 413,
         and 422 are permanent. A retryable failure or a missing stream stops
         the flush and keeps the row. A flush tries the newest rows first, and
@@ -977,6 +977,16 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         flushes are single-flight. Verified with ESLint, Prettier, `tsc`, and
         a stubbed harness of 9 cases that fails when any of 5 old bugs is put
         back.
+  - [ ] **Detach `webRequest` listeners while Swash is off**
+        ([ADR 0046](adr/0046-detach-webrequest-while-off.md)). Keep the
+        top-level registration, then remove the three `webRequest` listeners
+        when `isActive` is `false`, and add or remove them on every
+        `storage.local` change to the coordinator. `tabs` and `bookmarks`
+        listeners stay. Verified with ESLint, Prettier, `tsc`, and a stubbed
+        listener harness (off at start, toggles, stale startup read, repeated
+        registration) that fails when the race guard or the detach is
+        removed. Still to verify in a browser: the worker stays stopped while
+        browsing with Swash off.
 
 - [ ] **47. Automated tests for the background core** (2026-12-15, owner
       request, [ADR 0047](adr/0047-vitest-and-browser-fakes.md)). Two
