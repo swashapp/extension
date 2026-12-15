@@ -942,10 +942,16 @@ accounts, production services, or the onboarding and upgrade flows end to end.
         packages and lacked `playwright`), so CI can install with a frozen
         lockfile. Verified with 13 fake self-tests, ESLint, Prettier, `tsc`
         (2 existing errors), `git diff --check`, and `yarn build:prod`.
-  - [ ] **T2 — Current behavior pinned.** Tests for today's background
+  - [x] **T2 — Current behavior pinned.** Tests for today's background
         behavior that the MV3 rewrite must keep: storage keys, wallet key
         persistence, install and update flows, message dispatch for every UI
         call, privacy filters and masks, collection, and the delayed queue.
+        Also the toolbar icon, the new-tab redirect, collector content-script
+        registration, and collection after a worker restart. A fake Swash
+        API serves collection; the SDK script's `<all_urls>` match is not
+        pinned because the rewrite narrows it. Verified with 129 tests,
+        mutation checks on the domain filter and masks, ESLint, Prettier,
+        `tsc` (2 existing errors), `git diff --check`, and `yarn build:prod`.
 
 ## Current state
 
@@ -1068,8 +1074,8 @@ links match the five sections.
 
 ## Next steps
 
-1. Step 47: finish T1 and T2, then replay PR #188 on them with its MV3
-   scenario tests as the first commit, keeping every commit green.
+1. Step 47: replay PR #188 on T1 and T2 with its MV3 scenario tests as
+   the first commit, keeping every commit green.
 2. Step 45: owner review, then a check in a loaded extension that Wallet
    shows no ad beside a latest withdrawal.
 3. Step 44: owner review of the popup ban line and the new tab's banned

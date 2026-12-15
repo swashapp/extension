@@ -1,0 +1,155 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { bookmarks, putTab, webRequest } from "../fakes/browser";
+import { restartWorker } from "../fakes/worker";
+
+import {
+  activate,
+  call,
+  deactivate,
+  fakeSwashApi,
+  install,
+  passTime,
+  settle,
+} from "./helpers";
+
+const SEARCH = "https://www.google.com/search?q=hello+world";
+
+/** Fires the request Chrome reports when the user runs a Google search. */
+async function search(url = SEARCH) {
+  putTab({ id: 7, url });
+  await webRequest.onBeforeRequest.dispatch({
+    url,
+    method: "GET",
+    type: "main_frame",
+    tabId: 7,
+    requestId: "1",
+    timeStamp: Date.now(),
+  });
+  await settle(50);
+}
+
+async function readyToCollect(delay: number) {
+  const api = fakeSwashApi();
+  await install();
+  await activate();
+  await call("preferences", "set", "delay", delay);
+  return api;
+}
+
+describe("collection", () => {
+  it("publishes a Google search to the search stream when delay is 0", async () => {
+    const { published } = await readyToCollect(0);
+    await search();
+
+    expect(published).toHaveLength(1);
+    expect(published[0].category).toBe("search");
+    const { header, data, identity } = published[0].body;
+    expect(header).toMatchObject({
+      collector: "googleQuery",
+      module: "search_google",
+      version: "3.2.0",
+    });
+    expect(data).toMatchObject({ query: "hello world", category: "web" });
+    expect(identity.publisherId).toBe(await call("wallet", "getAddress"));
+    expect(published[0].body).not.toHaveProperty("origin");
+  });
+
+  it("collects nothing while Swash is off", async () => {
+    const { published } = await readyToCollect(0);
+    await deactivate();
+    await search();
+
+    expect(published).toHaveLength(0);
+  });
+
+  it("collects nothing from a filtered domain", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addFilter", "https://www.google.com/");
+    await search();
+
+    expect(published).toHaveLength(0);
+  });
+
+  it("masks a protected word before it leaves the browser", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addMask", "hello");
+    await search();
+
+    expect(published).toHaveLength(1);
+    expect(published[0].body.data.query).toBe("***** world");
+  });
+
+  it("collects again after a worker restart", async () => {
+    const { published } = await readyToCollect(0);
+    await restartWorker();
+    await call("coordinator", "get", "isActive");
+    await settle();
+    await search();
+
+    expect(published).toHaveLength(1);
+  });
+
+  it("collects a new bookmark", async () => {
+    const { published } = await readyToCollect(0);
+    await bookmarks.onCreated.dispatch("b1", {
+      id: "b1",
+      title: "Example",
+      url: "https://example.com/",
+    });
+    await settle(50);
+
+    expect(published.map((p) => p.body.header.collector)).toContain(
+      "New Bookmark",
+    );
+  });
+});
+
+describe("delayed queue", { timeout: 30_000 }, () => {
+  afterEach(() => vi.useRealTimers());
+
+  const DELAY = 10_000;
+
+  async function queued() {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const api = await readyToCollect(DELAY);
+    await search();
+    return api;
+  }
+
+  it("holds a message until the delay passes, then sends it once", async () => {
+    const { published } = await queued();
+    expect(published).toHaveLength(0);
+
+    await passTime(DELAY - 5_000);
+    expect(published).toHaveLength(0);
+
+    await passTime(10_000);
+    expect(published).toHaveLength(1);
+    expect(published[0].body.data.query).toBe("hello world");
+
+    await passTime(DELAY * 2);
+    expect(published).toHaveLength(1);
+  });
+
+  it("masks queued messages before they are stored", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const { published } = await readyToCollect(DELAY);
+    await call("privacy", "addMask", "hello");
+    await search();
+    await call("privacy", "removeMask", "hello");
+
+    await passTime(DELAY + 5_000);
+    expect(published).toHaveLength(1);
+    expect(published[0].body.data.query).toBe("***** world");
+  });
+
+  it("does not send queued messages while Swash is off", async () => {
+    const { published } = await queued();
+    await deactivate();
+
+    await passTime(DELAY * 2);
+    expect(published).toHaveLength(0);
+  });
+});

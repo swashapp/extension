@@ -15,6 +15,16 @@ const scope = globalThis as {
 scope.self ??= globalThis;
 scope.ServiceWorkerGlobalScope ??= class ServiceWorkerGlobalScope {};
 
+// A core loaded by an earlier test keeps its intervals after the modules are
+// reset. Track real intervals so each test ends them and starts clean.
+const intervals = new Set<ReturnType<typeof setInterval>>();
+const realSetInterval = globalThis.setInterval;
+globalThis.setInterval = ((...args: Parameters<typeof setInterval>) => {
+  const id = realSetInterval(...args);
+  intervals.add(id);
+  return id;
+}) as typeof setInterval;
+
 beforeEach(() => {
   resetBrowser();
   resetNetwork();
@@ -31,4 +41,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  for (const id of intervals) clearInterval(id);
+  intervals.clear();
 });
