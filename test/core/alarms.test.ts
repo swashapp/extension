@@ -27,4 +27,15 @@ describe("alarms", () => {
     await deactivate();
     expect(await alarms.get(FLUSH)).toBeUndefined();
   });
+
+  it("clear a flush alarm that fires while Swash is off", async () => {
+    await install();
+    await activate();
+    await deactivate();
+    await alarms.create(FLUSH, { periodInMinutes: 1 });
+
+    await alarms.onAlarm.dispatch(await alarms.get(FLUSH));
+    await settle();
+    expect(await alarms.get(FLUSH)).toBeUndefined();
+  });
 });

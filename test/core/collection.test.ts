@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { bookmarks, putTab, webRequest } from "../fakes/browser";
+import { alarms, bookmarks, putTab, webRequest } from "../fakes/browser";
 import { restartWorker } from "../fakes/worker";
 
 import {
@@ -12,6 +12,7 @@ import {
   fakeSwashApi,
   install,
   passTime,
+  queuedRows,
   settle,
 } from "./helpers";
 
@@ -164,6 +165,21 @@ describe("collection from a page", () => {
     await settle();
 
     expect(published[0].body.data.arguments).toBe("my ******");
+  });
+
+  it("drops what a page sends while Swash is off", async () => {
+    const { published } = await readyToCollect(10_000);
+    await deactivate();
+    // A content script injected before Swash was turned off still runs.
+    await callFromPage(PAGE, "data", "collect", pageMessage("late"));
+    await settle();
+
+    expect(await queuedRows()).toHaveLength(0);
+    expect(await alarms.get("swash:flush-delayed-queue")).toBeUndefined();
+
+    await activate();
+    await settle();
+    expect(published).toHaveLength(0);
   });
 });
 

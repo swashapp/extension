@@ -90,6 +90,11 @@ export class DataService {
 
   public async collect(collected: CollectedMessage): Promise<void> {
     this.logger.debug("Collecting message");
+    // Content scripts injected before Swash was turned off still send.
+    if (!this.managers.coordinator.get("isActive")) {
+      this.logger.info("Message dropped while Swash is off");
+      return;
+    }
     if (!collected.origin) collected.origin = "undetermined";
     if (match(collected.origin, this.managers.privacy.get("filters"))) {
       this.logger.info("Message filtered due to privacy rules");
