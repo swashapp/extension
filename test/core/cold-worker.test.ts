@@ -164,7 +164,9 @@ describe("webRequest listeners", () => {
 
 describe("timers after a restart", { timeout: 60_000 }, () => {
   it("still refreshes the configuration", async () => {
-    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    vi.useFakeTimers({
+      toFake: ["Date", "setTimeout", "setInterval", "clearInterval"],
+    });
     fakeSwashApi();
     route("/user/v3/public/app/config", () =>
       json({ status: "success", data: {} }),
