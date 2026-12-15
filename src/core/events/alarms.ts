@@ -75,7 +75,11 @@ async function onAlarm(alarm: Alarms.Alarm): Promise<void> {
         break;
       }
       case ALARM_NAMES.FLUSH_DELAYED_QUEUE: {
-        if (!(await isExtensionActive())) return;
+        if (!(await isExtensionActive())) {
+          // Swash is off: stop waking the worker every minute.
+          await ensureFlushAlarm(false);
+          return;
+        }
         const helpers = await getHelpers();
         await helpers.data.sendDelayed();
         break;
