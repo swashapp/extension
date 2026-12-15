@@ -67,3 +67,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0045](0045-ephemeral-mv3-core.md)                           | Accepted   | Redesign background core for ephemeral MV3 service workers          |
 | [0046](0046-detach-webrequest-while-off.md)                  | Accepted   | Detach webRequest listeners while Swash is off                      |
 | [0047](0047-vitest-and-browser-fakes.md)                     | Accepted   | Test the background core with Vitest and browser fakes              |
+| [0048](0048-every-change-comes-with-tests.md)                | Accepted   | Every change comes with tests                                       |

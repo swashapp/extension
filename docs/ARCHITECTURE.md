@@ -161,11 +161,20 @@ The following are not safe read-only verification steps:
 
 `yarn test` runs Vitest over `test/` with in-memory fakes for the browser APIs,
 `fake-indexeddb` for JsStore, and a network router that refuses unknown URLs
-([ADR 0047](adr/0047-vitest-and-browser-fakes.md)).
-[`.github/workflows/test.yaml`](../.github/workflows/test.yaml) runs a frozen-lockfile
-install, the tests, ESLint, Prettier on test files, and the production build.
-The rest of the baseline is in [`AGENTS.md`](../AGENTS.md#verification).
-`tsc --noEmit` currently reports two existing errors, so it is not in CI.
+([ADR 0047](adr/0047-vitest-and-browser-fakes.md)). The suites under
+[`test/core`](../test/core) cover install, update and 2.x migration, worker
+restarts, message dispatch and sender trust, collection, privacy filters and
+masks, the delayed queue and its failure policy, alarms, the toolbar icon, the
+new tab, content scripts, URL pattern matching, and session state.
+[`test/fakes`](../test/fakes) holds the fakes and their own tests.
+[`.github/workflows/test.yaml`](../.github/workflows/test.yaml) runs a
+frozen-lockfile install, the tests, ESLint, Prettier on test files, and the
+production build for pull requests into `main` and pushes to `main`. Every
+behavior change comes with tests
+([ADR 0048](adr/0048-every-change-comes-with-tests.md)); the pull request
+template asks for them. The rest of the baseline is in
+[`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit` currently reports two
+existing errors, so it is not in CI.
 
 `yarn.lock` is tracked, so installs are reproducible. No source file reads
 environment variables except `TARGET` in the Vite configuration.
