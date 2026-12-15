@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { putTab, runtime, webRequest } from "../fakes/browser";
+import { InitialConfiguration } from "@/core/data/initial-configuration";
+
+import { putTab, runtime, storage, webRequest } from "../fakes/browser";
 import { json, requests, route } from "../fakes/network";
 import { restartWorker } from "../fakes/worker";
 
@@ -48,6 +50,25 @@ describe("configuration refresh", { timeout: 60_000 }, () => {
 
     await passTime(5 * 60_000 + 1_000);
     expect(calls("/user/v3/public/app/config")).toBeGreaterThan(before);
+  });
+
+  it("applies a configuration that arrived during onboarding later", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    fakeSwashApi();
+    const config = structuredClone(InitialConfiguration);
+    config.version = "9";
+    route("/user/v3/public/app/config", () =>
+      json({ status: "success", data: { config, version: "10" } }),
+    );
+    await install();
+    // The core refuses config changes until onboarding ends.
+    await passTime(5 * 60_000 + 1_000);
+    await finishOnboarding();
+    await passTime(5 * 60_000 + 1_000);
+
+    const stored = await storage.local.get("configuration");
+    expect(stored.configuration.version).toBe("9");
+    expect(stored.configuration.update.last_revision).toBe("10");
   });
 });
 
