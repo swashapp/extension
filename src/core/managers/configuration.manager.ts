@@ -61,18 +61,21 @@ export class ConfigurationManager extends BaseStorageManager<ConfigurationStorag
         return;
       }
 
-      if (BigInt(data.version) > BigInt(update.last_revision)) {
-        update.last_revision = `${data.version}`;
-        await this.set("update", update);
-        this.logger.debug("Stored updated last_revision");
-      } else {
+      if (BigInt(data.version) <= BigInt(update.last_revision)) {
         this.logger.warn(
           `New revision ${data.version} is not greater than last_revision ${update.last_revision}`,
         );
         return;
       }
 
+      // Store the revision only once the config is applied, so a failed
+      // update is fetched again on the next check.
       await this.update(data.config);
+      await this.set("update", {
+        ...this.get("update"),
+        last_revision: `${data.version}`,
+      });
+      this.logger.debug("Stored updated last_revision");
     } catch (error) {
       this.logger.error("Configuration update failed", error);
     }
