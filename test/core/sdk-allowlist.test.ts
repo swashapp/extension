@@ -11,7 +11,7 @@ const message = (obj: string, func: string, ...params: unknown[]) =>
   ({ obj, func, params }) as HelperMessage;
 
 describe("SDK allowlist", () => {
-  it.each([
+  it.each<[string, string, string?]>([
     ["cache", "get", "location"],
     ["cache", "getData", "location"],
     ["coordinator", "get", "isActive"],

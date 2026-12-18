@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AdsApi } from "@/core/data/apis/ads.api";
 import { AcceptedAuth } from "@/enums/api.enum";
 import { OfferStatus } from "@/enums/history.enum";
-import { TimeBasedCache } from "@/types/storage/cache.type";
+import { CacheStorage, TimeBasedCache } from "@/types/storage/cache.type";
 
 import { runtime } from "../fakes/browser";
 import { json, requests, route } from "../fakes/network";
@@ -58,7 +58,7 @@ describe("earn service", () => {
     await expect(app.earn.getOffers()).resolves.toEqual([{ id: "offer-1" }]);
     expect(auth).toHaveLength(1);
     expect(tokenKey(auth[0])).toBe(
-      app.wallet.getSigner().signingKey.compressedPublicKey,
+      (await app.wallet.getSigner()).signingKey.compressedPublicKey,
     );
   });
 
@@ -405,7 +405,8 @@ describe("cache", () => {
     await app.cache.setData("synthetic-kept", "kept", { ttl: 60_000 });
     await runtime.onStartup.dispatch();
     await settle();
-    const data = app.cache.get("data");
+    // The async helper type drops the key of `get`, so name the entry type.
+    const data = (await app.cache.get("data")) as CacheStorage["data"];
     expect(data["synthetic-volatile"]).toBeUndefined();
     expect(data["synthetic-kept"].value).toBe("kept");
   });

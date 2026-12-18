@@ -50,7 +50,7 @@ export class AdsService {
   private async findZone(
     width: number,
     height: number,
-  ): Promise<{ id: string; uuid?: string } | undefined> {
+  ): Promise<{ id: string; uuid?: string }> {
     this.logger.debug("Registering to ad server");
 
     if (this.service.use_ad_server) {
