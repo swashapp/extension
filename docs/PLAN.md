@@ -1,5 +1,24 @@
 # Active Project Plan
 
+## Sync GitHub Actions across Swash repositories, 2026-12-18
+
+- **Outcome:** every workflow uses the same latest major action versions as the
+  other Swash repositories and supersedes the open Dependabot `github_actions`
+  pull requests.
+- **Deliverables:**
+  - [x] **Bumps:** `actions/checkout` v4 to v7; `actions/setup-node` v4 to v7.
+- **Current state:** committed on `feat/dashboard-redesign` and pushed to pull
+  request #190. The workflow YAML parses and the diff changes only action pins.
+- **Delivery:** the owner authorized a one-time commit, push, and pull request
+  for this change on 2026-12-18; repository rules stay unchanged.
+- **Future direction:** apply later Dependabot action bumps to every Swash
+  repository together so the pins stay identical.
+- **Consequences:** the actions run on Node.js 24, which GitHub-hosted runners
+  support. The workflows run only on GitHub, so pull request checks and the next
+  deploy or release run are the real verification.
+- **Next steps:** commit, open a pull request, and confirm its checks and the
+  next deploy or release run pass.
+
 ## Fix the bugs pinned by failing tests
 
 - **Outcome:** Every product bug pinned by the 69 failing tests is fixed at its root cause, and each pinning test passes without a weaker expectation.
