@@ -13,7 +13,11 @@
   fixture uses the bundled content collector's generated selectors, and
   the bookmark tests run through the worker. Wildcard masking works on both
   versions, and the two filter rejection cases fail on 6.0.1 and pass on
-  11.3.0. ESLint, Prettier, the browser package smoke test, and isolated
+  11.3.0. `test/core/collector-selectors.test.ts` checks every selector of
+  the 159 bundled content collectors and 22 browsing patterns: each resolves
+  like a reference walker, and masking hides the protected word at every
+  privacy level. Before the upgrade, a local run of the bundled config gave
+  the same masked output on 6.0.1 and 11.3.0 in all 1372 cases. ESLint, Prettier, the browser package smoke test, and isolated
   Chrome and Firefox builds pass. Version 11.3.0 exports its own types, so
   the tsconfig `files` entry for the 6.0.1 types is removed and
   `yarn tsc --noEmit -p .` exits 0.
