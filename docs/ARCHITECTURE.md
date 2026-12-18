@@ -109,7 +109,10 @@ content scripts. The `webRequest` listeners in
 registered at top level and removed while Swash is off
 ([ADR 0046](adr/0046-detach-webrequest-while-off.md)). The data service
 applies the privacy manager's masks and domain filters, then sends each
-message to its configured stream endpoint either at once or through a delayed queue. The delay is a user preference; updates from versions
+message to its configured stream endpoint either at once or through a delayed queue.
+Privacy masking resolves JSONPath selectors to JSON Pointers with script
+evaluation disabled ([ADR 0052](adr/0052-disable-jsonpath-script-evaluation.md)).
+The delay is a user preference; updates from versions
 below 3.1.5 cap it at one hour.
 
 ## Storage
@@ -193,8 +196,8 @@ production build for pull requests into `main` and pushes to `main`. Every
 behavior change comes with tests
 ([ADR 0048](adr/0048-every-change-comes-with-tests.md)); the pull request
 template asks for them. The rest of the baseline is in
-[`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit` currently reports two
-existing errors, so it is not in CI.
+[`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit` exits 0 but is not in CI
+yet.
 
 `yarn.lock` is tracked, so installs are reproducible. No source file reads
 environment variables except `TARGET` in the Vite configuration.

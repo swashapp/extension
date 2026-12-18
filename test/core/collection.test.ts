@@ -93,18 +93,39 @@ describe("collection", () => {
     expect(published).toHaveLength(1);
   });
 
-  it("collects a new bookmark", async () => {
+  it("masks a new bookmark with an encoded URL and no parent ID", async () => {
     const { published } = await readyToCollect(0);
+    await call("privacy", "addMask", "café");
     await bookmarks.onCreated.dispatch("b1", {
       id: "b1",
-      title: "Example",
-      url: "https://example.com/",
+      title: "Café picks",
+      url: "https://example.test/caf%C3%A9?q=caf%C3%A9",
+      dateAdded: 0,
     });
     await settle(50);
 
-    expect(published.map((p) => p.body.header.collector)).toContain(
-      "New Bookmark",
-    );
+    expect(published).toHaveLength(1);
+    expect(published[0].body.header.collector).toBe("New Bookmark");
+    expect(published[0].body.data).toEqual({
+      bookmark: {
+        id: "b1",
+        title: "**** picks",
+        url: "https://example.test/****?q=****",
+        dateAdded: 0,
+      },
+    });
+  });
+
+  it("filters out a new bookmark folder without a web URL", async () => {
+    const { attempts } = await readyToCollect(0);
+    await bookmarks.onCreated.dispatch("folder", {
+      id: "folder",
+      title: "Café picks",
+    });
+    await settle(50);
+
+    expect(attempts).toHaveLength(0);
+    expect(await queuedRows()).toHaveLength(0);
   });
 });
 
@@ -176,6 +197,53 @@ describe("collection from a page", () => {
 
     expect(published[0].body.data.arguments).toBe("my ******");
   });
+
+  it("masks nested collection fields and skips missing matches", async () => {
+    const { published } = await readyToCollect(0);
+    await call("privacy", "addMask", "sample");
+    const message = {
+      ...pageMessage("unused"),
+      data: {
+        out: {
+          items: [{ title: "sample one" }, { title: "sample two" }, { id: 3 }],
+          metadata: { title: "sample list", category: "sample" },
+        },
+        schems: [
+          { jpath: "$.items[*].title", type: "text" },
+          { jpath: "$.metadata.title", type: "text" },
+          { jpath: "$.missing.title", type: "text" },
+        ],
+      },
+    };
+
+    await callFromPage(PAGE, "data", "collect", message);
+
+    expect(published).toHaveLength(1);
+    expect(published[0].body.data).toEqual({
+      items: [{ title: "****** one" }, { title: "****** two" }, { id: 3 }],
+      metadata: { title: "****** list", category: "sample" },
+    });
+  });
+
+  it.each([0, 10_000])(
+    "rejects a JSONPath filter before sending or queueing (delay %i)",
+    async (delay) => {
+      const { published } = await readyToCollect(delay);
+      const message = {
+        ...pageMessage("unused"),
+        data: {
+          out: { items: [{ title: "sample", selected: true }] },
+          schems: [{ jpath: "$.items[?(@.selected)].title", type: "text" }],
+        },
+      };
+
+      await expect(
+        callFromPage(PAGE, "data", "collect", message),
+      ).rejects.toThrow(/prevented in JSONPath expression/);
+      expect(published).toHaveLength(0);
+      expect(await queuedRows()).toHaveLength(0);
+    },
+  );
 
   it("removes query values from URLs at privacy level 1", async () => {
     const { published } = await readyToCollect(0);

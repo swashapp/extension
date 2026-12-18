@@ -3,19 +3,15 @@ import { describe, expect, it } from "vitest";
 
 import { GoogleModule } from "@/core/data/modules/search/google.module";
 import { AmazonModule } from "@/core/data/modules/shopping/amazon.module";
+import { CollectedMessage, MessageIdentity } from "@/types/message.type";
+import { enforcePolicy } from "@/utils/privacy.util";
 
 import { calls, pageFor, PageOptions } from "../harness";
 
 type Message = {
   obj: string;
   func: string;
-  params: [
-    {
-      origin: string;
-      header: { collector: string; module: string; function: string };
-      data: { out: Record<string, unknown> };
-    },
-  ];
+  params: [CollectedMessage];
 };
 type Item = { name: string };
 
@@ -107,7 +103,7 @@ describe("content script on a search results page", () => {
     expect(message.data.out).toEqual({
       searchResult: [
         {
-          link: "https://one.example.test/",
+          link: "https://one.example.test/caf%C3%A9?q=caf%C3%A9&sort=recent",
           title: "First result",
           description: "First description",
           rank: 1,
@@ -115,7 +111,6 @@ describe("content script on a search results page", () => {
         {
           link: "https://two.example.test/",
           title: "Second result",
-          description: "Second description",
           rank: 2,
         },
       ],
@@ -124,6 +119,57 @@ describe("content script on a search results page", () => {
       category: "All",
     });
   });
+
+  it.each([
+    {
+      level: 0,
+      title: "***** result",
+      description: "***** description",
+      link: "https://one.example.test/****?q=****&sort=recent",
+      query: "********* query",
+    },
+    {
+      level: 1,
+      title: " result",
+      description: " description",
+      link: "https://one.example.test/****?q=&sort=",
+      query: " query",
+    },
+  ])(
+    "masks the collected search results at privacy level $level",
+    async ({ level, title, description, link, query }) => {
+      const page = await open("google.html", [
+        inMemory(
+          "google",
+          "search",
+          [shipped(GoogleModule, "googleSearchResult")],
+          {
+            privacy_level: level,
+            anonymity_level: GoogleModule.anonymity_level,
+          },
+        ),
+      ]);
+      const message = await oneCollect(page);
+      const masked = enforcePolicy(
+        { ...message, identity: {} as MessageIdentity },
+        ["first", "café", "synthetic"],
+      );
+
+      expect(masked.data).toEqual({
+        searchResult: [
+          { link, title, description, rank: 1 },
+          {
+            link: "https://two.example.test/",
+            title: "Second result",
+            rank: 2,
+          },
+        ],
+        query,
+        pageNumber: "2",
+        category: "All",
+      });
+    },
+  );
 
   it("asks the worker for the page's modules once, with the page address", async () => {
     const page = await open("google.html", []);

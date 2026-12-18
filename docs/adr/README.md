@@ -71,3 +71,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0049](0049-isolated-ui-interaction-tests.md)                | Accepted   | Run UI interaction tests in a throwaway harness                     |
 | [0050](0050-site-exclusion-covers-www.md)                    | Accepted   | Site exclusion covers the www subdomain only                        |
 | [0051](0051-sign-company-as-text.md)                         | Accepted   | Sign the gift-card company as text                                  |
+| [0052](0052-disable-jsonpath-script-evaluation.md)           | Accepted   | Disable script evaluation in collection JSONPath                    |

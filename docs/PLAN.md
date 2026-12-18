@@ -1,5 +1,31 @@
 # Active Project Plan
 
+## Upgrade JSONPath for collection privacy
+
+- **Outcome:** Upgrade `jsonpath-plus` while preserving privacy masking for
+  built-in collection rules.
+- **Deliverables:** Pin version 11.3.0 and its lockfile, disable script
+  evaluation, and test masking and rejection through the background worker.
+  Check data from the bundled Google search and bookmark collectors for
+  optional fields, encoded URL values, and nested masking.
+- **Current state:** Version 11.3.0 is installed from the frozen lockfile.
+  All 998 Vitest tests and 196 isolated Chromium tests pass. The Google
+  fixture uses the bundled content collector's generated selectors, and
+  the bookmark tests run through the worker. Wildcard masking works on both
+  versions, and the two filter rejection cases fail on 6.0.1 and pass on
+  11.3.0. ESLint, Prettier, the browser package smoke test, and isolated
+  Chrome and Firefox builds pass. Version 11.3.0 exports its own types, so
+  the tsconfig `files` entry for the 6.0.1 types is removed and
+  `yarn tsc --noEmit -p .` exits 0.
+- **Future direction:** Keep collection selectors compatible with
+  [ADR 0052](adr/0052-disable-jsonpath-script-evaluation.md).
+- **Consequences:** Rules that require script evaluation fail before their
+  messages are queued or sent. Production configuration is outside this check.
+- **Next steps:** At release review, check deployed configuration for
+  selectors that require script evaluation and verify collection with an
+  isolated browser profile. Build-time schema validation was skipped because
+  SchemaStore was unreachable.
+
 ## Clear the type-check errors before TypeScript 7, 2026-12-18
 
 - **Outcome:** `tsc -p tsconfig.json --noEmit` exits 0 under TypeScript 6.0.3
@@ -14,8 +40,8 @@
 - **Current state:** done on `chore/typescript-7`. The nine errors were all
   pre-existing and identical under both compilers. Types only: no runtime
   behavior changes, so no new tests (ADR 0048).
-- **Future direction:** upgrade `jsonpath-plus` to a release whose `exports`
-  carry types, then remove the tsconfig `files` entry.
+- **Future direction:** done by the `jsonpath-plus` 11.3.0 upgrade, which
+  removed the tsconfig `files` entry.
 - **Consequences:** `yarn tsc --noEmit -p .` becomes a pass or fail check, not
   a base comparison.
 - **Next steps:** review and commit; then upgrade TypeScript to 7 and keep the

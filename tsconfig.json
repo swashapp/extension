@@ -30,8 +30,6 @@
 
     "allowJs": true
   },
-  // jsonpath-plus 6 ships types its package "exports" hide; load them directly.
-  "files": ["node_modules/jsonpath-plus/src/jsonpath.d.ts"],
   "include": ["src", "test", "vitest.config.ts"],
   "exclude": ["dev", "dist", "node_modules"]
 }

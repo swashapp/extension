@@ -15,11 +15,12 @@ export function enforcePolicy(message: Message, masks: MaskStorage[]): Message {
   const schems = message.data.schems;
 
   for (const schem of schems) {
-    const jPointers: string[] = JSONPath({
+    const jPointers = JSONPath({
       path: schem.jpath,
       resultType: "pointer",
       json: message.data.out,
-    });
+      eval: false,
+    }) as string[] | undefined;
 
     if (jPointers && jPointers.length > 0) {
       for (const jp of jPointers) {
