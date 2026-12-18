@@ -15,6 +15,7 @@ import {
   deactivate,
   fakeSwashApi,
   install,
+  Published,
   settle,
 } from "./helpers";
 
@@ -62,7 +63,7 @@ async function completed(url: string, tabId = 7, type = "xmlhttprequest") {
   await settle(50);
 }
 
-function ajaxMessages(published: { body: any }[]) {
+function ajaxMessages(published: Published[]) {
   return published.filter((p) => p.body.header.collector === COLLECTOR);
 }
 

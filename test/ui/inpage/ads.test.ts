@@ -8,7 +8,7 @@ import { calls, pageFor, PageOptions } from "../harness";
 type Message = { obj: string; func: string; params: unknown[] };
 
 const AD_VIEW = "https://swashapp.io/user/ads/view";
-const SHIPPED = SurfingModule.ads!.desktop[0];
+const SHIPPED = SurfingModule.ads!.desktop![0];
 
 function sticky(position: Record<string, number>, width = 240, height = 400) {
   return {

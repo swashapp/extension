@@ -1,5 +1,26 @@
 # Active Project Plan
 
+## Clear the type-check errors before TypeScript 7, 2026-12-18
+
+- **Outcome:** `tsc -p tsconfig.json --noEmit` exits 0 under TypeScript 6.0.3
+  and 7.1.2, so the TypeScript 7 upgrade starts from a clean type check.
+- **Deliverables:**
+  - [x] **Types:** load the `jsonpath-plus` 6 types that its package
+        `exports` hide, through tsconfig `files`; drop the `undefined` that
+        `AdsService.findZone` never returns, which fixes `DisplayAds`.
+  - [x] **Tests:** type the ajax `published` list, the dispatcher spies, the
+        SDK allowlist table and the shipped surfing ad; await the async helper
+        results in the earn and cache tests.
+- **Current state:** done on `chore/typescript-7`. The nine errors were all
+  pre-existing and identical under both compilers. Types only: no runtime
+  behavior changes, so no new tests (ADR 0048).
+- **Future direction:** upgrade `jsonpath-plus` to a release whose `exports`
+  carry types, then remove the tsconfig `files` entry.
+- **Consequences:** `yarn tsc --noEmit -p .` becomes a pass or fail check, not
+  a base comparison.
+- **Next steps:** review and commit; then upgrade TypeScript to 7 and keep the
+  type check at zero errors.
+
 ## Sync GitHub Actions across Swash repositories, 2026-12-18
 
 - **Outcome:** every workflow uses the same latest major action versions as the

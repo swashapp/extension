@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, MockInstance, vi } from "vitest";
 
 import { ModuleHandler } from "@/enums/handler.enum";
 
@@ -43,7 +43,7 @@ const REPLY = "reached-the-handler";
 async function stubAll(entries: string[]) {
   const { getHelpers } = await import("@/core/runtime");
   const helpers = (await getHelpers()) as unknown as Record<string, any>;
-  const spies = new Map<string, ReturnType<typeof vi.fn>>();
+  const spies = new Map<string, MockInstance>();
   for (const entry of entries) {
     const [obj, func] = entry.split(".");
     spies.set(entry, vi.spyOn(helpers[obj], func).mockResolvedValue(REPLY));
