@@ -1,0 +1,29 @@
+.body {
+  width: min(32rem, calc(100vw - 6rem));
+}
+
+/* Wide enough for a 65-character line, so its text fills the width. */
+.body.wide {
+  width: min(42rem, calc(100vw - 6rem));
+}
+
+.body p {
+  max-width: 65ch;
+}
+
+.body.wide p {
+  max-width: none;
+}
+
+.footer {
+  justify-content: flex-end;
+}
+
+/* Responsive */
+
+@media only screen and (max-width: 47.99rem) {
+  .body,
+  .body.wide {
+    width: auto;
+  }
+}

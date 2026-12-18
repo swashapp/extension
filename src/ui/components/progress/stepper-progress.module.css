@@ -1,29 +1,168 @@
-.pending rect {
-  stroke: var(--color-soft-yellow);
+/* Status colours keep 3:1 against the card in both themes (ADR 0003). */
+.steps {
+  --step-done: var(--color-success-strong);
+  --step-done-ink: var(--color-white);
+  --step-pending: var(--color-layer);
+  --step-error: var(--color-danger-strong);
+  --step-error-ink: var(--color-white);
+
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.pending circle {
-  fill: var(--color-soft-yellow);
+:global([data-theme="dark"]) .steps {
+  --step-done: var(--color-mint);
+  --step-done-ink: var(--color-mint-ink);
+  --step-error: var(--color-danger-ink);
+  --step-error-ink: var(--color-danger-ink-strong);
 }
 
-.error rect {
-  stroke: var(--color-red);
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
 }
 
-.error circle {
-  fill: var(--color-red);
+/* The line from the previous marker's centre to this one's, under both. */
+.step + .step::before {
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  left: -50%;
+  height: 2px;
+  background: var(--color-control-line);
+  content: "";
 }
 
-.success rect {
-  stroke: var(--color-green);
+.step.done::before,
+.step.pending::before,
+.step.error::before {
+  background: var(--step-done);
 }
 
-.success circle {
-  fill: var(--color-green);
+.marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-control-line);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-sizing: border-box;
 }
 
-/* Dark theme */
+.marker svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
-[data-theme="dark"] .text {
-  color: var(--color-light-grey);
+.done .marker {
+  border-color: var(--step-done);
+  background: var(--step-done);
+  color: var(--step-done-ink);
+}
+
+.pending .marker {
+  border-color: var(--color-ink);
+  background: var(--step-pending);
+}
+
+/* A running step pulses gently: an outline ring that grows and fades. Scale and
+   opacity run on the compositor, unlike an animated box shadow, which
+   repainted every frame. */
+.pending .marker::after {
+  position: absolute;
+  inset: -2px;
+  border: 3px solid var(--color-control-line);
+  border-radius: 50%;
+  animation: pulse 1.8s var(--ease-standard) infinite;
+  content: "";
+}
+
+.error .marker {
+  border-color: var(--step-error);
+  background: var(--step-error);
+  color: var(--step-error-ink);
+}
+
+@keyframes pulse {
+  /* Starts just outside the marker's outline, then grows and fades. */
+  from {
+    opacity: 0.9;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.text {
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--color-ink);
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+[aria-current="step"] .text {
+  font-weight: 600;
+}
+
+/* The stepper responds to its own width: smaller names in a narrow card,
+   and a vertical list when four names cannot share a row. */
+.frame {
+  container-type: inline-size;
+}
+
+@container (max-width: 22rem) {
+  .text {
+    font-size: 0.875rem;
+  }
+}
+
+@container (max-width: 17.5rem) {
+  .steps {
+    grid-auto-flow: row;
+    gap: 0.75rem;
+  }
+
+  .step {
+    flex-direction: row;
+    gap: 0.75rem;
+    text-align: left;
+  }
+
+  /* The line runs down from the previous marker's centre to this one's. */
+  .step + .step::before {
+    top: -1.625rem;
+    right: auto;
+    left: 13px;
+    width: 2px;
+    height: 2.5rem;
+  }
+
+  .text {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending .marker::after {
+    animation: none;
+  }
 }

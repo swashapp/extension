@@ -8,19 +8,20 @@ import {
 import { BaseError } from "@/base-error";
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { SystemMessage } from "@/enums/message.enum";
 import { WithdrawType } from "@/enums/withdraw.enum";
 import { Any } from "@/types/any.type";
 import { WalletOptions } from "@/types/wallet.type";
 import { createOrLoadWallet, signWithES256K } from "@/utils/wallet.util";
-import { getSolidityType } from "@/utils/web3.util";
+import { getSolidityType, SolidityValue } from "@/utils/web3.util";
 
 export class WalletManager extends BaseStorageManager<string> {
   private static instance: WalletManager;
   private wallet!: Wallet | HDNodeWallet;
 
   private constructor(private coordinator: AppCoordinator) {
-    super(Wallet.createRandom().privateKey);
+    super(() => Wallet.createRandom().privateKey, LOCAL_STORAGE_KEYS.WALLET);
     this.logger.debug("Wallet manager instance created");
   }
 
@@ -33,8 +34,9 @@ export class WalletManager extends BaseStorageManager<string> {
     coordinator: AppCoordinator,
   ): Promise<WalletManager> {
     if (!WalletManager.instance) {
-      WalletManager.instance = new WalletManager(coordinator);
-      await WalletManager.instance.init();
+      const instance = new WalletManager(coordinator);
+      await instance.init();
+      WalletManager.instance = instance;
     }
     return WalletManager.instance;
   }
@@ -50,11 +52,11 @@ export class WalletManager extends BaseStorageManager<string> {
   public async assign(options: WalletOptions): Promise<void> {
     if (!this.coordinator.isReady()) {
       const address = this.wallet.address;
-      this.wallet = createOrLoadWallet(options);
-      await this.set(this.wallet.privateKey);
-      this.logger.info(
-        `Wallet updated from ${address} to ${this.wallet.address}`,
-      );
+      const wallet = createOrLoadWallet(options);
+      // Save first, so a failed write never leaves an unsaved key in use.
+      await this.set(wallet.privateKey);
+      this.wallet = wallet;
+      this.logger.info(`Wallet updated from ${address} to ${wallet.address}`);
     } else {
       this.logger.error("Reassign wallet not allowed");
       throw new BaseError(SystemMessage.NOT_ALLOWED_REASSIGN_WALLET);
@@ -78,8 +80,14 @@ export class WalletManager extends BaseStorageManager<string> {
     return this.wallet.signMessageSync(
       getBytes(
         solidityPackedKeccak256(
-          values.map((value) => getSolidityType(value)),
-          values,
+          values.map((value) =>
+            value instanceof SolidityValue
+              ? value.type
+              : getSolidityType(value),
+          ),
+          values.map((value) =>
+            value instanceof SolidityValue ? value.value : value,
+          ),
         ),
       ),
     );

@@ -17,15 +17,11 @@
 }
 
 .link {
-  color: var(--color-green) !important;
+  color: var(--color-ink) !important;
 }
 
 .password {
   width: 558px;
-}
-
-.thumbs {
-  width: 205px;
 }
 
 /* Responsive */

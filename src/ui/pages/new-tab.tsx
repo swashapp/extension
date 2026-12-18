@@ -21,16 +21,28 @@ import {
   NewTabSite,
 } from "@/types/new-tab.type";
 import { NewTabPreferences } from "@/types/storage/preferences.type";
+import { openDialog } from "@/ui/components/dialog/dialog";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
-import { AddSite } from "@/ui/components/new-tab/add-site";
-import { Customization } from "@/ui/components/new-tab/customization";
-import { closePopup, Popup, showPopup } from "@/ui/components/popup/popup";
+import { ADD_SITE_TITLE, AddSite } from "@/ui/components/new-tab/add-site";
+import {
+  CustomizePanel,
+  NewTabShow,
+  SCENE_BACKGROUNDS,
+} from "@/ui/components/new-tab/customization";
+import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
+import { closePopup, Popup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
-import { ThemeProvider } from "@/ui/context/theme.context";
+import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
+import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
+import { formatFigure } from "@/utils/string.util";
+import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
+import SunIcon from "~/images/icons/sun.svg?react";
+import SwashMark from "~/images/icons/swash.svg?react";
 
 import styles from "./new-tab.module.css";
 
@@ -47,24 +59,156 @@ window.helper = helper;
 
 const MAX_RETRIES = 5;
 
+// Site icons fill a 56 px square, so ask the favicon service for a larger
+// size than the stored 64 px link (ADR 0012).
+function sharpIcon(logo: string): string {
+  return logo.replace(/([?&]sz=)64\b/, "$1128");
+}
+
+// Remote site icons are kept in this page's local storage for a week, so a
+// refresh shows them at once instead of asking the favicon service again.
+const ICONS = "newTabIcons";
+const ICON_TTL = 7 * 24 * 60 * 60 * 1000;
+type IconCache = Record<string, { data: string; at: number }>;
+
+function readIcons(): IconCache {
+  try {
+    return JSON.parse(localStorage.getItem(ICONS) || "{}") as IconCache;
+  } catch {
+    return {};
+  }
+}
+
+function cachedIcon(src: string): string | undefined {
+  if (!/^https?:/.test(src)) return src;
+  const hit = readIcons()[src];
+  return hit && Date.now() - hit.at < ICON_TTL ? hit.data : undefined;
+}
+
+function saveIcon(src: string, data: string) {
+  try {
+    const now = Date.now();
+    const icons = Object.fromEntries(
+      Object.entries(readIcons()).filter(([, hit]) => now - hit.at < ICON_TTL),
+    );
+    icons[src] = { data, at: now };
+    localStorage.setItem(ICONS, JSON.stringify(icons));
+  } catch {
+    // Storage is full or blocked; the icon then loads on each visit.
+  }
+}
+
+function SiteIcon({ src }: { src: string }): ReactNode {
+  const [shown, setShown] = useState<string | undefined>(() => cachedIcon(src));
+
+  useEffect(() => {
+    const hit = cachedIcon(src);
+    if (hit) {
+      setShown(hit);
+      return;
+    }
+    let live = true;
+    fetch(src)
+      .then((response) =>
+        response.ok ? response.blob() : Promise.reject(response.status),
+      )
+      .then(
+        (blob) =>
+          new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          }),
+      )
+      .then((data) => {
+        saveIcon(src, data);
+        if (live) setShown(data);
+      })
+      .catch(() => {
+        // Fall back to a plain image request.
+        if (live) setShown(src);
+      });
+    return () => {
+      live = false;
+    };
+  }, [src]);
+
+  return shown ? <img src={shown} alt={""} /> : null;
+}
+
+// A small JPEG copy of the last photo shown, for the Photo tile in
+// Customize. It lives in this page's local storage, about 10 KB.
+const PHOTO_THUMB = "newTabPhotoThumb";
+
+function readPhotoThumb(): string | undefined {
+  try {
+    return localStorage.getItem(PHOTO_THUMB) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function savePhotoThumb(source: string, done: (thumb: string) => void) {
+  const img = new Image();
+  img.onload = () => {
+    const [w, h] = [192, 120];
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const scale = Math.max(w / img.width, h / img.height);
+    const [dw, dh] = [img.width * scale, img.height * scale];
+    context.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    try {
+      const thumb = canvas.toDataURL("image/jpeg", 0.7);
+      localStorage.setItem(PHOTO_THUMB, thumb);
+      done(thumb);
+    } catch {
+      // Storage is full or blocked; the tile keeps its placeholder.
+    }
+  };
+  img.src = source;
+}
+
+// The illustrated scene follows the time of day (ADR 0011).
+type Period = "morning" | "afternoon" | "evening" | "night";
+
+function periodOf(date: Date): Period {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 11 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 21) return "evening";
+  return "night";
+}
+
+function greeting(date: Date): string {
+  const period = periodOf(date);
+  return period === "night" ? "Good night" : `Good ${period}`;
+}
+
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
+  // Start with the default (24-hour, no seconds) so the clock does not
+  // change shape when the saved setting arrives.
   const [timeFormat, setTimeFormat] = useState<Intl.DateTimeFormatOptions>({
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
+    hourCycle: "h23",
   });
 
   useEffect(() => {
+    // Until the setting loads, keep the default; the browser's own default
+    // can be 12-hour and flashed "AM" before the setting arrived.
+    if (!datetime) return;
     const format: Intl.DateTimeFormatOptions = {
       hour: "2-digit",
       minute: "2-digit",
+      // h23 writes midnight as 00:00; h24 would show 24:00.
+      hourCycle: datetime.h24 ? "h23" : "h12",
     };
-    if (datetime) {
-      format.hourCycle = datetime.h24 ? "h24" : "h12";
-      if (datetime.seconds) format.second = "2-digit";
-    }
+    if (datetime.seconds) format.second = "2-digit";
 
     setTimeFormat(format);
 
@@ -76,15 +220,19 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   }, [datetime]);
 
   return (
-    <div className={clsx("flex col justify-end align-end", styles.clock)}>
-      <h2 className={styles.time}>{now.toLocaleTimeString([], timeFormat)}</h2>
-      <h4 className={styles.date}>
+    <div className={styles.clock}>
+      <p className={styles.greeting}>{greeting(now)}</p>
+      {/* Hidden until the setting loads, so the time never changes shape. */}
+      <p className={clsx(styles.time, { [styles.waiting]: !datetime })}>
+        {now.toLocaleTimeString([], timeFormat)}
+      </p>
+      <p className={styles.date}>
         {now.toLocaleDateString([], {
           weekday: "long",
           day: "2-digit",
           month: "long",
         })}
-      </h4>
+      </p>
     </div>
   );
 }
@@ -97,17 +245,71 @@ function App(): ReactNode {
 
   const [background, setBackground] = useState<string>("");
   const [image, setImage] = useState<ImageRecord>();
+  const [photoThumb, setPhotoThumb] = useState<string | undefined>(
+    readPhotoThumb,
+  );
   const [searchEngine, setSearchEngine] = useState<NewTabSearchEngine>();
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
   const [datetime, setDatetime] = useState<NewTabDateTime>();
-  const [hide, setHide] = useState(false);
+  const [customizing, setCustomizing] = useState(false);
+  // Which parts show is a per-device choice kept in this page's storage.
+  const [show, setShow] = useState<NewTabShow>(() => {
+    try {
+      return {
+        clock: true,
+        search: true,
+        shortcuts: true,
+        status: true,
+        ...JSON.parse(localStorage.getItem("newTabShow") || "{}"),
+      };
+    } catch {
+      return { clock: true, search: true, shortcuts: true, status: true };
+    }
+  });
+  const onShowChange = useCallback((next: NewTabShow) => {
+    setShow(next);
+    try {
+      localStorage.setItem("newTabShow", JSON.stringify(next));
+    } catch {
+      // Storage can be blocked; the choice then lasts for this visit.
+    }
+  }, []);
+  const [active, setActive] = useState<boolean>();
+  const [now, setNow] = useState<Date>(new Date());
+  const { theme, toggleTheme } = useTheme();
+  const { balance } = useAccountBalance();
+  const ban = useBan();
+
+  // The scene moves with the clock, once a minute, and catches up at once
+  // when the tab is shown again (hidden or frozen tabs skip timers).
+  useEffect(() => {
+    const tick = () => setNow(new Date());
+    const timer = setInterval(tick, 60000);
+    const onShow = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    window.addEventListener("focus", tick);
+    window.addEventListener("pageshow", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("focus", tick);
+      window.removeEventListener("pageshow", tick);
+    };
+  }, []);
+
+  useEffect(() => {
+    safeRun(async () => {
+      setActive((await helper("coordinator").get("isActive")) as boolean);
+    });
+  }, [safeRun]);
 
   const onBackgroundChange = useCallback(
     (background: string) => {
       safeRun(async () => {
         await helper("preferences").setNewTabBackground(background);
         setBackground(background);
-        toastMessage("success", SystemMessage.SUCCESSFULLY_CHANGED_BACKGROUND);
       });
     },
     [safeRun],
@@ -118,10 +320,6 @@ function App(): ReactNode {
       safeRun(async () => {
         await helper("preferences").setNewTabSearchEngine(searchEngine);
         setSearchEngine(searchEngine);
-        toastMessage(
-          "success",
-          SystemMessage.SUCCESSFULLY_CHANGED_SEARCH_ENGINE,
-        );
       });
     },
     [safeRun],
@@ -132,7 +330,6 @@ function App(): ReactNode {
       safeRun(async () => {
         await helper("preferences").setNewTabDatetime(datetime);
         setDatetime((prev) => ({ ...prev, ...datetime }));
-        toastMessage("success", SystemMessage.SUCCESSFULLY_CHANGED_DATE_TIME);
       });
     },
     [safeRun],
@@ -189,48 +386,68 @@ function App(): ReactNode {
     }
   }, [background]);
 
+  const closeCustomize = useCallback(() => setCustomizing(false), []);
+
+  const openAddSite = useCallback(
+    (id: number) => {
+      openDialog(<AddSite id={id} onAdd={onSiteAdd} />, ADD_SITE_TITLE);
+    },
+    [onSiteAdd],
+  );
+
+  // Saved sites in their slots, then one "Add" for the first free slot.
   const favSites = useMemo(() => {
-    return Array.from({ length: 10 }, (_, index) => index).map((id) => {
-      if (id in sites) {
-        const site = sites[id];
-        return (
-          <div className={clsx("relative", styles.box)} key={`site-${id}`}>
-            <a href={site.url}>
-              <div className={clsx("flex center", styles.site)}>
-                <img src={site.logo} alt={site.title} />
-              </div>
-            </a>
-            <div className={clsx("absolute pointer", styles.remove)}>
-              <PlusIcon
-                onClick={() => {
-                  onSiteRemove(id);
-                }}
-              />
-            </div>
-          </div>
-        );
-      } else {
-        return (
-          <div
-            className={clsx("flex center", styles.site)}
-            key={`site-${id}`}
-            onClick={() => {
-              showPopup({
-                closable: false,
-                closeOnBackDropClick: true,
-                size: "small",
-                content: <AddSite id={id} onAdd={onSiteAdd} />,
-              });
-            }}
-          >
-            <PlusIcon />
-          </div>
-        );
-      }
-    });
-  }, [onSiteAdd, onSiteRemove, sites]);
+    const ids = Array.from({ length: 10 }, (_, index) => index);
+    const free = ids.find((id) => !(id in sites));
+    return (
+      <>
+        {ids
+          .filter((id) => id in sites)
+          .map((id) => {
+            const site = sites[id];
+            return (
+              <li key={`site-${id}`} className={styles.app}>
+                <a href={site.url} className={styles.appLink}>
+                  <span className={styles.fav}>
+                    <SiteIcon src={sharpIcon(site.logo)} />
+                  </span>
+                  <span className={styles.appName}>{site.title}</span>
+                </a>
+                <button
+                  type={"button"}
+                  className={styles.remove}
+                  aria-label={`Remove ${site.title}`}
+                  onClick={() => {
+                    onSiteRemove(id);
+                  }}
+                >
+                  <PlusIcon aria-hidden={true} />
+                </button>
+              </li>
+            );
+          })}
+        {free !== undefined ? (
+          <li className={styles.app}>
+            <button
+              type={"button"}
+              className={styles.appLink}
+              onClick={() => openAddSite(free)}
+            >
+              <span className={clsx(styles.fav, styles.add)}>
+                <PlusIcon aria-hidden={true} />
+              </span>
+              <span className={styles.appName}>Add</span>
+            </button>
+          </li>
+        ) : null}
+      </>
+    );
+  }, [onSiteRemove, openAddSite, sites]);
+
+  const scene = SCENE_BACKGROUNDS.includes(background);
 
   const customStyles = useMemo(() => {
+    if (SCENE_BACKGROUNDS.includes(background)) return {};
     if (background === "unsplash" && image) {
       return {
         backgroundImage: `url("${image?.blob}")`,
@@ -243,6 +460,10 @@ function App(): ReactNode {
   useEffect(() => {
     updateImage();
   }, [updateImage]);
+
+  useEffect(() => {
+    if (image?.blob) savePhotoThumb(image.blob, setPhotoThumb);
+  }, [image]);
 
   useEffect(() => {
     safeRun(async () => {
@@ -259,9 +480,15 @@ function App(): ReactNode {
 
   return (
     <div
-      className={clsx("absolute no-overflow gap12", styles.container)}
+      className={clsx(styles.page, { [styles.scene]: scene })}
+      data-ink={
+        scene && sceneColours(minutesOf(now), theme === "dark").inkDark
+          ? "dark"
+          : "light"
+      }
       style={{ ...customStyles }}
     >
+      {scene ? <Scene now={now} dark={theme === "dark"} /> : null}
       {ads === "full" ? (
         <div className={clsx("absolute no-overflow", styles.fullAds)}>
           <DisplayAds
@@ -272,135 +499,155 @@ function App(): ReactNode {
           />
         </div>
       ) : null}
-      <div
-        className={clsx(
-          "flex justify-between align-start border-box",
-          styles.row1,
-        )}
-      >
-        <div className={clsx("flex align-center gap14", styles.action)}>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/swash.svg"}
-              alt={""}
-              onClick={async () => {
-                await openInTab(INTERNAL_PATHS.profile);
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/page.svg"}
-              alt={""}
-              onClick={async () => {
-                if (!document.fullscreenElement) {
-                  await document.documentElement.requestFullscreen();
-                } else if (document.exitFullscreen) {
-                  await document.exitFullscreen();
-                }
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img
-              src={"/images/icons/eye.svg"}
-              alt={""}
-              onClick={() => {
-                setHide(!hide);
-              }}
-            />
-          </div>
-          <div className={"pointer"}>
-            <img src={"/images/icons/line.svg"} alt={""} />
-          </div>
-          <div
-            className={clsx("flex align-center gap12", styles.customize)}
-            onClick={() => {
-              showPopup({
-                closable: false,
-                closeOnBackDropClick: true,
-                size: "custom",
-                content: (
-                  <Customization
-                    datetime={datetime}
-                    onBackgroundChange={onBackgroundChange}
-                    onSearchEngineChange={onSearchEngineChange}
-                    onDateTimeChange={onDatetimeChange}
-                  />
-                ),
-              });
+
+      <header className={styles.bar}>
+        {/* A ban shows even when the status is hidden; Wallet explains it. */}
+        {show.status || ban ? (
+          <button
+            type={"button"}
+            className={clsx(styles.glass, styles.pill)}
+            onClick={async () => {
+              await openInTab(INTERNAL_PATHS.earnings);
             }}
           >
-            <img src={"/images/icons/window.svg"} alt={""} />
-            <p>Customize</p>
-          </div>
-        </div>
-        {image && ads !== "full" ? (
-          <p className={styles.copyright}>
-            Photo by{" "}
-            <a
-              href={`${image.copyright.profile}?utm_source=Swash&utm_medium=referral`}
-              target={"_blank"}
-              rel={"noreferrer"}
-            >
-              {image.copyright.user}
-            </a>{" "}
-            on{" "}
-            <a
-              href={`${image.copyright.link}?utm_source=Swash&utm_medium=referral`}
-              target={"_blank"}
-              rel={"noreferrer"}
-            >
-              Unsplash
-            </a>
-          </p>
-        ) : null}
-      </div>
-      <div className={clsx("flex center border-box", styles.row2)}>
-        <div className={clsx("flex col center gap40", styles.search)}>
-          {hide ? null : (
-            <>
-              <form
-                className={clsx("relative", styles.input)}
-                role={"search"}
-                action={searchEngine?.url}
-              >
-                <input
-                  className={"text-center"}
-                  type={"search"}
-                  id={searchEngine?.params || "q"}
-                  name={searchEngine?.params || "q"}
-                  autoComplete={"off"}
-                  placeholder={`Search on ${searchEngine?.title}...`}
+            <SwashMark className={styles.logo} aria-hidden={true} />
+            <span className={"sr-only"}>Open Swash</span>
+            {ban ? (
+              <span className={styles.status}>
+                <span
+                  className={clsx(styles.dot, styles.banned)}
+                  aria-hidden={true}
                 />
-              </form>
-              <div className={styles.sites}>{favSites}</div>
-            </>
-          )}
-        </div>
-      </div>
-      <div className={clsx("flex justify-between", styles.row3)}>
-        {ads === "partial" ? (
-          <div className={clsx("flex justify-start align-end", styles.ads)}>
-            <DisplayAds width={300} height={250} />
-          </div>
-        ) : ads === "full" ? (
-          <div className={clsx("flex", styles.ignore)}>
-            <div className={styles.col1} />
-            <div className={clsx("flex", styles.col2)}>
-              <div className={styles.row1} />
-              <div className={clsx("flex center", styles.row2)}>
-                <img src={"/images/icons/new-tab/link.svg"} alt={"link"} />
-              </div>
-              <div className={styles.row3} />
-            </div>
-            <div className={styles.col3} />
-          </div>
+                {ban === "device" ? "Device banned" : "Account banned"}
+              </span>
+            ) : active !== undefined ? (
+              <span className={styles.status}>
+                <span
+                  className={clsx(styles.dot, { [styles.off]: !active })}
+                  aria-hidden={true}
+                />
+                {active ? "On" : "Off"}
+                {Number.isNaN(balance) ? null : (
+                  <>
+                    {" "}
+                    · {formatFigure(balance)}
+                    <span className={styles.unit}> SWASH</span>
+                  </>
+                )}
+              </span>
+            ) : null}
+          </button>
         ) : (
-          <div className={clsx("flex", styles.ignore)} />
+          <span />
         )}
-        {hide ? null : <DateTimeDisplay datetime={datetime} />}
-      </div>
+        <div className={clsx(styles.glass, styles.actions)}>
+          <button
+            type={"button"}
+            className={clsx(styles.icon, styles.themeIcon)}
+            aria-label={
+              theme === "dark"
+                ? "Switch to light theme"
+                : "Switch to dark theme"
+            }
+            onClick={(event) => toggleTheme(event.currentTarget)}
+          >
+            {theme === "dark" ? (
+              <SunIcon aria-hidden={true} />
+            ) : (
+              <MoonIcon aria-hidden={true} />
+            )}
+          </button>
+          <button
+            type={"button"}
+            className={styles.customize}
+            aria-expanded={customizing}
+            data-customize-toggle={""}
+            onClick={() => {
+              setCustomizing((open) => !open);
+            }}
+          >
+            <svg viewBox={"0 0 24 24"} aria-hidden={true}>
+              <path d={"M4 7h9M17 7h3M4 17h3M11 17h9"} />
+              <circle cx={15} cy={7} r={2} />
+              <circle cx={9} cy={17} r={2} />
+            </svg>
+            <span className={styles.customizeText}>Customize</span>
+          </button>
+        </div>
+      </header>
+
+      <main className={styles.hero}>
+        {show.clock ? <DateTimeDisplay datetime={datetime} /> : null}
+        {show.search ? (
+          <form
+            className={clsx(styles.glass, styles.search)}
+            role={"search"}
+            action={searchEngine?.url}
+          >
+            <input
+              type={"search"}
+              // Chrome keeps the cursor in the address bar for a new tab;
+              // the field takes it as soon as the page has focus.
+              autoFocus
+              id={searchEngine?.params || "q"}
+              name={searchEngine?.params || "q"}
+              autoComplete={"off"}
+              aria-label={`Search with ${searchEngine?.title ?? "the web"}`}
+              placeholder={`Search with ${searchEngine?.title ?? "the web"}`}
+            />
+          </form>
+        ) : null}
+      </main>
+
+      {!show.shortcuts ? null : (
+        <nav
+          className={clsx(styles.glass, styles.dock)}
+          aria-label={"Shortcuts"}
+        >
+          <ul>{favSites}</ul>
+        </nav>
+      )}
+
+      {ads === "partial" ? (
+        <div className={styles.ads}>
+          <DisplayAds width={300} height={250} />
+        </div>
+      ) : null}
+
+      {image && !scene && ads !== "full" ? (
+        <p className={styles.copyright}>
+          Photo by{" "}
+          <a
+            href={`${image.copyright.profile}?utm_source=Swash&utm_medium=referral`}
+            target={"_blank"}
+            rel={"noreferrer"}
+          >
+            {image.copyright.user}
+          </a>{" "}
+          on{" "}
+          <a
+            href={`${image.copyright.link}?utm_source=Swash&utm_medium=referral`}
+            target={"_blank"}
+            rel={"noreferrer"}
+          >
+            Unsplash
+          </a>
+        </p>
+      ) : null}
+      {customizing ? (
+        <CustomizePanel
+          background={background}
+          photoThumb={photoThumb}
+          searchEngine={searchEngine}
+          datetime={datetime}
+          show={show}
+          onBackgroundChange={onBackgroundChange}
+          onSearchEngineChange={onSearchEngineChange}
+          onDateTimeChange={onDatetimeChange}
+          onShowChange={onShowChange}
+          onClose={closeCustomize}
+        />
+      ) : null}
     </div>
   );
 }

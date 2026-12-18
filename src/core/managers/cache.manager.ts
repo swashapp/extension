@@ -2,6 +2,7 @@ import { BaseError } from "@/base-error";
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialCache } from "@/core/data/initial-cache";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { AcceptedAuth } from "@/enums/api.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { Any } from "@/types/any.type";
@@ -12,7 +13,7 @@ export class CacheManager extends BaseStorageManager<CacheStorage> {
   private static instance: CacheManager;
 
   private constructor(protected coordinator: AppCoordinator) {
-    super(InitialCache);
+    super(InitialCache, LOCAL_STORAGE_KEYS.CACHE);
   }
 
   protected serialize(cache: CacheStorage): Any {
@@ -59,8 +60,9 @@ export class CacheManager extends BaseStorageManager<CacheStorage> {
     coordinator: AppCoordinator,
   ): Promise<CacheManager> {
     if (!CacheManager.instance) {
-      CacheManager.instance = new CacheManager(coordinator);
-      await CacheManager.instance.init();
+      const instance = new CacheManager(coordinator);
+      await instance.init();
+      CacheManager.instance = instance;
     }
     return CacheManager.instance;
   }

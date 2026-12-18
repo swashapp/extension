@@ -1,12 +1,11 @@
-import { runtime, Tabs, tabs } from "webextension-polyfill";
-
 import { BaseError } from "@/base-error";
+import { waitForOAuthToken } from "@/core/events/oauth";
 import { CacheManager } from "@/core/managers/cache.manager";
 import { SystemMessage } from "@/enums/message.enum";
 import { HashAlgorithm } from "@/enums/security.enum";
 import { OnlineFile } from "@/types/file.type";
 import { CacheStorage } from "@/types/storage/cache.type";
-import { getTabTitle, openInNewTab } from "@/utils/browser.util";
+import { openInNewTab } from "@/utils/browser.util";
 import { Logger } from "@/utils/log.util";
 import { hash } from "@/utils/security.util";
 
@@ -30,119 +29,6 @@ export abstract class BaseCloudService {
     this.logger.info("Initialization completed");
   }
 
-  private extractAccessTokenFromUrl(url: URL): string | undefined {
-    if (url.hash.includes("access_token")) {
-      const params = new URLSearchParams(url.hash.substring(1));
-      return params.get("access_token") || undefined;
-    }
-    return;
-  }
-
-  private extractAccessTokenFromTitle(title: string): string | null {
-    const match = title.match(/access_token=([^&]+)/);
-    return match ? match[1] : null;
-  }
-
-  private async waitForAuthToken(
-    tabId: number,
-    timeout: number = 600000,
-  ): Promise<string> {
-    this.logger.debug("Start waiting for auth token");
-    return new Promise((resolve, reject) => {
-      const timeoutId = setTimeout(() => {
-        this.logger.error("Auth token wait timed out");
-        cleanup();
-        reject(new BaseError(SystemMessage.TIMEOUT_CLOUD_OAUTH_TOKEN));
-      }, timeout);
-
-      const cleanup = async (tabId?: number) => {
-        clearTimeout(timeoutId);
-        tabs.onRemoved.removeListener(onRemove);
-        tabs.onUpdated.removeListener(onUpdate);
-        tabs.onActivated.removeListener(onActivated);
-
-        if (tabId) await tabs.remove(tabId);
-      };
-
-      const onRemove = (removedTabId: number) => {
-        if (removedTabId === tabId) {
-          this.logger.warn("Authentication tab removed before token retrieval");
-          cleanup();
-          reject(new BaseError(SystemMessage.CLOSED_TAB_BEFORE_COMPLETE));
-        }
-      };
-
-      const onUpdate = async (
-        updatedTabId: number,
-        changeInfo: Tabs.OnUpdatedChangeInfoType,
-      ) => {
-        if (updatedTabId === tabId && changeInfo.status === "complete") {
-          this.logger.debug(
-            "Tab updated and complete, checking for auth token",
-          );
-          try {
-            const tab = await tabs.get(tabId);
-            if (tab?.url) {
-              const url = new URL(tab.url);
-              const accessToken = this.extractAccessTokenFromUrl(url);
-              if (accessToken) {
-                this.logger.debug("Auth token found in URL");
-                await cleanup(tabId);
-                resolve(accessToken);
-                return;
-              } else this.logger.debug("Auth token not found in URL");
-            }
-
-            const results = await getTabTitle(tabId);
-            if (runtime.lastError || !results || !results.length) return;
-
-            const title = results[0].result || results[0];
-            const accessToken = this.extractAccessTokenFromTitle(title);
-            if (accessToken) {
-              this.logger.debug("Auth token found in tab title");
-              await cleanup(tabId);
-              resolve(accessToken);
-            } else this.logger.debug("Auth token not found in tab title");
-          } catch (error) {
-            this.logger.error(
-              "Error during token extraction from updated tab",
-              error,
-            );
-          }
-        }
-      };
-
-      const onActivated = async (
-        activeInfo: Tabs.OnActivatedActiveInfoType,
-      ) => {
-        if (activeInfo.tabId === tabId) {
-          this.logger.debug("Tab activated, checking for auth token");
-          try {
-            const tab = await tabs.get(tabId);
-            if (tab?.url && tab.status === "complete") {
-              const url = new URL(tab.url);
-              const accessToken = this.extractAccessTokenFromUrl(url);
-              if (accessToken) {
-                this.logger.debug("Auth token found on tab activation");
-                await cleanup(tabId);
-                resolve(accessToken);
-              }
-            }
-          } catch (error) {
-            this.logger.error(
-              "Error during token extraction on activated tab",
-              error,
-            );
-          }
-        }
-      };
-
-      tabs.onRemoved.addListener(onRemove);
-      tabs.onUpdated.addListener(onUpdate);
-      tabs.onActivated.addListener(onActivated);
-    });
-  }
-
   private async authenticate() {
     this.logger.debug("Begin authentication process");
     const params = new URLSearchParams({
@@ -155,7 +41,11 @@ export abstract class BaseCloudService {
     const tab = await openInNewTab(`${this.authUrl}?${params}`);
     if (tab.id) {
       this.logger.debug("Authentication tab opened successfully");
-      const accessToken = await this.waitForAuthToken(tab.id);
+      const accessToken = await waitForOAuthToken(tab.id, {
+        name: this.name,
+        ttl: this.ttl,
+        redirect: this.REDIRECT_URL,
+      });
       this.logger.debug("Auth token acquired successfully");
       await this.cache.setSession(this.name, accessToken, this.ttl);
       this.logger.info("Session token set in cache");
@@ -180,6 +70,15 @@ export abstract class BaseCloudService {
     return {
       Authorization: await this.generateToken(),
     };
+  }
+
+  // Providers answer an expired token with 401; clear it so the next call
+  // signs in again instead of reusing it.
+  protected async ensureOk(response: Response, message: SystemMessage) {
+    if (response.ok) return;
+    this.logger.error("Cloud request failed", response.status);
+    if (response.status === 401) await this.cache.clearSession(this.name);
+    throw new BaseError(message);
   }
 
   public abstract list(size?: number): Promise<OnlineFile[]>;

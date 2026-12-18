@@ -4,6 +4,8 @@ import { ReactNode } from "react";
 import { ButtonColors } from "@/enums/button.enum";
 import { Button } from "@/ui/components/button/button";
 
+import styles from "./backup-option.module.css";
+
 export function BackupOption({
   icon,
   text,
@@ -29,7 +31,7 @@ export function BackupOption({
       disabled={onClick === undefined}
       onClick={onClick}
       muiProps={{
-        startIcon: icon,
+        startIcon: <span className={styles.icon}>{icon}</span>,
       }}
     />
   );

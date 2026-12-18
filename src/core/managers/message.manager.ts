@@ -88,9 +88,10 @@ export class MessageManager extends BaseDatabase {
 
   public static async getInstance(): Promise<MessageManager> {
     if (!MessageManager.instance) {
-      MessageManager.instance = new MessageManager();
-      await MessageManager.instance.init();
-      MessageManager.instance.removeDailyStatsOlderThan(30).then();
+      const instance = new MessageManager();
+      await instance.init();
+      instance.removeDailyStatsOlderThan(30).then();
+      MessageManager.instance = instance;
     }
     return MessageManager.instance;
   }

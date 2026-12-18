@@ -1,7 +1,25 @@
+/* A white round backing keeps the heart at 3:1 or more in both themes. */
+.button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px !important;
+  background: var(--color-white) !important;
+}
+
+.button:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.heart {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .heart * {
-  stroke: var(--color-red);
+  stroke: var(--color-heart);
 }
 
 .filled * {
-  fill: var(--color-red);
+  fill: var(--color-heart);
 }

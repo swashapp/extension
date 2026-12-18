@@ -1,15 +1,15 @@
 import { Tab, Tabs as MuiTabs, styled } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useState } from "react";
 
 import styles from "./multi-tab-view.module.css";
 
-const AnimatedTabs = styled(MuiTabs)({
-  position: "relative",
+// One row; on narrow screens it scrolls sideways instead of wrapping into a
+// tall pill, and keeps the chosen tab in view.
+const SegmentedTabs = styled(MuiTabs)({
+  minHeight: 0,
   "& .MuiTabs-flexContainer": {
-    "& .Mui-selected": {
-      color: "unset",
-    },
+    gap: 4,
   },
   "& .MuiTabs-indicator": {
     display: "none",
@@ -37,104 +37,51 @@ function TabPanel({
   );
 }
 
+// A segmented tab group (ADR 0003): 44 px targets and the outlined lilac
+// selected state. Pass `value` to control the open tab from the address.
 export function MultiTabView({
   tabs,
   action,
+  label = "tabs",
+  value,
   onTabChange,
 }: {
   tabs: { label: ReactNode; content: ReactNode }[];
   action?: ReactNode;
+  label?: string;
+  value?: number;
   onTabChange?: (index: number) => void;
 }) {
-  const tabsRef = useRef<HTMLDivElement>(null);
-
-  const [active, setActive] = useState(0);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [indicatorStyle, setIndicatorStyle] = useState<{
-    width: number;
-    transform: string;
-  }>({
-    width: 0,
-    transform: "translateX(0px)",
-  });
-
-  const handleMouseEnter = (index: number) => {
-    setHoveredIndex(index);
-  };
-
-  const handleMouseLeave = () => {
-    setHoveredIndex(null);
-  };
-
-  const coloredIndex = hoveredIndex !== null ? hoveredIndex : active;
-
-  useEffect(() => {
-    const updateIndicator = () => {
-      if (tabsRef.current) {
-        const tabElements = tabsRef.current.querySelectorAll(".MuiTab-root");
-        const activeTab = tabElements[coloredIndex] as HTMLElement;
-        if (activeTab) {
-          setIndicatorStyle({
-            width: activeTab.offsetWidth,
-            transform: `translateX(${activeTab.offsetLeft}px)`,
-          });
-        }
-      }
-    };
-
-    updateIndicator();
-    window.addEventListener("resize", updateIndicator);
-
-    return () => {
-      window.removeEventListener("resize", updateIndicator);
-    };
-  }, [coloredIndex]);
+  const [inner, setInner] = useState(0);
+  const active = value ?? inner;
 
   return (
     <div className={"flex col gap32"}>
       <div className={clsx("flex align-center justify-between", styles.header)}>
-        <AnimatedTabs
+        <SegmentedTabs
           className={styles.container}
+          variant={"scrollable"}
+          scrollButtons={false}
           value={active}
-          aria-label={"tabs"}
-          ref={tabsRef}
+          aria-label={label}
+          onChange={(_event, index: number) => {
+            setInner(index);
+            if (onTabChange) onTabChange(index);
+          }}
         >
-          <div
-            style={{
-              position: "absolute",
-              height: "100%",
-              backgroundColor: "var(--color-purple)",
-              borderRadius: 100,
-              opacity: 0.5,
-              bottom: 0,
-              left: 0,
-              transition: "all 0.5s ease",
-              ...indicatorStyle,
-            }}
-          />
           {tabs.map((tab, index) => (
             <Tab
-              className={clsx("relative", styles.item, {
-                [styles.selected]: index === coloredIndex,
+              disableRipple
+              className={clsx(styles.item, {
+                [styles.selected]: index === active,
               })}
               key={index}
+              value={index}
               label={tab.label}
               id={`tab-${index}`}
-              onMouseEnter={() => handleMouseEnter(index)}
-              onMouseLeave={handleMouseLeave}
-              onClick={() => {
-                setActive(index);
-                if (onTabChange) onTabChange(index);
-              }}
-              sx={{
-                backgroundColor:
-                  hoveredIndex === index
-                    ? "var(--color-dark-purple)"
-                    : "transparent",
-              }}
             />
           ))}
-        </AnimatedTabs>
+        </SegmentedTabs>
         {action}
       </div>
       {tabs.map((tab, index) => (

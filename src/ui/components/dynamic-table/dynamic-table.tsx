@@ -1,26 +1,17 @@
 import {
   CircularProgress,
-  Pagination,
   Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
-  TablePagination,
   TableRow,
 } from "@mui/material";
 import clsx from "clsx";
-import {
-  useMemo,
-  useState,
-  ChangeEvent,
-  useCallback,
-  useEffect,
-  ReactNode,
-} from "react";
+import { useMemo, useState, useCallback, useEffect, ReactNode } from "react";
 
-import { Any } from "@/types/any.type";
+import { Pagination } from "@/ui/components/pagination/pagination";
 
 import styles from "./dynamic-table.module.css";
 
@@ -76,7 +67,7 @@ export function DynamicTable({
   }, [data, sortColumn, sortDirection]);
 
   const handlePageChange = useCallback(
-    (_event: Any, newPage: number) => {
+    (newPage: number) => {
       setPage(newPage);
       if (onPageChange) onPageChange(newPage, pageSize);
     },
@@ -84,8 +75,7 @@ export function DynamicTable({
   );
 
   const handlePageSizeChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      const newPageSize = parseInt(event.target.value, 10);
+    (newPageSize: number) => {
       setPageSize(newPageSize);
       setPage(1);
       if (onPageSizeChange) onPageSizeChange(newPageSize);
@@ -111,21 +101,32 @@ export function DynamicTable({
       ) : (
         <>
           <TableContainer component={Paper} className={styles.container}>
-            <Table size={"medium"} aria-label={"a dense table"}>
+            <Table size={"medium"}>
               <TableHead className={styles.header}>
                 <TableRow>
                   {columns.map((col) => (
                     <TableCell
                       key={col}
-                      onClick={() => handleSort(col)}
-                      style={{ textWrap: "nowrap", cursor: "pointer" }}
+                      aria-sort={
+                        sortColumn === col
+                          ? sortDirection === "asc"
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
                     >
-                      {col}{" "}
-                      {sortColumn === col
-                        ? sortDirection === "asc"
-                          ? "↑"
-                          : "↓"
-                        : ""}
+                      <button
+                        type={"button"}
+                        className={styles.sort}
+                        onClick={() => handleSort(col)}
+                      >
+                        {col}{" "}
+                        {sortColumn === col
+                          ? sortDirection === "asc"
+                            ? "↑"
+                            : "↓"
+                          : ""}
+                      </button>
                     </TableCell>
                   ))}
                 </TableRow>
@@ -148,33 +149,13 @@ export function DynamicTable({
           </TableContainer>
 
           {hidePagination ? null : (
-            <div
-              className={clsx(
-                "flex row align-center justify-between",
-                styles.pagination,
-              )}
-            >
-              <TablePagination
-                className={styles.rows}
-                component={"div"}
-                count={total}
-                rowsPerPage={pageSize}
-                page={page - 1}
-                onPageChange={handlePageChange}
-                onRowsPerPageChange={handlePageSizeChange}
-                rowsPerPageOptions={[5, 10, 15, 25, 50]}
-                labelRowsPerPage={<span className={"small"}>Show rows</span>}
-                labelDisplayedRows={() => ``}
-                ActionsComponent={() => <div />}
-              />
-              <Pagination
-                className={styles.pages}
-                count={Math.ceil(total / pageSize)}
-                page={page}
-                onChange={handlePageChange}
-                shape={"rounded"}
-              />
-            </div>
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPage={handlePageChange}
+              onPageSize={handlePageSizeChange}
+            />
           )}
         </>
       )}

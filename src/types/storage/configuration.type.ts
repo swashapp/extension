@@ -28,9 +28,6 @@ export const ApiServiceConfigurationSchema = z.object({
   timeout: z.number(),
   token_ttl: z.number(),
 });
-export type ApiServiceConfiguration = z.infer<
-  typeof ApiServiceConfigurationSchema
->;
 
 export const SwashServiceConfigurationSchema =
   ApiServiceConfigurationSchema.extend({
@@ -188,7 +185,6 @@ export const UnsplashConfigurationSchema = z.object({
   threshold: z.number(),
   image: z.record(z.string()),
 });
-export type UnsplashConfiguration = z.infer<typeof UnsplashConfigurationSchema>;
 
 export const ConfigurationStorageSchema = z.object({
   version: z.string(),

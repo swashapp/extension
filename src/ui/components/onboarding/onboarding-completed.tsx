@@ -1,71 +1,59 @@
-import clsx from "clsx";
-import { ReactNode, useContext, useEffect } from "react";
+import { ReactNode, useContext } from "react";
 
+import { ButtonColors } from "@/enums/button.enum";
 import { OnboardingFlows } from "@/enums/onboarding.enum";
 import { helper } from "@/helper";
 import { DASHBOARD_PATHS } from "@/paths";
 import { Button } from "@/ui/components/button/button";
+import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
-import CloseIcon from "~/images/icons/cross.svg?react";
 
-import styles from "./onboarding-completed.module.css";
-
+// The last step. Collection starts only when the person turns Swash on here;
+// "Not now" leaves it off, as the old close button did.
 export function OnboardingCompleted(): ReactNode {
   const { update } = useContext(DashboardContext);
   const { flow } = useContext(OnboardingContext);
 
-  useEffect(() => {}, []);
+  const finish = async (active: boolean) => {
+    await helper("coordinator").set("isActive", active);
+    await update(DASHBOARD_PATHS.earnings);
+  };
 
   return (
-    <div
-      className={clsx(
-        "round no-overflow flex col gap32 bg-white card32 relative",
-        styles.container,
-      )}
+    <OnboardingPage
+      title={
+        flow === OnboardingFlows.REGISTER
+          ? "Your account is ready"
+          : "You're logged in"
+      }
+      intro={
+        flow === OnboardingFlows.REGISTER
+          ? "Your Swash account has been created."
+          : "Logged in to your account successfully."
+      }
     >
-      <CloseIcon
-        className={clsx("absolute", styles.button)}
-        width={14}
-        height={14}
-        onClick={async () => {
-          await helper("coordinator").set("isActive", false);
-          await update(DASHBOARD_PATHS.profile);
-        }}
-      />
-      <div className={"flex col gap12"}>
-        <h6>Congratulations!</h6>
-        <p>
-          {flow === OnboardingFlows.REGISTER
-            ? "Your Swash account has been created."
-            : "Logged in to your account successfully."}
-        </p>
-      </div>
       <p>
         When you use Swash, you’re in control of the data you share. You can
-        always control what data Swash collects in the ‘Data’ page of the
-        extension, or pause data collection by turning the toggle off anytime
-        from the Swash popup window.
+        always control what Swash collects on the Your data page, or pause it at
+        any time from the Swash popup.
       </p>
-      <div className={"text-center"}>
-        <img
-          className={clsx("round", styles.image)}
-          src={"/images/misc/turn-on-swash.webp"}
-          alt={"turn on swash"}
-          width={"50%"}
-          height={"auto"}
-        />
-      </div>
-      <p>Swash can only collect your data if you press the button below.</p>
-      <div className={"flex center"}>
+      <p className={"bold"}>
+        Swash can only collect your data after you turn it on.
+      </p>
+      <div className={"flex col gap12"}>
         <Button
-          text={"Turn Swash On"}
-          onClick={async () => {
-            await helper("coordinator").set("isActive", true);
-            await update(DASHBOARD_PATHS.profile);
-          }}
+          text={"Turn Swash on"}
+          className={"full-width-button"}
+          onClick={() => finish(true)}
+        />
+        <Button
+          text={"Not now"}
+          className={"full-width-button"}
+          color={ButtonColors.SECONDARY}
+          onClick={() => finish(false)}
         />
       </div>
-    </div>
+    </OnboardingPage>
   );
 }

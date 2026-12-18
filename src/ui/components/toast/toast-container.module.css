@@ -1,22 +1,144 @@
-.container,
-.container > div {
+/* Toast cards at the top right (ADR 0012). */
+.stack {
+  width: min(24rem, calc(100vw - 2rem)) !important;
+}
+
+/* The library pins the stack to the top-left corner below 480 px; keep the
+   phone gutter on every side instead. */
+@media only screen and (max-width: 480px) {
+  .stack {
+    top: 1rem !important;
+    right: 1rem !important;
+    left: 1rem !important;
+  }
+}
+
+.container {
+  align-items: flex-start !important;
+  min-height: 0 !important;
+  margin-bottom: 0.75rem !important;
+  padding: 1rem 0.5rem 1.5rem 1rem !important;
+  border-radius: var(--radius-card) !important;
+  background: var(--color-surface) !important;
+  box-shadow:
+    0 16px 40px var(--color-ink-a20),
+    0 0 0 1px var(--color-line) !important;
+  color: var(--color-ink) !important;
+  font-family: inherit !important;
+}
+
+.body {
+  margin: 0 !important;
   padding: 0 !important;
 }
 
-.container {
-  margin: 6px 0 !important;
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.625rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
 }
 
-.container > div {
-  margin: 0 !important;
+.close:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
 }
 
-.container {
-  min-height: 56px !important;
-  padding: 4px 12px;
+.close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
-/* Dark theme */
-[data-theme="dark"] .container button svg {
-  fill: var(--color-lightest-grey) !important;
+.close svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+/* Collapsed toasts behind the front one take its height (set in
+   toast-container.tsx), so only an even sliver of each shows. */
+/* Only toasts that are behind: the library leaves the marker on a toast that
+   moves to the front, and the front must keep its own height. */
+.stack
+  :global(.Toastify__toast--stacked[data-collapsed="true"]:not(:last-child)) {
+  height: var(--front-h) !important;
+  min-height: 0 !important;
+}
+
+/* The timer is a short rounded bar inside the card, clear of its rounded
+   corners, on a faint track. */
+.container :global(.Toastify__progress-bar--wrp) {
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.625rem;
+  width: auto;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.container :global(.Toastify__progress-bar--bg) {
+  background: var(--color-line) !important;
+  opacity: 1 !important;
+}
+
+.container :global(.Toastify__progress-bar) {
+  border-radius: 999px;
+}
+
+.container :global(.Toastify__progress-bar.Toastify__progress-bar) {
+  opacity: 1;
+}
+
+/* Faster stacking than the library's 0.3s. */
+.stack :global(.Toastify__toast--stacked) {
+  transition: transform 200ms var(--ease-standard) !important;
+}
+
+.enter {
+  animation: toast-in 220ms var(--ease-standard) both;
+}
+
+.exit {
+  animation: toast-out 180ms var(--ease-standard) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--y) - 12px), 0) scale(var(--s, 1));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, var(--y), 0) scale(var(--s, 1));
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate3d(1.5rem, var(--y), 0) scale(var(--s, 1));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .exit {
+    animation-duration: 1ms;
+  }
+
+  .stack :global(.Toastify__toast--stacked) {
+    transition: none !important;
+  }
 }

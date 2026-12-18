@@ -1,55 +1,66 @@
 import clsx from "clsx";
 import { ReactNode } from "react";
 
-import { Link } from "@/ui/components/link/link";
-import { PageHeader } from "@/ui/components/page-header/page-header";
-import { PunchedBox } from "@/ui/components/punched-box/punched-box";
+import { ButtonColors } from "@/enums/button.enum";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
+import { Button } from "@/ui/components/button/button";
+import { OfferPager } from "@/ui/components/offers/offers";
 import { EarnMoreItems } from "@/ui/data/earn-more-items";
+import { useOffers } from "@/ui/hooks/use-offers";
 
 import styles from "./earn-more.module.css";
 
-export function EarnMore(): ReactNode {
-  return (
-    <>
-      <PageHeader header={"Earn More"} />
-      <div className={"flex col gap32"}>
-        <div className={"round no-overflow flex col gap32 bg-white card28"}>
-          <p>
-            Currently in beta, Swash Earn enables verified Swash app members to
-            turbo boost their earnings by opting in four new ways to earn
-            online.
-          </p>
-          <div className={"flex wrap justify-between gap16"}>
-            {EarnMoreItems.map(({ title, subtitle, image, link }, index) => {
-              const children = (
-                <div className={styles.body}>
-                  <div className={styles.image}>
-                    <img src={image} alt={title} />
-                  </div>
-                  <div>
-                    <p className={"subHeader2"}>{title}</p>
-                    <p className={"large"}>{subtitle}</p>
-                  </div>
-                </div>
-              );
+// Each way to earn has an object colour or mint (ADR 0026).
+const TONES = ["is-pink", "is-lilac", "is-mint", "is-pink"];
 
-              return (
-                <Link
-                  url={link}
-                  key={`earn-option-${index}`}
-                  className={clsx("flex col justify-end", styles.option)}
-                  external={link.startsWith("http")}
-                  newTab={link.startsWith("http")}
-                >
-                  <PunchedBox className={"card32 border-box relative"}>
-                    {children}
-                  </PunchedBox>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </>
+export function EarnMore(): ReactNode {
+  const offers = useOffers();
+
+  return (
+    <div className={"board"}>
+      {EarnMoreItems.map(({ title, subtitle, action, scene, link }, index) => {
+        const external = link.startsWith("http");
+        const id = `earn-more-${index}`;
+        // Loaded offers take the Offers card's art place (ADR 0043).
+        const pager =
+          scene === "offers" && offers.status === "ready" ? offers : null;
+
+        return (
+          <section
+            key={id}
+            className={clsx(
+              "surface-card span-6",
+              TONES[index % 4],
+              styles.card,
+              { [styles.hasPager]: pager },
+            )}
+            aria-labelledby={id}
+          >
+            <div className={clsx("flex col gap16", styles.text)}>
+              <div className={"flex col gap4"}>
+                <h2 id={id} className={"card-title"}>
+                  {title}
+                </h2>
+                <p>{subtitle}</p>
+              </div>
+              <div>
+                <Button
+                  text={action}
+                  color={ButtonColors.PRIMARY}
+                  link={{ url: link, external, newTab: external }}
+                />
+              </div>
+            </div>
+            {pager ? (
+              <OfferPager offers={pager.offers} openOffer={pager.openOffer} />
+            ) : (
+              <div className={styles.art}>
+                <SupportingArt scene={scene} />
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
   );
 }

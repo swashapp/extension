@@ -11,6 +11,14 @@ function isBigInt(value: string): boolean {
   }
 }
 
+// A value signed with a fixed type instead of one guessed from its content.
+export class SolidityValue {
+  constructor(
+    readonly type: string,
+    readonly value: Any,
+  ) {}
+}
+
 export function getSolidityType(value: Any): string {
   if (typeof value === "string") {
     if (isAddress(value)) {

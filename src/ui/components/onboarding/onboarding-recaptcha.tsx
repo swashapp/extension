@@ -33,10 +33,6 @@ export function OnboardingRecaptcha(): ReactNode {
   );
 
   return (
-    <Recaptcha
-      className={"round bg-white card32"}
-      onBack={onBack}
-      onDataReceived={onDataReceived}
-    />
+    <Recaptcha className={""} onBack={onBack} onDataReceived={onDataReceived} />
   );
 }

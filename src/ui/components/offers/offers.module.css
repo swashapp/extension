@@ -1,0 +1,306 @@
+/* Swash Earn offers (ADR 0043). */
+.picture {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--color-layer);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The reward: a mint pill, the Swash colour. */
+.reward {
+  display: inline-flex;
+  align-items: center;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Wallet: progress to the first withdrawal. */
+.goal {
+  height: 0.625rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-layer);
+}
+
+.goal span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-green);
+}
+
+.goalLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.goalLine strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* One offer row; clickable rows lift like the profile reminder. */
+.row,
+.card {
+  border: 0;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: var(--radius-tile);
+  background: transparent;
+}
+
+.row.inset {
+  background: var(--color-layer);
+}
+
+.rowPicture {
+  width: 4.75rem;
+  height: 4.75rem;
+}
+
+.row:hover,
+.card:hover {
+  box-shadow: var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row:hover,
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .row:active,
+  .card:active {
+    transform: scale(0.97);
+  }
+}
+
+.row:focus-visible,
+.card:focus-visible,
+.banner:focus-visible,
+.arrows button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Offers did not load: a plain link to Swash Earn, in orange in both
+   themes with the light theme's ink. The dark selectors outrank the global
+   `[data-theme="dark"] a` link color. */
+.banner,
+.banner:hover,
+[data-theme="dark"] .banner,
+[data-theme="dark"] .banner:hover {
+  --color-focus: var(--color-jet-black);
+  --art-mark: var(--light-muted);
+
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: var(--radius-card);
+  background: var(--color-orange);
+  color: var(--color-jet-black);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.banner {
+  transition:
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.banner:hover {
+  box-shadow: var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.bannerArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  background: var(--color-glass);
+}
+
+.bannerArt svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bannerTitle {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.bannerArrow,
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--color-glass);
+}
+
+.bannerArrow svg,
+.arrows svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.bannerArrow svg [stroke]:not([stroke="none"]),
+.arrows svg [stroke]:not([stroke="none"]) {
+  stroke: var(--color-jet-black);
+}
+
+/* Earn more: one white offer card at a time, on the pink Offers card. */
+.pager {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem 0.625rem 0.625rem;
+  border-radius: var(--radius-tile);
+  background: var(--color-white);
+  color: var(--color-jet-black);
+  box-shadow: var(--shadow-float);
+}
+
+.cardPicture {
+  width: 4rem;
+  height: 4rem;
+}
+
+.cardText {
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swap {
+    animation: rise-in 240ms var(--ease-standard) backwards;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dots {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.dots i {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--color-ink-a20);
+  transition:
+    width var(--hover) var(--ease-standard),
+    background-color var(--hover) var(--ease-standard);
+}
+
+.dots i.on {
+  width: 1.25rem;
+  background: var(--color-jet-black);
+}
+
+.arrows {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.arrows button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
+}
+
+.arrows button:hover {
+  background: var(--color-glass-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrows button:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .card,
+  .banner,
+  .dots i,
+  .arrows button {
+    transition: none;
+  }
+}

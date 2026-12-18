@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import {
   Children,
   forwardRef,
@@ -5,12 +6,14 @@ import {
   useCallback,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from "react";
-import SwipeableViews from "react-swipeable-views";
 
 import styles from "./multi-page-view.module.css";
 
+// Steps shown one at a time. Only the current step is mounted (some steps act
+// as soon as they appear); it slides in from the side it comes from.
 export const MultiPageView = forwardRef(function MultiPageView(
   {
     children,
@@ -19,26 +22,30 @@ export const MultiPageView = forwardRef(function MultiPageView(
   ref,
 ) {
   const [active, setActive] = useState<number>(0);
-  const pages = useMemo(() => Children.count(children), [children]);
+  // Read outside state updaters, so onChange never updates the parent while
+  // this component renders.
+  const current = useRef(0);
+  const [direction, setDirection] = useState<"next" | "back">("next");
+  const pages = useMemo(() => Children.toArray(children), [children]);
 
   const next = useCallback(
     (page: number = 1) => {
-      setActive((prev) => {
-        const value = Math.min(prev + page, pages - 1);
-        if (onChange) onChange(value);
-        return value;
-      });
+      const value = Math.min(current.current + page, pages.length - 1);
+      current.current = value;
+      setDirection("next");
+      setActive(value);
+      if (onChange) onChange(value);
     },
-    [onChange, pages],
+    [onChange, pages.length],
   );
 
   const back = useCallback(
     (page: number = 1) => {
-      setActive((prev) => {
-        const value = Math.max(prev - page, 0);
-        if (onChange) onChange(value);
-        return value;
-      });
+      const value = Math.max(current.current - page, 0);
+      current.current = value;
+      setDirection("back");
+      setActive(value);
+      if (onChange) onChange(value);
     },
     [onChange],
   );
@@ -49,10 +56,18 @@ export const MultiPageView = forwardRef(function MultiPageView(
   }));
 
   return (
-    <SwipeableViews className={styles.container} index={active} disabled={true}>
-      {Children.map(children, (child, index: number) =>
-        active === index ? child : <></>,
-      )}
-    </SwipeableViews>
+    // The padding (taken back by the negative margin) leaves room for 3 px
+    // focus rings with a 3 px offset.
+    <div className={styles.container}>
+      <div
+        key={active}
+        className={clsx(styles.slide, {
+          [styles.fromRight]: direction === "next",
+          [styles.fromLeft]: direction === "back",
+        })}
+      >
+        {pages[active]}
+      </div>
+    </div>
   );
 });

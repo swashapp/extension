@@ -1,14 +1,21 @@
-/* Dark theme */
-
-[data-theme="dark"] .row button:hover svg path {
-  stroke: var(--color-light-grey);
+/* Restore options: an even two-by-two grid of the same-size buttons. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
-/* Responsive */
+.grid > :global(*) {
+  width: 100%;
+  max-width: none;
+}
 
-@media only screen and (max-width: 767px) {
-  .row {
-    flex-direction: column !important;
-    gap: 20px !important;
+.grid :global(button) {
+  width: 100%;
+}
+
+@media only screen and (max-width: 39.99rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,46 +1,63 @@
+/* Keep room for the scrollbar on every page, so the centred tab bar and the
+   page do not shift sideways when a page starts or stops scrolling. */
+:global(html) {
+  scrollbar-gutter: stable;
+}
+
 .container {
   width: 100vw;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
+/* Wide windows gain margin, not a wider shell. Gutters follow the website:
+   16px below 40rem, 24px below 64rem, 32px from 64rem. */
 .page {
-  width: calc(100% - 256px);
-  height: max-content;
+  --gutter: 2rem;
+
+  width: 100%;
+  max-width: calc(84rem + 2 * var(--gutter));
   min-height: 100vh;
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 8rem;
+  gap: 1.5rem;
 }
 
 .content {
-  padding: 64px;
+  min-width: 0;
 }
 
-.logo {
-  display: none !important;
+/* Keep running text near 65 characters a line. */
+.content :global(p) {
+  max-width: 65ch;
 }
 
 /* Responsive */
 
-@media only screen and (max-width: 1439px) {
-  .content {
-    padding: 48px;
+@media only screen and (max-width: 63.99rem) {
+  .page {
+    --gutter: 1.5rem;
   }
 }
 
-@media only screen and (max-width: 1199px) {
+@media only screen and (max-width: 47.99rem) {
   .page {
-    width: 100vw;
-    height: max-content;
-    min-height: calc(100vh - 64px);
-
-    padding-bottom: 64px;
+    padding-bottom: 7rem;
   }
+}
 
+@media only screen and (max-width: 39.99rem) {
+  .page {
+    --gutter: 1rem;
+
+    padding-top: 1rem;
+    gap: 1rem;
+  }
+}
+
+/* Laptop and tablet: more room between the page title and the page. */
+@media only screen and (min-width: 40rem) {
   .content {
-    padding: 32px;
-  }
-
-  .logo {
-    display: flex !important;
-    padding: 0 0 32px 0;
+    margin-top: 0.75rem;
   }
 }

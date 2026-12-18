@@ -16,11 +16,11 @@ import { isEmpty } from "@/utils/object.util";
 
 const ContentScript = (() => {
   const callbacks: Record<string, Any> = {};
-  const observerCallbacks: Record<string, Any> = {};
 
-  const getPropertyValue = (obj: Any, propertyPath: string): Any => {
+  // A property with no path to read is skipped, not fatal to the message.
+  const getPropertyValue = (obj: Any, propertyPath?: string): Any => {
     return propertyPath
-      .split(".")
+      ?.split(".")
       .reduce((acc, key) => (acc ? acc[key] : undefined), obj);
   };
 
@@ -199,7 +199,7 @@ const ContentScript = (() => {
               prop.function === "getBoundingClientRect" &&
               el instanceof HTMLElement
                 ? el.getBoundingClientRect()
-                : getPropertyValue(target, prop.property!);
+                : getPropertyValue(target, prop.property);
             if (value !== undefined) {
               item[prop.name] = value;
             }
@@ -246,7 +246,7 @@ const ContentScript = (() => {
             if (func === "getBoundingClientRect" && el instanceof HTMLElement) {
               value = el.getBoundingClientRect();
             } else if (targetElement) {
-              value = getPropertyValue(targetElement, property!);
+              value = getPropertyValue(targetElement, property);
             }
 
             if (value !== undefined) {
@@ -279,7 +279,6 @@ const ContentScript = (() => {
     event: EventCollectorEvent,
     callback: (e: Event, index: number) => void,
     collector: CollectorBase<ContentEventCollector>,
-    callbackName: string,
   ): void => {
     let targetNode = selectElements(
       document,
@@ -289,21 +288,38 @@ const ContentScript = (() => {
     if (!targetNode) return;
     if (targetNode instanceof NodeList) targetNode = targetNode[0];
 
-    const observer = new MutationObserver(() => {
+    // Track elements, not list positions, so re-rendered elements get bound.
+    const bound = new WeakSet<Element>();
+    const bind = () => {
       const elements = selectElements(document, event.selector, true);
       if (!(elements instanceof NodeList)) return;
 
       elements.forEach((el, idx) => {
+        if (bound.has(el)) return;
         if (event.conditions && !isCollectable(el, event.conditions)) return;
-        if (!observerCallbacks[`${callbackName}${idx}`]) {
-          const cb = (e: Event) => callback(e, idx);
-          observerCallbacks[`${callbackName}${idx}`] = cb;
-          el.addEventListener(event.event_name, cb);
-        }
+        bound.add(el);
+        el.addEventListener(event.event_name, (e: Event) => callback(e, idx));
       });
-    });
+    };
 
-    observer.observe(targetNode, collector.observing_config || {});
+    new MutationObserver(bind).observe(
+      targetNode,
+      collector.observing_config || {},
+    );
+    bind();
+  };
+
+  // Modules can arrive after the page loaded, so run at once if it has.
+  const whenReady = (
+    stage: "DOMContentLoaded" | "load",
+    run: () => void,
+  ): void => {
+    const passed =
+      stage === "load"
+        ? document.readyState === "complete"
+        : document.readyState !== "loading";
+    if (passed) run();
+    else window.addEventListener(stage, run, { once: true });
   };
 
   const exportLog = (
@@ -388,19 +404,15 @@ const ContentScript = (() => {
       } else {
         const readyEventMap: Record<string, () => void> = {
           windowLoad: () =>
-            window.addEventListener("load", () =>
-              handleDOMReady(event, callback),
-            ),
+            whenReady("load", () => handleDOMReady(event, callback)),
           DOMChange: () =>
-            window.addEventListener("DOMContentLoaded", () =>
-              observeDOMChanges(event, callback, item, callbackName),
+            whenReady("DOMContentLoaded", () =>
+              observeDOMChanges(event, callback, item),
             ),
           windowChange: () =>
-            window.addEventListener("load", () =>
-              observeDOMChanges(event, callback, item, callbackName),
-            ),
+            whenReady("load", () => observeDOMChanges(event, callback, item)),
           DOMLoad: () =>
-            window.addEventListener("DOMContentLoaded", () =>
+            whenReady("DOMContentLoaded", () =>
               handleDOMReady(event, callback),
             ),
         };

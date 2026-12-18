@@ -4,6 +4,8 @@ import { EndAdornment } from "@/ui/components/input/end-adornments/end-adornment
 import DisplayIcon from "~/images/icons/display.svg?react";
 import HideIcon from "~/images/icons/hide.svg?react";
 
+import styles from "./end-adornment.module.css";
+
 export function ShowEndAdornment({
   show,
   onClick,
@@ -13,11 +15,19 @@ export function ShowEndAdornment({
 }): ReactNode {
   return (
     <EndAdornment>
-      {show ? (
-        <HideIcon className={"pointer"} onClick={onClick} />
-      ) : (
-        <DisplayIcon className={"pointer"} onClick={onClick} />
-      )}
+      <button
+        type={"button"}
+        className={styles.action}
+        aria-label={"Show password"}
+        aria-pressed={show}
+        onClick={onClick}
+      >
+        {show ? (
+          <HideIcon aria-hidden={true} />
+        ) : (
+          <DisplayIcon aria-hidden={true} />
+        )}
+      </button>
     </EndAdornment>
   );
 }

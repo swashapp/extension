@@ -38,6 +38,7 @@ Current work and durable project context live in the repository:
 | `src/paths.ts`      | Service endpoints and every internal page address            |
 | `public/`           | Images, icons, and other static files copied into the build  |
 | `dev/release.js`    | Zips `dist/` into `releases/`                                |
+| `dev/capture/`      | Mock-data dashboard screenshots into `captures/`             |
 | `subgraph/`         | Separate The Graph project, not part of the extension build  |
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the authoritative

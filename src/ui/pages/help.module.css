@@ -1,70 +1,128 @@
-.container {
-  width: 748px;
-  margin: auto;
+.topic,
+.topic:hover {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
 }
 
-.option {
-  width: 198px;
-  height: 198px;
-
-  padding: 18px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-
-  color: var(--color-darkest-grey);
+.topic:hover .topicTitle {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.option:hover {
-  border: 1px solid var(--color-black);
-  color: unset;
+.topic:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
-.image {
-  width: 150px;
-  height: auto;
-
-  top: 10px;
-  left: 0;
-  right: 0;
-  margin: auto;
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .option:hover {
-  color: var(--color-darkest-grey);
+.topicTitle {
+  font-size: 1.125rem;
 }
 
-/* Responsive */
-
-@media only screen and (max-width: 1023px) {
-  .container {
-    width: 634px;
-    margin: auto;
-  }
-
-  .option {
-    width: 160px;
-    height: 160px;
-  }
-
-  .image {
-    width: 110px;
-  }
+.topicText {
+  font-size: 1rem;
 }
 
-@media only screen and (max-width: 767px) {
-  .container {
-    width: 100%;
-    justify-content: center;
-  }
+.wallet {
+  font-variant-numeric: tabular-nums;
+}
 
-  .option {
-    width: 140px;
-    height: 140px;
-  }
+.copy {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
 
-  .image {
-    width: 110px;
-  }
+.copy:hover {
+  background: var(--color-layer);
+}
+
+.copy:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.copy [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.copy [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.guides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guides li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+/* Guide rows: as large as the topic titles, with an arrow. */
+.guide,
+.guide:hover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.guide span {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+}
+
+.guide:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.guideArrow {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.guideArrow [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.guide:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* The Contact card with the version and legal links right under it. */
+.contactColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footline {
+  padding-left: 0.25rem;
 }

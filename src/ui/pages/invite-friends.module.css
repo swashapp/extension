@@ -1,70 +1,14 @@
-.progress {
-  width: 100%;
-  background-color: #e0e0e0;
-  border-radius: 25px;
-  overflow: hidden;
-}
-
-.progress .bar {
-  height: 10px;
-  background-color: var(--color-black);
-  border-radius: 25px;
-  transition: width 0.3s ease-in-out;
-}
-
-.create {
-  color: var(--color-dark-purple);
-}
-
-.first path {
-  stroke: var(--color-dark-purple) !important;
-}
-
-.share {
-  width: max-content;
-
-  left: 0;
-  right: 0;
-
-  margin-left: auto;
-  margin-right: auto;
-
-  padding: 0 12px;
-  text-transform: uppercase;
-
-  color: var(--color-grey);
-}
-
-.banner {
-  color: var(--color-jet-black);
-  height: unset !important;
-}
-
-.banner.banner1 {
-  --color: var(--color-lightest-grey);
-}
-
-.banner.banner2 {
-  --color: var(--color-soft-green);
-}
-
-.banner.banner3 {
-  --color: var(--color-purple);
-}
-
-.image {
-  width: 80%;
-  max-width: 250px;
-  height: auto;
-
-  margin: auto;
-}
-
 .referrals {
-  width: 1000px;
+  width: 100%;
+}
+
+.header {
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .links {
+  width: 100%;
   border-collapse: collapse;
 }
 
@@ -72,7 +16,12 @@
 .links td {
   padding: 12px 16px;
   text-align: left;
-  border-bottom: 1px solid var(--color-light-grey);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.links th p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }
 
 .links th:last-child,
@@ -85,96 +34,182 @@
 }
 
 .links tr:hover td {
-  background-color: var(--color-light-grey);
+  background-color: var(--color-layer);
 }
 
+/* Phones: one box per link instead of the table. */
 .content {
   display: none !important;
 }
 
 .box {
-  min-width: 240px;
-
-  border-radius: 16px;
-  border: 1px solid var(--color-light-grey);
-  padding: 12px 12px 16px 12px;
+  min-width: 15rem;
   flex: 1 0 0;
+  padding: 12px 12px 16px;
+  border-radius: var(--radius-tile);
+  border: 1px solid var(--color-line);
 }
 
+/* The new-link form fills the card. */
 .add {
-  width: 544px;
+  width: 100%;
 }
 
-.slider {
-  width: calc(544px - 32px);
-  margin-left: 9px;
+/* Same role as a field label. */
+.legend {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* The bonus split bar with both shares written inside it. */
+/* Share buttons: labelled pills like secondary buttons. */
+.share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 999px;
+
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition: background-color var(--hover) var(--ease-standard);
+}
+
+.share:hover {
+  background: var(--color-layer);
+}
+
+.share:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.share img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+}
+
+/* Each network in its own brand colour, with a white mark. */
+.x,
+.facebook,
+.linkedin {
+  border-color: transparent;
+  color: var(--color-white);
+}
+
+.x img,
+.facebook img,
+.linkedin img {
+  filter: brightness(0) invert(1);
+}
+
+.x {
+  background: #000000;
+}
+
+.facebook {
+  background: #0866ff;
+}
+
+.linkedin {
+  background: #0a66c2;
+}
+
+/* Email in Gmail's colours: a white button with the four-colour mark. */
+.email {
+  border-color: #dadce0;
+  background: #ffffff;
+  color: #202124;
+}
+
+.email svg {
+  width: 1.25rem;
+  height: 0.9375rem;
+}
+
+.x:hover {
+  background: #2b2b2b;
+}
+
+.facebook:hover {
+  background: #0757d4;
+}
+
+.linkedin:hover {
+  background: #0857a6;
+}
+
+.email:hover {
+  background: #f1f3f4;
+}
+
+[data-theme="dark"] .email {
+  border-color: transparent;
+}
+
+[data-theme="dark"] .x {
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+
+.loading {
+  font-size: 1.25rem;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.way {
+  align-items: flex-start;
+}
+
+.wayTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.wayText {
+  max-width: 65ch;
+  color: var(--color-muted);
+}
+
+.more,
+.more:hover {
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.more:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 /* Dark theme */
 
-[data-theme="dark"] .icon {
-  background-color: var(--color-light-grey);
-}
-
-[data-theme="dark"] .next path {
-  stroke: var(--color-light-grey);
-}
-
-[data-theme="dark"] .banner1 {
-  --color: var(--color-jet-black);
-  color: var(--color-light-grey);
-}
-
-[data-theme="dark"] .banner1 .image {
-  mix-blend-mode: difference;
-}
-
-[data-theme="dark"] .links tr:hover td {
-  background-color: var(--color-jet-black);
-}
-
 /* Responsive */
 
-@media only screen and (max-width: 1439px) {
-  .main {
-    flex-direction: column !important;
-  }
-
-  .banner {
-    height: 288px !important;
-    flex-direction: row-reverse !important;
-  }
-
-  .banner > div {
-    width: 50% !important;
-  }
-
-  .banner > div > div {
-    width: 302px !important;
-  }
-
-  .banner > div > a {
-    width: 204px;
-  }
-
-  .image {
-    height: 208px;
-    width: auto;
-    max-width: unset;
-  }
-}
-
-@media only screen and (max-width: 1199px) {
-  .referrals {
-    width: 100%;
-  }
-
-  .links {
-    width: max-content;
-  }
-}
-
-@media only screen and (max-width: 1023px) {
+/* The table needs about 700 px; narrower cards replace it. */
+@media only screen and (max-width: 71.99rem) {
   .links {
     display: none;
   }
@@ -184,40 +219,14 @@
   }
 }
 
-@media only screen and (max-width: 767px) {
-  .balances {
-    flex-direction: column !important;
+/* One column: the referral bonus leads, and "How the bonus is shared" takes
+   its place after the links. */
+@media only screen and (max-width: 63.99rem) {
+  .first {
+    order: -1;
   }
 
-  .header {
-    flex-wrap: wrap;
-    gap: 32px;
-  }
-
-  .banner {
-    height: unset !important;
-    flex-direction: column !important;
-  }
-
-  .banner > div,
-  .banner > div > div {
-    width: 100% !important;
-  }
-
-  .banner > div > a {
-    width: 204px;
-    margin: auto;
-  }
-
-  .box {
-    width: 100%;
-  }
-
-  .add {
-    width: min(544px, calc(100vw - 64px));
-  }
-
-  .slider {
-    width: calc(100% - 32px);
+  .after {
+    order: 1;
   }
 }

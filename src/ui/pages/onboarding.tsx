@@ -1,4 +1,3 @@
-import { MobileStepper } from "@mui/material";
 import clsx from "clsx";
 import {
   ReactNode,
@@ -17,8 +16,13 @@ import { helper } from "@/helper";
 import { WEBSITE_URLs } from "@/paths";
 import { AccountInfoRes } from "@/types/api/account.type";
 import { MultiPageRef } from "@/types/ui.type";
+import {
+  SupportingArt,
+  SupportingScene,
+} from "@/ui/components/art/supporting-art";
 import { GrantPermissionAlert } from "@/ui/components/grant-permission/grant-permission-alert";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
+import { OnboardingAboutYou } from "@/ui/components/onboarding/onboarding-about-you";
 import { OnboardingCheckEmail } from "@/ui/components/onboarding/onboarding-check-email";
 import { OnboardingCompleted } from "@/ui/components/onboarding/onboarding-completed";
 import { OnboardingPrivacyPolicy } from "@/ui/components/onboarding/onboarding-privacy-policy";
@@ -34,10 +38,9 @@ import { OnboardingVerifyCode } from "@/ui/components/onboarding/onboarding-veri
 import { OnboardingWaitForDone } from "@/ui/components/onboarding/onboarding-wait-for-done";
 import { OnboardingWelcome } from "@/ui/components/onboarding/onboarding-welcome";
 import { showPopup } from "@/ui/components/popup/popup";
-import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { toastMessage } from "@/ui/components/toast/toast-message";
+import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
-import { padWithZero } from "@/utils/string.util";
 
 import styles from "./onboarding.module.css";
 
@@ -50,8 +53,48 @@ const RegisterBaseFlow = [
   OnboardingPages.REFERRAL_CODE,
   OnboardingPages.VERIFY_CODE,
   OnboardingPages.REGISTER,
+  OnboardingPages.ABOUT_YOU,
   OnboardingPages.COMPLETED,
 ];
+
+// The mint panel beside each step (ADR 0011, one colour since ADR 0026): an
+// illustration and, in sign-up, the step it belongs to.
+const SIGN_UP_STEPS = [
+  "Create account",
+  "Verify email",
+  "About you",
+  "Start earning",
+];
+const PANEL: Record<
+  OnboardingPages,
+  { scene: SupportingScene; step?: number }
+> = {
+  [OnboardingPages.WELCOME]: { scene: "human" },
+  [OnboardingPages.PRIVACY_POLICY]: {
+    scene: "browser",
+    step: 0,
+  },
+  [OnboardingPages.CHECK_EMAIL]: { scene: "message", step: 0 },
+  [OnboardingPages.SET_PASSWORD]: { scene: "human", step: 0 },
+  [OnboardingPages.RECAPTCHA]: { scene: "browser", step: 1 },
+  [OnboardingPages.SEND_EMAIL]: { scene: "message", step: 1 },
+  [OnboardingPages.REFERRAL_CODE]: {
+    scene: "friends",
+    step: 1,
+  },
+  [OnboardingPages.VERIFY_CODE]: { scene: "app", step: 1 },
+  [OnboardingPages.REGISTER]: { scene: "app", step: 1 },
+  [OnboardingPages.ABOUT_YOU]: { scene: "human", step: 2 },
+  [OnboardingPages.COMPLETED]: { scene: "offers", step: 3 },
+  [OnboardingPages.LOGIN_WITH_USER_PASS]: { scene: "human" },
+  [OnboardingPages.LOGIN_WITH_WALLET]: { scene: "human" },
+  [OnboardingPages.RESTORE_OPTIONS]: { scene: "support" },
+  [OnboardingPages.RESTORE_BACKUP]: { scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_NOTICE]: { scene: "support" },
+  [OnboardingPages.RESET_PASSWORD_EMAIL]: { scene: "message" },
+  [OnboardingPages.RESET_PASSWORD]: { scene: "app" },
+  [OnboardingPages.SETUP_ACCOUNT_NOTICE]: { scene: "support" },
+};
 
 export function Onboarding(): ReactNode {
   const ref = useRef<MultiPageRef>();
@@ -137,82 +180,83 @@ export function Onboarding(): ReactNode {
     });
   }, []);
 
-  const OnboardingStep = useCallback(
-    (props: { page: OnboardingPages }) => {
-      switch (props.page) {
-        case OnboardingPages.WELCOME:
-          return <OnboardingWelcome />;
-        case OnboardingPages.PRIVACY_POLICY:
-          return <OnboardingPrivacyPolicy />;
-        case OnboardingPages.CHECK_EMAIL:
-          return <OnboardingCheckEmail />;
-        case OnboardingPages.SET_PASSWORD:
-          return <OnboardingSetPassword />;
-        case OnboardingPages.RECAPTCHA:
-          return <OnboardingRecaptcha />;
-        case OnboardingPages.SEND_EMAIL:
-          return <OnboardingWaitForDone action={verifyEmail} />;
-        case OnboardingPages.REFERRAL_CODE:
-          return <OnboardingReferralCode />;
-        case OnboardingPages.VERIFY_CODE:
-          return <OnboardingVerifyCode />;
-        case OnboardingPages.REGISTER:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await registerAccount();
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.LOGIN_WITH_USER_PASS:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await getEncryptedData();
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.RESTORE_OPTIONS:
-          return <OnboardingRestoreOptions />;
-        case OnboardingPages.RESTORE_BACKUP:
-          return <OnboardingRestoreBackup />;
-        case OnboardingPages.LOGIN_WITH_WALLET:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.RESET_PASSWORD_NOTICE:
-          return <OnboardingResetPasswordNotice />;
-        case OnboardingPages.RESET_PASSWORD_EMAIL:
-          return <OnboardingResetPasswordEmail />;
-        case OnboardingPages.SETUP_ACCOUNT_NOTICE:
-          return <OnboardingSetupAccountNotice />;
-        case OnboardingPages.RESET_PASSWORD:
-          return (
-            <OnboardingWaitForDone
-              action={async () => {
-                await resetWallet();
-                toastMessage(
-                  "success",
-                  SystemMessage.SUCCESSFULLY_RESET_PASSWORD,
-                );
-                await login();
-              }}
-            />
-          );
-        case OnboardingPages.COMPLETED:
-          return <OnboardingCompleted />;
-        default:
-          return null;
-      }
-    },
-    [getEncryptedData, login, registerAccount, resetWallet, verifyEmail],
-  );
+  // A render function, not a component: a component type made in a callback
+  // changes with its dependencies and remounts the step, which re-runs it.
+  const renderStep = (page: OnboardingPages): ReactNode => {
+    switch (page) {
+      case OnboardingPages.WELCOME:
+        return <OnboardingWelcome />;
+      case OnboardingPages.PRIVACY_POLICY:
+        return <OnboardingPrivacyPolicy />;
+      case OnboardingPages.CHECK_EMAIL:
+        return <OnboardingCheckEmail />;
+      case OnboardingPages.SET_PASSWORD:
+        return <OnboardingSetPassword />;
+      case OnboardingPages.RECAPTCHA:
+        return <OnboardingRecaptcha />;
+      case OnboardingPages.SEND_EMAIL:
+        return <OnboardingWaitForDone action={verifyEmail} />;
+      case OnboardingPages.REFERRAL_CODE:
+        return <OnboardingReferralCode />;
+      case OnboardingPages.VERIFY_CODE:
+        return <OnboardingVerifyCode />;
+      case OnboardingPages.REGISTER:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await registerAccount();
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.LOGIN_WITH_USER_PASS:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await getEncryptedData();
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.RESTORE_OPTIONS:
+        return <OnboardingRestoreOptions />;
+      case OnboardingPages.RESTORE_BACKUP:
+        return <OnboardingRestoreBackup />;
+      case OnboardingPages.LOGIN_WITH_WALLET:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.RESET_PASSWORD_NOTICE:
+        return <OnboardingResetPasswordNotice />;
+      case OnboardingPages.RESET_PASSWORD_EMAIL:
+        return <OnboardingResetPasswordEmail />;
+      case OnboardingPages.SETUP_ACCOUNT_NOTICE:
+        return <OnboardingSetupAccountNotice />;
+      case OnboardingPages.RESET_PASSWORD:
+        return (
+          <OnboardingWaitForDone
+            action={async () => {
+              await resetWallet();
+              toastMessage(
+                "success",
+                SystemMessage.SUCCESSFULLY_RESET_PASSWORD,
+              );
+              await login();
+            }}
+          />
+        );
+      case OnboardingPages.ABOUT_YOU:
+        return <OnboardingAboutYou />;
+      case OnboardingPages.COMPLETED:
+        return <OnboardingCompleted />;
+      default:
+        return null;
+    }
+  };
 
   const pages = useMemo(() => {
     switch (flow) {
@@ -257,6 +301,10 @@ export function Onboarding(): ReactNode {
     }
   }, [flow]);
 
+  const current = pages[page] ?? OnboardingPages.WELCOME;
+  const panel = PANEL[current];
+  const signUp = flow === OnboardingFlows.REGISTER;
+
   return (
     <OnboardingContext.Provider
       value={{
@@ -284,62 +332,79 @@ export function Onboarding(): ReactNode {
         setCode,
         resetRequestId,
 
-        next: (page = 1) => ref.current?.next(page),
-        back: (page = 1) => ref.current?.back(page),
+        next: useCallback((page = 1) => ref.current?.next(page), []),
+        back: useCallback((page = 1) => ref.current?.back(page), []),
       }}
     >
-      <div className={clsx("no-overflow", styles.container)}>
-        <div className={clsx("flex col", styles.stepper)}>
-          <div
-            className={clsx("flex justify-between border-box", styles.boxing)}
+      <div className={styles.layout}>
+        <aside className={clsx(styles.panel, styles.mint)}>
+          <div className={styles.panelHead}>
+            <img
+              className={styles.logo}
+              src={"/images/logos/swash-dark.svg"}
+              alt={"Swash"}
+            />
+            <DarkModeToggle />
+          </div>
+          <p className={styles.claim}>
+            {flow === OnboardingFlows.REGISTER &&
+            current !== OnboardingPages.WELCOME
+              ? "Your data, your share."
+              : "Earn from the data you already create."}
+          </p>
+          <div className={styles.art} aria-hidden={true}>
+            <SupportingArt scene={panel.scene} />
+          </div>
+          {signUp && panel.step !== undefined ? (
+            <>
+              <ol className={styles.steps} aria-label={"Sign-up steps"}>
+                {SIGN_UP_STEPS.map((step, index) => (
+                  <li
+                    key={step}
+                    className={clsx(styles.step, {
+                      [styles.done]: index < (panel.step ?? 0),
+                      [styles.now]: index === panel.step,
+                    })}
+                    aria-current={index === panel.step ? "step" : undefined}
+                  >
+                    <span className={styles.dot} aria-hidden={true}>
+                      {index < (panel.step ?? 0) ? "✓" : index + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <p className={clsx("small bold", styles.stepLine)}>
+                Step {panel.step + 1} of {SIGN_UP_STEPS.length} ·{" "}
+                {SIGN_UP_STEPS[panel.step]}
+              </p>
+            </>
+          ) : null}
+        </aside>
+        <main className={styles.main}>
+          <MultiPageView ref={ref} onChange={setPage}>
+            {pages.map((page: OnboardingPages, index: number) => (
+              <div key={`${page}-${index}`} className={styles.card}>
+                {renderStep(page)}
+              </div>
+            ))}
+          </MultiPageView>
+          <p
+            className={clsx("small muted", styles.footer, {
+              [styles.wide]: pages[page] === OnboardingPages.ABOUT_YOU,
+            })}
           >
-            <SwashLogo />
-            <div className={clsx("flex align-center", styles.progress)}>
-              <p className={"smaller bold"}>{padWithZero(page)}</p>
-              <MobileStepper
-                className={clsx("border-box", styles.bar)}
-                variant={"progress"}
-                steps={pages.length}
-                position={"static"}
-                activeStep={page}
-                nextButton={null}
-                backButton={null}
-                LinearProgressProps={{
-                  className: styles.line,
-                }}
-              />
-              <p className={"smaller bold"}>{padWithZero(pages.length)}</p>
-            </div>
-          </div>
-          <div className={clsx("flex col center", styles.swiper)}>
-            <MultiPageView ref={ref} onChange={setPage}>
-              {pages.map((page: OnboardingPages, index: number) => (
-                <div key={`page-${index}`} className={styles.card}>
-                  <OnboardingStep key={page} page={page} />
-                </div>
-              ))}
-            </MultiPageView>
-          </div>
-          <div
-            className={clsx("flex justify-center border-box", styles.boxing)}
-          >
-            <p className={clsx("text-center", styles.footer)}>
-              This site is protected by reCAPTCHA and the{" "}
-              <a
-                href={WEBSITE_URLs.privacy}
-                target={"_blank"}
-                rel={"noreferrer"}
-              >
-                Swash Privacy Policy
-              </a>{" "}
-              and{" "}
-              <a href={WEBSITE_URLs.terms} target={"_blank"} rel={"noreferrer"}>
-                Terms of Use
-              </a>{" "}
-              apply.
-            </p>
-          </div>
-        </div>
+            This site is protected by reCAPTCHA and the{" "}
+            <a href={WEBSITE_URLs.privacy} target={"_blank"} rel={"noreferrer"}>
+              Swash Privacy Policy
+            </a>{" "}
+            and{" "}
+            <a href={WEBSITE_URLs.terms} target={"_blank"} rel={"noreferrer"}>
+              Terms of Use
+            </a>{" "}
+            apply.
+          </p>
+        </main>
       </div>
     </OnboardingContext.Provider>
   );

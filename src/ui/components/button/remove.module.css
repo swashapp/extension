@@ -1,19 +1,68 @@
+/* The button keeps its width so "Remove" never breaks; the item name
+   beside it takes the rest of the row. */
 .button {
+  flex: none;
+  white-space: nowrap;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+
+  background: transparent;
   cursor: pointer;
   user-select: none;
-  opacity: 1;
+
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
 .button:hover {
-  opacity: 0.6;
+  background: var(--color-layer);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .icon {
+  display: inline-flex;
   width: 16px;
   height: 16px;
   margin-right: 12px;
 }
 
+/* Destructive text keeps 4.5:1 in both themes. */
 .text {
-  color: var(--color-red);
+  color: var(--color-danger-ink);
+  font-weight: 600;
+}
+
+/* Phones: the bin alone, a 44 px target, so names keep the room. "Remove"
+   stays as the button's accessible name. */
+@media only screen and (max-width: 39.99rem) {
+  .button {
+    position: relative;
+    display: grid !important;
+    place-items: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+
+  .icon {
+    margin: 0;
+  }
+
+  .text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

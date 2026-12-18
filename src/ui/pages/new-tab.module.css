@@ -1,247 +1,508 @@
-::placeholder {
-  color: white;
-  opacity: 0.75;
-  font-size: 16px;
-}
+/* New tab (ADR 0011): an illustrated Swash scene that follows the time of
+   day, or the photo or colour chosen in Customize. */
+.page {
+  --ink: var(--color-white);
+  --ink-shadow: 0 2px 16px #00000066;
 
-.container {
-  width: 100vw;
-  height: 100vh;
-
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-attachment: fixed;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #242424;
+  background-position: center;
   background-size: cover;
-
-  top: 0;
-  left: 0;
-
-  display: grid;
-  grid-template-rows: repeat(3, 1fr);
-  grid-auto-rows: 1fr;
+  color: var(--ink);
 }
+
+/* ---------- The scene ---------- */
+
+/* The scene component draws the sky; the ink follows its brightness. */
+.scene {
+  --ink-shadow: none;
+}
+
+.scene[data-ink="dark"] {
+  --ink: var(--color-jet-black);
+}
+
+.scene[data-ink="light"] {
+  --ink: var(--color-white);
+}
+
+/* ---------- Glass ---------- */
+
+.glass {
+  background: var(--color-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 16px 40px var(--color-ink-a12),
+    inset 0 1px 0 var(--color-glass-strong),
+    0 0 0 1px var(--color-glass-strong);
+  color: var(--color-jet-black);
+}
+
+.page:not(.scene) .glass,
+.scene[data-ink="light"] .glass {
+  background: var(--glass-dark-field);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
+  backdrop-filter: blur(24px) saturate(180%) brightness(0.6);
+  box-shadow:
+    0 16px 40px var(--color-scrim),
+    inset 0 1px 0 var(--color-glass-faint),
+    0 0 0 1px var(--color-glass-edge);
+  color: var(--glass-dark-ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--color-ink);
+  }
+}
+
+/* ---------- Top bar ---------- */
+
+.bar {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logo {
+  width: 1.125rem;
+  height: 1.5rem;
+}
+
+.logo path {
+  fill: currentColor;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+.dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent);
+}
+
+.dot.banned {
+  background: var(--color-red);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-red) 30%, transparent);
+}
+
+.dot.off {
+  background: var(--color-warning-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-warning-line),
+    0 0 0 3px color-mix(in srgb, var(--color-warning-surface) 35%, transparent);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 999px;
+}
+
+.icon,
+.customize {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.customize {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.25rem;
+  padding: 0 1.125rem 0 0.875rem;
+  background: var(--glass-light-hover);
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+}
+
+.icon svg,
+.customize svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.customize svg {
+  flex: none;
+}
+
+/* The theme icons are filled shapes (the website's Material icons). */
+.themeIcon svg {
+  stroke: none;
+}
+
+.themeIcon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.customizeText {
+  white-space: nowrap;
+}
+
+.icon:hover,
+.customize:hover,
+.pill:hover {
+  background-color: var(--color-glass-faint);
+}
+
+.pill:focus-visible,
+.icon:focus-visible,
+.customize:focus-visible,
+.appLink:focus-visible,
+.remove:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Clock and search ---------- */
+
+.hero {
+  position: absolute;
+  top: 18vh;
+  left: 6vw;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(40rem, 88vw);
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ink);
+  text-shadow: var(--ink-shadow);
+}
+
+.greeting {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: inherit;
+}
+
+.time {
+  font-size: clamp(4rem, 9vw, 6.5rem) !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  transition: opacity 200ms var(--ease-standard);
+}
+
+.time.waiting {
+  opacity: 0;
+}
+
+.date {
+  font-size: 1.25rem !important;
+  font-weight: 500 !important;
+  color: inherit;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* Focus turns the edge into an accent line with a soft halo, like the
+   dashboard fields (ADR 0016). */
+.search {
+  transition: box-shadow var(--hover) var(--ease-standard);
+}
+
+.page .search.glass:focus-within {
+  box-shadow:
+    0 16px 40px var(--color-ink-a12),
+    inset 0 0 0 2px var(--color-jet-black),
+    0 0 0 5px var(--color-ink-a20);
+}
+
+.page:not(.scene) .search.glass:focus-within,
+.scene[data-ink="light"] .search.glass:focus-within {
+  box-shadow:
+    0 16px 40px var(--color-scrim),
+    inset 0 0 0 2px var(--dark-action),
+    0 0 0 5px color-mix(in srgb, var(--dark-action) 25%, transparent);
+}
+
+/* ---------- Shortcut dock ---------- */
+
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: 2;
+  max-width: calc(100vw - 3rem);
+  padding: 0.5rem;
+  border-radius: 1.5rem;
+  transform: translateX(-50%);
+}
+
+.dock ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.app {
+  position: relative;
+}
+
+.appLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 5.5rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Hover and press change the shadow only, so icons keep their size. */
+/* Names follow the glass, not the dark theme's global link colour. */
+.dock .appLink {
+  color: inherit;
+}
+
+.appLink:hover .fav {
+  box-shadow: 0 8px 22px #14141440;
+}
+
+/* App icons (ADR 0012): a white rounded square the site icon fills, with
+   an 8 px margin so round icons are not cut by the corners. */
+.fav {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.5rem;
+  border-radius: 1.1rem;
+  background: var(--color-white);
+  box-shadow: 0 6px 16px var(--color-ink-a15);
+  overflow: hidden;
+  transition: box-shadow var(--hover) var(--ease-standard);
+}
+
+.fav img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.add {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed currentColor;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.add svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.add svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.add svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.appName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit !important;
+}
+
+/* Remove: a small round button on the tile's corner, shown on hover or focus. */
+.remove {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-jet-black);
+  color: var(--color-white);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: rotate(45deg);
+}
+
+.remove svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.remove svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+.app:hover .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+
+/* ---------- Ads and photo credit ---------- */
 
 .fullAds {
-  width: calc(100vw + 20px);
-  height: calc(100vh + 20px);
-
+  position: absolute;
   top: -20px;
   left: -20px;
-
   z-index: 0;
+  width: calc(100vw + 20px);
+  height: calc(100vh + 20px);
 }
 
-.row1,
-.row2 {
-  width: 100%;
-  padding: 20px;
+.ads {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
   z-index: 1;
-}
-
-.action {
-  padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.4);
-  border-radius: 8px;
-
-  user-select: none;
 }
 
 .copyright {
   position: absolute;
-  right: 20px;
-
-  color: white;
-  filter: drop-shadow(1px 1px 1px black);
-
-  writing-mode: vertical-rl;
-  user-select: none;
-}
-
-.search {
-  width: 100%;
-  max-width: 600px;
-}
-
-.ads {
-  grid-column: 1;
-  grid-row: 2 / 4;
-
-  padding: 20px;
-}
-
-.clock {
-  padding: 20px;
+  right: 1.5rem;
+  bottom: 1.5rem;
   z-index: 1;
+  font-size: 0.8125rem !important;
+  color: var(--color-white);
+  text-shadow: 0 1px 4px #000000b3;
 }
 
-.actions > div {
-  cursor: pointer;
-  filter: drop-shadow(1px 1px 1px black);
+.copyright a {
+  color: inherit;
+  text-decoration: underline;
 }
 
-.customize {
-  color: white;
-  cursor: pointer;
+@media (prefers-reduced-motion: reduce) {
+  .fav {
+    transition: none;
+  }
 }
 
-.actions > div > img,
-.customize > img {
-  max-width: 100%;
-  height: auto;
-  object-fit: cover;
-  vertical-align: middle;
-}
-
-.input {
-  width: 440px;
-  border-radius: 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.input input {
-  width: 100%;
-  height: 45px;
-  background: transparent;
-  color: white;
-
-  outline: none;
-  border: none;
-  border-radius: 5px;
-  padding: 0 20px 0 20px;
-}
-
-.sites {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: repeat(5, 1fr);
-  grid-auto-rows: minmax(72px, auto);
-}
-
-.box > a {
-  color: unset;
-  margin: unset;
-  text-decoration: unset;
-}
-
-.site {
-  width: 72px;
-  height: 72px;
-
-  border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.4);
-
-  cursor: pointer;
-}
-
-.site > img {
-  max-width: 48px;
-  height: auto;
-
-  border-radius: 10px;
-}
-
-.remove {
-  width: 15px;
-  height: 15px;
-
-  display: none;
-  top: 0;
-  right: 0;
-}
-
-.remove > img {
-  display: none;
-}
-
-.box > a:hover + .remove,
-.remove:hover {
-  background: red;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.box > a:hover + .remove > svg,
-.remove:hover > svg {
-  width: 10px;
-  height: 10px;
-
-  display: inline-block;
-  transform: rotate(45deg);
-}
-
-.time,
-.date {
-  width: max-content;
-
-  color: white;
-  filter: drop-shadow(1px 1px 1px black);
-}
-
-.date {
-  border-top: white solid 1px;
-}
-
-.ignore {
-  width: 100%;
-}
-
-.ignore > .col1 {
-  width: 20px;
-  height: 100%;
-  z-index: 1;
-}
-
-.ignore > .col2 {
-  width: 72px;
-  height: 100%;
-
-  flex-direction: column-reverse;
-}
-
-.ignore > .col2 .row1 {
-  width: 72px;
-  height: 20px;
-  z-index: 1;
-}
-
-.ignore > .col2 .row2 {
-  width: 72px;
-  height: 72px;
-  background: var(--color-jet-black);
-  border-radius: 20px;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.ignore > .col2 .row3 {
-  width: 72px;
-  height: calc(100% - 92px);
-  z-index: 1;
-}
-
-.ignore > .col3 {
-  width: calc(100% - 92px);
-  height: 100%;
-  z-index: 1;
-}
-
-/* Responsive */
-
-@media only screen and (max-width: 767px) {
-  .container {
-    grid-template-rows: repeat(1, 1fr);
+/* Narrow windows: the clock moves in from the edge, the dock scrolls. */
+@media only screen and (max-width: 47.99rem) {
+  /* The pill and the buttons share one row; the unit makes room. */
+  .unit {
+    display: none;
   }
 
-  .input {
-    width: 300px;
+  .customize {
+    margin-left: 0;
+    padding: 0;
   }
 
-  .sites {
-    display: grid;
-    gap: 20px;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: minmax(72px, auto);
+  .customizeText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .hero {
+    left: 1.5rem;
+    right: 1.5rem;
+    width: auto;
   }
 }

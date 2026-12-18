@@ -1,0 +1,79 @@
+/* Service or connection problem: the attention yellow (the shared
+   .surface-card.is-attn), as it blocks most of the dashboard (owner). The
+   banned red stays the strongest notice. */
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  animation: notice-in 420ms var(--ease-standard) backwards;
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-jet-black);
+  color: var(--color-warning-surface);
+}
+
+.mark svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  /* The global h2 is a 90 px display heading with tight spacing. */
+  letter-spacing: 0;
+  color: inherit;
+}
+
+.text {
+  color: var(--color-muted) !important;
+}
+
+.retry {
+  white-space: nowrap;
+}
+
+@media only screen and (max-width: 47.99rem) {
+  .notice {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .retry {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}

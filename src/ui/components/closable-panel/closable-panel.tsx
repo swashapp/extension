@@ -26,8 +26,10 @@ export function ClosablePanel({
         className,
       )}
     >
-      <CloseIcon
-        className={clsx("absolute pointer", styles.icon)}
+      <button
+        type={"button"}
+        aria-label={"Close"}
+        className={clsx("absolute", styles.icon)}
         onClick={() => {
           onClose && onClose();
           setClose(true);
@@ -35,7 +37,9 @@ export function ClosablePanel({
             setHide(true);
           }, 1000);
         }}
-      />
+      >
+        <CloseIcon aria-hidden={true} />
+      </button>
       {children}
     </div>
   );

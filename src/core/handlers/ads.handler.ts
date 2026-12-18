@@ -1,16 +1,12 @@
-import { tabs, Tabs } from "webextension-polyfill";
-
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { PreferenceManager } from "@/core/managers/preference.manager";
+import { getHelpers } from "@/core/runtime";
 import { ModuleHandler } from "@/enums/handler.enum";
 import { PlatformOS } from "@/enums/platform.enum";
 import { InMemoryModules } from "@/types/handler/module.type";
 import { ModuleConfiguration } from "@/types/storage/configuration.type";
-import { getExtensionURL } from "@/utils/browser.util";
 import { isTimeAfter } from "@/utils/date.util";
 import { wildcard } from "@/utils/pattern.util";
-
-const urls = ["chrome://newtab/", "edge://newtab/", "about:newtab"];
 
 export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
   constructor(
@@ -19,57 +15,19 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     private preferences: PreferenceManager,
   ) {
     super(ModuleHandler.ADS, onDiskModules, os);
+    this.contentScriptId = "AdsHandler";
     this.scripts = ["/core/scripts/ads.script.js"];
 
-    this.checkAndRedirectNewTab = this.checkAndRedirectNewTab.bind(this);
-    this.handleTabUpdated = this.handleTabUpdated.bind(this);
     this.getModules = this.getModules.bind(this);
+    this.getAdSlot = this.getAdSlot.bind(this);
   }
 
-  private async checkAndRedirectNewTab(tab: Tabs.Tab) {
-    const { status } = this.preferences.get("ads");
-
-    if (!status.fullscreen) return;
-    if (!urls.some((url) => [tab.url, tab.pendingUrl].includes(url))) return;
-
-    await tabs.update(tab.id, {
-      url: getExtensionURL("/ui/new-tab.html"),
-    });
+  public async load(syncScripts: boolean = true) {
+    if (syncScripts) await this.registerContentScript();
   }
 
-  private async handleTabUpdated(
-    _tabId: number,
-    changeInfo: Tabs.OnUpdatedChangeInfoType,
-    tab: Tabs.Tab,
-  ) {
-    if (changeInfo.status === "complete")
-      await this.checkAndRedirectNewTab(tab);
-  }
-
-  protected override async registerContentScript() {
-    await super.registerContentScript();
-
-    if (!tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
-      tabs.onCreated.addListener(this.checkAndRedirectNewTab);
-    if (!tabs.onUpdated.hasListener(this.handleTabUpdated))
-      tabs.onUpdated.addListener(this.handleTabUpdated);
-  }
-
-  protected override async unregisterContentScript() {
-    await super.unregisterContentScript();
-
-    if (tabs.onCreated.hasListener(this.checkAndRedirectNewTab))
-      tabs.onCreated.removeListener(this.checkAndRedirectNewTab);
-    if (tabs.onUpdated.hasListener(this.handleTabUpdated))
-      tabs.onUpdated.removeListener(this.handleTabUpdated);
-  }
-
-  public async load() {
-    await this.registerContentScript();
-  }
-
-  public async unload() {
-    await this.unregisterContentScript();
+  public async unload(syncScripts: boolean = true) {
+    if (syncScripts) await this.unregisterContentScript();
   }
 
   public async getModules(url: string) {
@@ -105,5 +63,10 @@ export class AdsHandler extends BaseModuleHandler<ModuleHandler.ADS> {
     }
 
     return modules;
+  }
+
+  // ads.script.ts asks for a slot per placement; the ads service owns zones.
+  public async getAdSlot(width: number, height: number) {
+    return (await getHelpers()).ads.getAdSlot(width, height);
   }
 }

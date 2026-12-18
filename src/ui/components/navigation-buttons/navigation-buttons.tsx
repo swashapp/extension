@@ -19,7 +19,7 @@ export function NavigationButtons({
   disableNext?: boolean;
 }): ReactNode {
   return (
-    <div className={"flex row align-center justify-between"}>
+    <div className={"flex row align-center justify-between navigation-buttons"}>
       <Button
         text={"Back"}
         color={ButtonColors.SECONDARY}

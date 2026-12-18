@@ -1,13 +1,58 @@
-.container {
-  width: unset !important;
-  height: unset !important;
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
 
-  top: 80px !important;
-  right: 64px !important;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
 
-  z-index: 2 !important;
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard);
 }
 
-.active * {
-  stroke: var(--color-dark-purple) !important;
+/* Hover shows the main-button pair: black in light theme, white in dark. */
+.button:hover,
+.button:focus-visible {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  animation: turn 420ms var(--ease-standard) backwards;
+}
+
+/* The new icon turns in when the theme changes. */
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.icon [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }

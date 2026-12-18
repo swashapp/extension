@@ -20,6 +20,8 @@ export interface PopupProps {
   closable: boolean;
   closeOnBackDropClick?: boolean;
   id?: string;
+  // The id of the heading that names the dialog.
+  labelledBy?: string;
 }
 
 let _item: PopupProps = { content: null, closable: false };
@@ -39,9 +41,11 @@ function Modal({
   content,
   size = "custom",
   paperClassName,
+  closable,
   closeOnBackDropClick,
   id,
-}: Omit<PopupProps, "closable">) {
+  labelledBy,
+}: PopupProps) {
   return (
     <>
       <CustomBackdrop
@@ -54,10 +58,18 @@ function Modal({
       />
       <Dialog
         id={id}
+        aria-labelledby={labelledBy}
         maxWidth={false}
         open={true}
         onClose={(_event, reason) => {
           if (reason === "backdropClick" && closeOnBackDropClick) {
+            closePopup();
+          }
+          // Escape closes any dialog the reader may dismiss.
+          if (
+            reason === "escapeKeyDown" &&
+            (closable || closeOnBackDropClick)
+          ) {
             closePopup();
           }
         }}
@@ -98,6 +110,8 @@ export function Popup(): ReactNode {
         )
       }
       size={values.size}
+      closable={values.closable}
+      labelledBy={values.labelledBy}
       paperClassName={values.paperClassName}
       closeOnBackDropClick={values.closeOnBackDropClick}
       id={values.id}

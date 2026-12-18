@@ -8,8 +8,6 @@ export type DefaultReferralLinkReq = {
   referral_id: string;
 };
 
-export type ModifyReferralLinkReq = AddReferralLinkReq & DefaultReferralLinkReq;
-
 export type ReferralLinkRes = {
   id: string;
   title: string;
@@ -22,10 +20,4 @@ export type ReferralLinkRes = {
 export type ReferralSummaryRes = {
   registrations: number;
   default_link?: ReferralLinkRes;
-};
-
-export type ReferralInfoRes = {
-  user_id: string;
-  wallet: string;
-  referral_share: number;
 };

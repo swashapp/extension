@@ -1,59 +1,11 @@
-.popup {
-  width: 441px;
-}
-
-.table div {
-  padding: 16px 0;
-}
-
-.table div + div {
-  border-top: 1px solid var(--color-light-grey);
-}
-
-.title {
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--color-dark-grey);
-}
-
-.status {
-  padding: 4px 12px;
-}
-
-.punch {
-  --color: var(--color-purple) !important;
-  color: var(--color-jet-black);
-  padding: 64px 28px 59px;
-}
-
-.galaxy {
-  width: 100%;
-  max-width: 272px;
-  margin: auto;
-}
-
-.cta {
-  width: 204px;
-  height: 56px;
-}
-
-.max {
-  right: 48px;
-}
-
 .caption {
-  color: var(--color-dark-grey);
+  color: var(--color-muted);
 }
 
 .caption em {
-  color: var(--color-green);
+  color: var(--color-ink);
+  font-weight: 600;
   text-decoration: none;
-}
-
-.toaster {
-  height: 57px;
-  border-radius: 100px;
-  padding: 8px 16px;
 }
 
 .top {
@@ -65,7 +17,7 @@
   max-height: 392px;
   overflow-x: auto;
 
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   border: 1px solid var(--color-light-grey);
 }
 
@@ -82,18 +34,17 @@
   height: 36px;
 }
 
-.color5 rect:first-of-type {
-  fill: var(--color-purple);
+/* Default voucher colour; the amount classes below override it. */
+.voucher :where(svg rect:first-of-type) {
+  fill: var(--color-light-grey);
 }
 
-.thumbs {
-  width: 100%;
-  max-width: 205px;
-  margin: auto;
+.color5 rect:first-of-type {
+  fill: var(--color-object-1);
 }
 
 .color10 rect:first-of-type {
-  fill: var(--color-soft-yellow);
+  fill: var(--color-object-2);
 }
 
 .color20 rect:first-of-type {
@@ -101,11 +52,11 @@
 }
 
 .color50 rect:first-of-type {
-  fill: var(--color-yellow);
+  fill: var(--color-object-1);
 }
 
 .color100 rect:first-of-type {
-  fill: var(--color-orange);
+  fill: var(--color-object-2);
 }
 
 .color200 rect:first-of-type {
@@ -115,9 +66,17 @@
 .voucher {
   width: 109px;
   height: 112px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 
   cursor: pointer;
   color: var(--color-jet-black);
+}
+
+.voucher:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .voucher .amount {
@@ -136,52 +95,139 @@
   stroke: var(--color-light-grey);
 }
 
-[data-theme="dark"] .table div + div {
-  border-top: 1px solid var(--color-dark-grey);
-}
-
 [data-theme="dark"] .svg path {
   stroke: var(--color-light-grey);
 }
 
-[data-theme="dark"] .link {
-  color: var(--color-green);
-}
-
 /* Responsive */
 
-@media only screen and (max-width: 1439px) {
-  .main {
-    flex: 1.5 !important;
-  }
-}
-
-@media only screen and (max-width: 1023px) {
-  .container {
-    flex-direction: column !important;
-  }
-
-  .balance {
-    flex-direction: row !important;
-  }
-
-  .balance > div {
-    width: 100%;
-    height: auto;
-  }
-
-  .punch {
-    display: none !important;
-  }
-}
-
 @media only screen and (max-width: 767px) {
-  .balance,
   .row {
     flex-direction: column !important;
   }
+}
 
-  .popup {
-    width: min(441px, calc(100vw - 68px));
+/* Follows the text colour, so it stays visible in dark theme. */
+.voucherIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.voucherIcon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.vouchers {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.state {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.arrow {
+  width: 1rem;
+  height: 1rem;
+}
+
+.arrow [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+/* Yellow notice: the phone must be verified before a crypto withdrawal. */
+.notice {
+  justify-content: space-between;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-radius: var(--radius-small);
+  background: var(--color-warning-surface);
+  box-shadow: inset 0 0 0 1px var(--color-warning-line);
+  color: var(--color-warning-ink);
+}
+
+.notice p {
+  color: inherit;
+}
+
+/* Withdraw: every field, the summary, and the action share one width. */
+.form :global(.full-width-button) {
+  max-width: none;
+}
+
+.pair > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.receiving {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.receiving small {
+  font-size: 1rem;
+}
+
+/* Help text sits close under the field above it. */
+.help {
+  margin-top: -1rem;
+}
+
+/* Reminder: some profile questions are still unanswered. */
+.reminder,
+.reminder:hover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  color: var(--color-warning-ink);
+  text-decoration: none;
+}
+
+.reminder:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The card lifts and its arrow nudges toward the profile. */
+.reminder {
+  transition:
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+/* Keep the attention edge (ADR 0026) under the shared shadow. */
+.reminder:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--color-warning-line),
+    var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reminder:hover {
+    transform: translateY(-2px);
   }
+}
+
+.reminder .arrow {
+  transition: transform var(--hover) var(--ease-standard);
+}
+
+/* The arrow is turned 90° by .rotate90; keep that while nudging it. */
+.reminder:hover .arrow {
+  transform: translateX(4px) rotate(90deg);
+}
+
+.reminder:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }

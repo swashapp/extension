@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Synthetic shop</title>
+    <!-- Loads like the registered content script, before the page parses. -->
+    <script type="module" src="/src/core/scripts/content.script.ts"></script>
+  </head>
+  <body>
+    <div id="nav-belt"><div id="suggestions"></div></div>
+    <form id="nav-search" onsubmit="return false">
+      <select id="searchDropdownBox">
+        <option>All</option>
+        <option selected>Books</option>
+      </select>
+      <input id="twotabsearchtextbox" value="synthetic book" />
+      <input type="submit" value="Go" />
+    </form>
+    <div id="dp-container">
+      <span id="productTitle">Synthetic product</span>
+    </div>
+    <input id="add-to-cart-button" type="button" value="Add to Cart" />
+  </body>
+</html>

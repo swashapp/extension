@@ -20,20 +20,14 @@
       "128": "images/swash/active-128.png"
     }
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["core/scripts/other/caffeine.script.ts"],
-      "run_at": "document_start"
-    }
-  ],
   "web_accessible_resources": [
     {
       "resources": ["core/scripts/inpage/sdk.script.js"],
-      "matches": ["https://*.swashapp.io/*"]
+      "matches": ["https://swashapp.io/*", "https://*.swashapp.io/*"]
     }
   ],
   "permissions": [
+    "alarms",
     "bookmarks",
     "clipboardRead",
     "downloads",

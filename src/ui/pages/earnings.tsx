@@ -15,7 +15,7 @@ import {
 import { ButtonColors } from "@/enums/button.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
-import { SUPPORT_URLS, WEBSITE_URLs } from "@/paths";
+import { DASHBOARD_PATHS, SUPPORT_URLS } from "@/paths";
 import { GetIpLocationRes } from "@/types/api/ip.type";
 import {
   GetGiftCardProductRes,
@@ -26,27 +26,38 @@ import {
   WithdrawNetworkTokensRes,
 } from "@/types/api/withdraw.type";
 import { MultiPageRef, SelectItem } from "@/types/ui.type";
+import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { Button } from "@/ui/components/button/button";
+import { CopyButton } from "@/ui/components/copy-button/copy-button";
+import {
+  DialogBody,
+  DialogFooter,
+  openDialog,
+} from "@/ui/components/dialog/dialog";
 import { SearchEndAdornment } from "@/ui/components/input/end-adornments/search-end-adornment";
-import { TextEndAdornment } from "@/ui/components/input/end-adornments/text-end-adornment";
 import { Input } from "@/ui/components/input/input";
 import { NumericInput } from "@/ui/components/input/numeric-input";
 import { Select } from "@/ui/components/input/select";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { MultiTabView } from "@/ui/components/multi-tab-view/multi-tab-view";
-import { NumericSection } from "@/ui/components/numeric-section/numeric-section";
-import { PageHeader } from "@/ui/components/page-header/page-header";
-import { showPopup } from "@/ui/components/popup/popup";
+import { WalletOffers } from "@/ui/components/offers/offers";
+import { PageAd } from "@/ui/components/page-ad/page-ad";
+import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-dialog";
+import { closePopup } from "@/ui/components/popup/popup";
 import { StepperProgress } from "@/ui/components/progress/stepper-progress";
-import { PunchedBox } from "@/ui/components/punched-box/punched-box";
 import { toastMessage } from "@/ui/components/toast/toast-message";
-import { VerifiedUsersOnly } from "@/ui/components/verification/verified-users-only";
+import {
+  VERIFIED_USERS_ONLY_TITLE,
+  VerifiedUsersOnly,
+} from "@/ui/components/verification/verified-users-only";
 import { DashboardContext } from "@/ui/context/dashboard.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useCountUp } from "@/ui/hooks/use-count-up";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { useTabParam } from "@/ui/hooks/use-tab-param";
 import { formatDate, isTimeAfter } from "@/utils/date.util";
-import { purgeNumber, purgeString } from "@/utils/string.util";
+import { formatFigure, purgeNumber, purgeString } from "@/utils/string.util";
 import { isValidWallet } from "@/utils/validator.util";
 import NextIcon from "~/images/icons/arrow-1.svg?react";
 import BackIcon from "~/images/icons/arrow-2.svg?react";
@@ -58,27 +69,95 @@ import VoucherIcon from "~/images/icons/voucher.svg?react";
 
 import styles from "./earnings.module.css";
 
-function AvailableToVerifiedUser() {
-  showPopup({
-    closable: false,
-    closeOnBackDropClick: false,
-    size: "small",
-    content: (
-      <VerifiedUsersOnly
-        header={"Get verified to Withdraw!"}
-        body={
-          <>
-            Withdrawal is only available for verified Swash members.
-            <br />
-            <br />
+// The balance counts up to its value when it arrives.
+function CountUp({ value }: { value: number }): ReactNode {
+  return <>{useCountUp(value)}</>;
+}
+
+function AvailableToVerifiedUser(onVerify: () => void) {
+  openDialog(
+    <VerifiedUsersOnly
+      header={"Get verified to withdraw"}
+      onVerify={onVerify}
+      body={
+        <>
+          <p>Withdrawal is only available for verified Swash members.</p>
+          <p>
             To use the withdrawal options, your phone number has to be verified.
             Take a few minutes to verify your phone number and get ready to
             withdraw your balances.
-          </>
-        }
-      />
-    ),
-  });
+          </p>
+        </>
+      }
+    />,
+    VERIFIED_USERS_ONLY_TITLE,
+  );
+}
+
+function ReviewWithdrawal({
+  amount,
+  fee,
+  receiving,
+  network,
+  currency,
+  receiver,
+  onConfirm,
+}: {
+  amount: number;
+  fee: number;
+  receiving: string;
+  network: string;
+  currency: string;
+  receiver: string;
+  onConfirm: () => Promise<void>;
+}) {
+  const [sending, setSending] = useState<boolean>(false);
+
+  return (
+    <DialogBody>
+      <h2 id={"dlg-review-title"} className={"card-title"}>
+        Review withdrawal
+      </h2>
+      <dl className={"detail-list"}>
+        <div>
+          <dt>Amount</dt>
+          <dd>{formatFigure(amount)} SWASH</dd>
+        </div>
+        <div>
+          <dt>Fee</dt>
+          <dd>{formatFigure(fee)} SWASH</dd>
+        </div>
+        <div>
+          <dt>You receive about</dt>
+          <dd>{receiving}</dd>
+        </div>
+        <div>
+          <dt>Network</dt>
+          <dd>{network}</dd>
+        </div>
+        <div>
+          <dt>Currency</dt>
+          <dd>{currency}</dd>
+        </div>
+        <div>
+          <dt>Wallet address</dt>
+          <dd>{receiver}</dd>
+        </div>
+      </dl>
+      <DialogFooter>
+        <Button
+          text={"Withdraw"}
+          color={ButtonColors.PRIMARY}
+          loading={sending}
+          onClick={async () => {
+            setSending(true);
+            await onConfirm();
+            setSending(false);
+          }}
+        />
+      </DialogFooter>
+    </DialogBody>
+  );
 }
 
 function WithdrawCrypto({
@@ -144,11 +223,9 @@ function WithdrawCrypto({
     setToken(item);
   };
 
-  const onClickWithdraw = () => {
-    if (!account.is_verified) return AvailableToVerifiedUser();
-
+  const withdraw = async () => {
     setLoading(true);
-    safeRun(
+    await safeRun(
       async () => {
         if (network && token) {
           await helper("payment").withdrawByCrypto(
@@ -159,6 +236,7 @@ function WithdrawCrypto({
           );
           updatePolling(true);
           toastMessage("success", SystemMessage.SUCCESSFULLY_WITHDRAW_TOKEN);
+          closePopup();
         }
       },
       {
@@ -169,48 +247,108 @@ function WithdrawCrypto({
     );
   };
 
+  // Show amount, fee, network and address before anything is sent (R11).
+  const onClickReview = () => {
+    if (!account.is_verified) return AvailableToVerifiedUser(openPhone);
+    if (!network || !token) return;
+
+    openDialog(
+      <ReviewWithdrawal
+        amount={amount}
+        fee={token.fee}
+        receiving={`~ ${formatFigure(purgeNumber(`${receiving}`))} ${token.name}`}
+        network={network.name}
+        currency={token.name}
+        receiver={receiver}
+        onConfirm={withdraw}
+      />,
+      "dlg-review-title",
+    );
+  };
+
+  const [verifyThreshold, setVerifyThreshold] = useState<{
+    canVerify: boolean;
+    minAmount: string;
+  }>();
+
+  const openPhone = () =>
+    openPhoneDialog({
+      current: account.phone,
+      canVerify: !!verifyThreshold?.canVerify,
+      verifyThreshold: verifyThreshold?.minAmount || "",
+    });
+
+  useEffect(() => {
+    if (account.is_verified || verifyThreshold) return;
+    safeRun(async () => {
+      const { result, minAmount } =
+        await helper("payment").getVerifyThreshold();
+      setVerifyThreshold({ canVerify: result, minAmount });
+    });
+  }, [account.is_verified, safeRun, verifyThreshold]);
+
   return (
-    <div className={"flex col gap24"}>
+    <div className={clsx("flex col gap24 full-fields", styles.form)}>
+      {account.is_verified ? null : (
+        <div className={clsx("flex align-center gap16 wrap", styles.notice)}>
+          <p className={"bold"}>
+            <span className={"attn-mark"} aria-hidden={true} />
+            Verify your phone to withdraw to crypto.
+          </p>
+          <Button
+            text={"Verify phone"}
+            color={ButtonColors.SECONDARY}
+            onClick={openPhone}
+          />
+        </div>
+      )}
       <NumericInput
         name={"Withdraw amount"}
         label={"Amount to withdraw"}
         value={amount}
         unit={"SWASH"}
-        inputProps={{
-          min: Math.min(balance, token?.min || Number.MAX_SAFE_INTEGER),
-          max: balance,
-        }}
+        stepper
+        onMax={() => setAmount(balance)}
+        maxDisabled={balance === 0}
+        // The balance is NaN until it loads; leave the limits off until then.
+        inputProps={
+          Number.isFinite(balance)
+            ? {
+                min: Math.min(balance, token?.min || Number.MAX_SAFE_INTEGER),
+                max: balance,
+                step: 10,
+              }
+            : { step: 10 }
+        }
         autoFocus={true}
         setValue={(value) => {
           if (value >= 0 && value <= balance) setAmount(value);
           else if (value < 0) setAmount(0);
           else setAmount(balance);
         }}
-        error={amount < (token?.min || 0) || amount > balance}
+        // Show the minimum as help until something is typed (R17).
+        error={(amount > 0 && amount < (token?.min || 0)) || amount > balance}
         errorMessage={
           amount < (token?.min || 0)
             ? `Minimum withdrawal amount is ${token?.min} SWASH`
             : amount > balance
-              ? `Your balance is ${balance} SWASH`
+              ? `Your balance is ${formatFigure(balance)} SWASH`
               : undefined
         }
-        endAdornment={
-          <TextEndAdornment
-            className={styles.max}
-            text={"MAX"}
-            disabled={balance === 0}
-            onClick={() => {
-              setAmount(balance);
-            }}
-          />
-        }
       />
+      {amount === 0 && token ? (
+        <p className={clsx("small muted", styles.help)}>
+          Minimum {token.min} SWASH
+        </p>
+      ) : null}
       <Input
         label={"Paste wallet address"}
         value={receiver}
         onChange={(e) => setReceiver(e.target.value as string)}
       />
-      <div className={clsx("flex justify-between gap32", styles.row)}>
+      <div
+        className={clsx("flex justify-between gap16", styles.row, styles.pair)}
+      >
         <Select
           label={"Select network"}
           value={network?.name || ""}
@@ -252,47 +390,36 @@ function WithdrawCrypto({
           }}
         />
       </div>
-      <div className={clsx("flex justify-between gap32", styles.row)}>
-        <div className={"flex col gap8 grow1"}>
-          <p className={"bold"}>Approximate receiving amount</p>
-          {receiving === -1 ? (
-            <div>
-              <CircularProgress style={{ width: 16, height: 16 }} />
-            </div>
-          ) : (
-            <p className={"larger"}>
-              ~ {purgeNumber(`${receiving}`)}{" "}
-              <span className={"large"}>{token?.name}</span>
-            </p>
-          )}
-          <p className={"small"}>
-            Deducted <span className={"small bold"}>{token?.fee} SWASH</span> as
-            fee
-          </p>
-        </div>
-        <div className={"flex col justify-between grow1"}>
-          <div
-            className={clsx(
-              "flex align-center border-box bg-soft-yellow",
-              styles.toaster,
-            )}
-          >
-            <p>
-              Need help?{" "}
-              <Link
-                className={styles.link}
-                url={SUPPORT_URLS.withdrawalHelp}
-                external
-                newTab
-              >
-                View guide
-              </Link>
-            </p>
+      <div className={"inset flex col gap8"}>
+        <p className={"eyebrow"}>Approximate receiving amount</p>
+        {receiving === -1 ? (
+          <div>
+            <CircularProgress style={{ width: 16, height: 16 }} />
           </div>
-        </div>
+        ) : (
+          <p className={styles.receiving}>
+            ~ {formatFigure(purgeNumber(`${receiving}`))}{" "}
+            <small>{token?.name}</small>
+          </p>
+        )}
+        <p className={"small"}>
+          Deducted <span className={"small bold"}>{token?.fee} SWASH</span> as
+          fee
+        </p>
+        <p className={"small"}>
+          Need help?{" "}
+          <Link
+            className={"text-link"}
+            url={SUPPORT_URLS.withdrawalHelp}
+            external
+            newTab
+          >
+            View guide
+          </Link>
+        </p>
       </div>
       <Button
-        text={`Withdraw`}
+        text={"Review withdrawal"}
         className={"full-width-button"}
         color={ButtonColors.PRIMARY}
         disabled={
@@ -300,12 +427,14 @@ function WithdrawCrypto({
             isValidWallet(receiver) &&
             token &&
             amount >= token.min &&
-            amount <= balance
+            amount <= balance &&
+            // -1 while the receive estimate loads (R11 shows it).
+            receiving >= 0
           )
         }
         loading={loading}
         onClick={() => {
-          onClickWithdraw();
+          onClickReview();
         }}
       />
     </div>
@@ -324,9 +453,10 @@ export function WithdrawVouchers({
       <p className={"bold"}>Select an unused voucher to redeem it:</p>
       <div className={"flex center gap16 wrap"}>
         {vouchers.map(({ amount }, index) => (
-          <div
+          <button
+            type={"button"}
             key={`unused-voucher-${index}`}
-            className={clsx("flex col", styles.voucher)}
+            className={clsx("flex col relative", styles.voucher)}
             onClick={() => {
               onUse(vouchers[index]);
             }}
@@ -335,26 +465,34 @@ export function WithdrawVouchers({
               <p className={"bold"}>$ {amount}</p>
             </div>
             <div className={clsx("flex center", styles.use)}>
-              <p className={"smaller"}>Use voucher</p>
+              <p className={"small"}>Use voucher</p>
             </div>
             <VoucherBodyIcon
               className={clsx("absolute", styles[`color${amount}`])}
+              aria-hidden={true}
             />
-          </div>
+          </button>
         ))}
       </div>
     </div>
   );
 }
 
+const WITHDRAW_TABS = ["crypto", "gift-card"];
+
 export function Earnings(): ReactNode {
   const ref = useRef<MultiPageRef>();
   const { safeRun } = useErrorHandler();
-  const { balance, balanceInUSD } = useAccountBalance();
+  const { balance, balanceInUSD, status } = useAccountBalance();
+  const [withdrawTab, setWithdrawTab] = useTabParam(WITHDRAW_TABS);
+  const { profileLeft } = useContext(DashboardContext);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [info, setInfo] = useState<WithdrawInfoRes>();
   const [ongoing, setOngoing] = useState<OngoingWithdrawRes>();
+  // Whether the latest withdrawal has been asked for once; the ad waits for
+  // it, so it does not show and then go.
+  const [ongoingChecked, setOngoingChecked] = useState<boolean>(false);
   const [forcePolling, setForcePolling] = useState<boolean>(false);
   const [countries, setCountries] = useState<SelectItem[]>([]);
   const [country, setCountry] = useState<string>("");
@@ -407,18 +545,21 @@ export function Earnings(): ReactNode {
     };
 
     const pollOngoing = async () => {
-      await safeRun(async () => {
-        const ongoingData = await helper("payment").getOngoingPayment();
-        setOngoing(ongoingData);
+      await safeRun(
+        async () => {
+          const ongoingData = await helper("payment").getOngoingPayment();
+          setOngoing(ongoingData);
 
-        const interval =
-          isActive(ongoingData, info) || forcePolling ? 10000 : 300000;
+          const interval =
+            isActive(ongoingData, info) || forcePolling ? 10000 : 300000;
 
-        if (!isActive(ongoingData, info) && forcePolling)
-          setForcePolling(false);
+          if (!isActive(ongoingData, info) && forcePolling)
+            setForcePolling(false);
 
-        timer = setTimeout(pollOngoing, interval);
-      });
+          timer = setTimeout(pollOngoing, interval);
+        },
+        { finally: () => setOngoingChecked(true) },
+      );
     };
 
     pollOngoing();
@@ -428,21 +569,27 @@ export function Earnings(): ReactNode {
     };
   }, [forcePolling, info, safeRun]);
 
-  useEffect(() => {
-    if (vouchers.length > 0) return;
-    safeRun(async () => {
-      const response = await helper("payment").getVouchers();
-      const vouchers: VoucherRes[] = [];
+  // Loads on open and again after a redeem, when the member returns here.
+  const loadVouchers = useCallback(
+    () =>
+      safeRun(async () => {
+        const response = await helper("payment").getVouchers();
+        const vouchers: VoucherRes[] = [];
 
-      Object.keys(response).forEach((key) => {
-        response[key].forEach((voucher) => {
-          vouchers.push(voucher);
+        Object.keys(response).forEach((key) => {
+          response[key].forEach((voucher) => {
+            vouchers.push(voucher);
+          });
         });
-      });
 
-      setVouchers(vouchers);
-    });
-  }, [vouchers.length, safeRun]);
+        setVouchers(vouchers);
+      }),
+    [safeRun],
+  );
+
+  useEffect(() => {
+    loadVouchers();
+  }, [loadVouchers]);
 
   const onLoadAvailableGiftCards = useCallback(async () => {
     setLink("");
@@ -497,12 +644,14 @@ export function Earnings(): ReactNode {
     safeRun(
       async () => {
         let link: string;
-        if (voucher)
+        if (voucher) {
           link = await helper("payment").withdrawByVoucher(
             voucher,
             selected?.id,
           );
-        else
+          // A redeemed voucher cannot be used again.
+          setVouchers((list) => list.filter((item) => item.id !== voucher.id));
+        } else
           link = await helper("payment").withdrawByGiftCard(
             +amount,
             selected?.id,
@@ -551,7 +700,7 @@ export function Earnings(): ReactNode {
         label: (
           <div className={"flex row gap4 center"}>
             <MoneyIcon />
-            <p className={"bold"}>Cash & Gift Card</p>
+            <p className={"bold"}>Gift card</p>
           </div>
         ),
         content: (
@@ -590,358 +739,359 @@ export function Earnings(): ReactNode {
                 }}
               />
             </div>
+            {vouchers.length > 0 ? (
+              <div className={"flex col gap16"}>
+                <div className={"flex row gap4 align-center"}>
+                  <VoucherIcon
+                    className={styles.voucherIcon}
+                    aria-hidden={true}
+                  />
+                  <h3 className={styles.vouchers}>Unused vouchers</h3>
+                </div>
+                <WithdrawVouchers
+                  vouchers={vouchers}
+                  onUse={async (voucher: VoucherRes) => {
+                    setVoucher(voucher);
+                    setAmount(voucher.amount);
+                    await onLoadAvailableGiftCards();
+                  }}
+                />
+              </div>
+            ) : null}
           </div>
         ),
       },
     ];
 
-    if (vouchers.length > 0)
-      tabs.push({
-        label: (
-          <div className={"flex row gap4 center"}>
-            <VoucherIcon />
-            <p className={"bold"}>Unused vouchers</p>
-          </div>
-        ),
-        content: (
-          <WithdrawVouchers
-            vouchers={vouchers}
-            onUse={async (voucher: VoucherRes) => {
-              setVoucher(voucher);
-              setAmount(voucher.amount);
-              await onLoadAvailableGiftCards();
-            }}
-          />
-        ),
-      });
-
     return tabs;
   }, [balance, info?.networks, loading, onLoadAvailableGiftCards, vouchers]);
 
-  return (
-    <>
-      <PageHeader header={"Wallet"} />
-      <div className={clsx("flex row nowrap gap32", styles.container)}>
-        <div className={clsx("flex col col-10 gap32", styles.balance)}>
-          <NumericSection
-            title={"Earning balance"}
-            tooltip={"This number updates every 48 hours."}
-            value={balance}
-            postfix={"SWASH"}
-            caption={`$ ${balanceInUSD}`}
-            image={{
-              url: "/images/icons/coins.svg",
-              background: "bg-green",
-            }}
-          />
-          {ongoing && info?.withdrawStates ? (
-            <>
-              <div
-                className={
-                  "round no-overflow flex col gap24 bg-white card28 border-box"
-                }
-              >
-                <p className={clsx("bold", styles.title)}>
-                  Withdrawal progress
-                </p>
-                <StepperProgress
-                  steps={info?.withdrawStates || []}
-                  status={
-                    ongoing.state === info.withdrawStates.length - 1
-                      ? "success"
-                      : ongoing.isError
-                        ? "error"
-                        : "pending"
-                  }
-                  activeStep={ongoing.state}
-                />
-                <div
-                  className={"flow align-center gap8 pointer"}
-                  onClick={() =>
-                    showPopup({
-                      closable: true,
-                      closeOnBackDropClick: true,
-                      size: "custom",
-                      content: (
-                        <div className={clsx("flex col gap32", styles.popup)}>
-                          <div className={"subHeader2"}>Withdrawal details</div>
-                          <div className={styles.table}>
-                            <div className={"flex justify-between"}>
-                              <p>Status</p>
+  const openDetails = () => {
+    if (!ongoing || !info) return;
+    const finished = ongoing.state === info.withdrawStates.length - 1;
+    const explorer = info.networks.find(
+      (network) => network.id === ongoing.networkId,
+    )?.explorer;
 
-                              {ongoing.state ===
-                              info.withdrawStates.length - 1 ? (
-                                <p
-                                  className={clsx(
-                                    "bold bg-soft-green round",
-                                    styles.status,
-                                  )}
-                                >
-                                  Finished
-                                </p>
-                              ) : ongoing.isError ? (
-                                <p
-                                  className={clsx(
-                                    "bold bg-red round",
-                                    styles.status,
-                                  )}
-                                >
-                                  Failed
-                                </p>
-                              ) : (
-                                <p
-                                  className={clsx(
-                                    "bold bg-soft-yellow round",
-                                    styles.status,
-                                  )}
-                                >
-                                  Processing
-                                </p>
-                              )}
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Date</p>
-                              <p className={"bold"}>
-                                {formatDate(ongoing?.date, "MMM DD, YYYY")}
-                              </p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Time</p>
-                              <p className={"bold"}>
-                                {formatDate(ongoing?.date, "HH:mm:ss")}
-                              </p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Network</p>
-                              <p className={"bold"}>{ongoing?.network}</p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Token</p>
-                              <p className={"bold"}>{ongoing?.token}</p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Amount</p>
-                              <p className={"bold"}>{ongoing?.amount}</p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>Receiver</p>
-                              <p className={"bold"}>
-                                {purgeString(ongoing?.targetWallet)}
-                              </p>
-                            </div>
-                            <div className={"flex justify-between"}>
-                              <p>TxID</p>
-                              <p className={"bold"}>
-                                {ongoing?.transactionHash && ongoing.network ? (
-                                  info ? (
-                                    <Link
-                                      url={
-                                        info?.networks.find(
-                                          (network) =>
-                                            network.id === ongoing.networkId,
-                                        )?.explorer + ongoing?.transactionHash
-                                      }
-                                      newTab
-                                    >
-                                      {purgeString(ongoing?.transactionHash)}
-                                    </Link>
-                                  ) : (
-                                    purgeString(ongoing?.transactionHash)
-                                  )
-                                ) : (
-                                  ""
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      ),
-                    })
-                  }
-                >
-                  <span className={"bold"}>View details</span>
-                  <NextIcon className={clsx("rotate90", styles.svg)} />
-                </div>
-              </div>
-              <PunchedBox
-                className={clsx("border-box flex col gap80", styles.punch)}
-              >
-                <div className={"flex col center gap32"}>
-                  <h6 className={"text-center"}>Earn for being you, online.</h6>
-                  <Button
-                    text={"Learn more"}
-                    className={styles.cta}
-                    link={{
-                      url: WEBSITE_URLs.ecosystem,
-                      external: true,
-                      newTab: true,
-                    }}
-                  />
-                </div>
-              </PunchedBox>
+    openDialog(
+      <DialogBody>
+        <h2 id={"dlg-withdrawal-title"} className={"card-title"}>
+          Withdrawal details
+        </h2>
+        <div className={"inset flex col gap16"}>
+          <div className={"card-head"}>
+            <p className={"figure"}>
+              {ongoing.amount} <small>{ongoing.token}</small>
+            </p>
+            <span
+              className={clsx("chip", {
+                "is-done": finished,
+                "is-failed": !finished && ongoing.isError,
+                "is-neutral": !finished && !ongoing.isError,
+              })}
+            >
+              {finished
+                ? "Finished"
+                : ongoing.isError
+                  ? "Failed"
+                  : "Processing"}
+            </span>
+          </div>
+          <StepperProgress
+            steps={info.withdrawStates}
+            status={
+              finished ? "success" : ongoing.isError ? "error" : "pending"
+            }
+            activeStep={ongoing.state}
+          />
+        </div>
+        <dl className={"detail-list"}>
+          <div>
+            <dt>Date</dt>
+            <dd>{formatDate(ongoing.date, "MMM DD, YYYY · HH:mm")}</dd>
+          </div>
+          <div>
+            <dt>Network</dt>
+            <dd>{ongoing.network}</dd>
+          </div>
+          <div>
+            <dt>Receiver</dt>
+            <dd>
+              <span title={ongoing.targetWallet}>
+                {purgeString(ongoing.targetWallet)}
+              </span>
+              <CopyButton
+                text={ongoing.targetWallet}
+                label={"Copy receiver address"}
+                message={SystemMessage.SUCCESSFULLY_COPIED_WALLET_ADDRESS}
+              />
+            </dd>
+          </div>
+          <div>
+            <dt>Transaction</dt>
+            <dd>
+              {ongoing.transactionHash && ongoing.network ? (
+                explorer ? (
+                  <Link
+                    url={explorer + ongoing.transactionHash}
+                    external
+                    newTab
+                    className={"text-link"}
+                  >
+                    {purgeString(ongoing.transactionHash)}
+                  </Link>
+                ) : (
+                  purgeString(ongoing.transactionHash)
+                )
+              ) : (
+                <span className={"muted"}>Not sent yet</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+        <DialogFooter />
+      </DialogBody>,
+      "dlg-withdrawal-title",
+    );
+  };
+
+  const finished =
+    !!ongoing && !!info && ongoing.state === info.withdrawStates.length - 1;
+
+  return (
+    <div className={"board"}>
+      <div className={"stack span-4 is-stretch"}>
+        <section
+          className={"surface-card is-mint flex col gap12"}
+          aria-labelledby={"wallet-balance"}
+        >
+          <h2 id={"wallet-balance"} className={"eyebrow"}>
+            Balance
+          </h2>
+          {status === "ready" ? (
+            <>
+              <p className={"figure"}>
+                <CountUp value={balance} /> <small>SWASH</small>
+              </p>
+              <p>about ${formatFigure(balanceInUSD)}</p>
             </>
           ) : (
-            <PunchedBox
-              className={clsx("border-box flex col gap80", styles.punch)}
-            >
-              <img
-                src={"/images/misc/token-galaxy.webp"}
-                alt={"Token galaxy"}
-                className={styles.galaxy}
-              />
-              <div className={"flex col gap32"}>
-                <h6>Earn for being you, online.</h6>
-                <Button
-                  text={"Learn more"}
-                  className={styles.cta}
-                  link={{
-                    url: WEBSITE_URLs.ecosystem,
-                    external: true,
-                    newTab: true,
-                  }}
-                />
-              </div>
-            </PunchedBox>
+            <p className={styles.state}>
+              {status === "loading" ? "Loading…" : "Unavailable right now"}
+            </p>
           )}
-        </div>
-        <div
-          className={clsx(
-            "round no-overflow col-21 bg-white card28",
-            styles.main,
-          )}
-        >
-          <MultiPageView ref={ref}>
-            <div className={"flex col gap24"}>
-              <div className={"flex col gap12"}>
-                <h6>Withdraw Your Earnings</h6>
-                <p>
-                  Ready to cash out? Choose how to withdraw your earnings
-                  <br />
-                  from the options below.
-                </p>
-              </div>
-              <MultiTabView tabs={tabs} />
+          <p className={"small"}>This number updates every 48 hours.</p>
+          <Link url={DASHBOARD_PATHS.history} className={"text-link"}>
+            See history
+            <NextIcon
+              className={clsx("rotate90", styles.arrow)}
+              aria-hidden={true}
+            />
+          </Link>
+        </section>
+        <WalletOffers />
+        {(profileLeft ?? 0) > 0 ? (
+          <Link
+            url={DASHBOARD_PATHS.profile}
+            className={clsx("surface-card is-attn", styles.reminder)}
+          >
+            <span>
+              <span className={"attn-mark"} aria-hidden={true} />
+              <strong>Finish your profile</strong> · {profileLeft} left
+            </span>
+            <NextIcon
+              className={clsx("rotate90", styles.arrow)}
+              aria-hidden={true}
+            />
+          </Link>
+        ) : null}
+        {ongoing && info?.withdrawStates ? (
+          <section
+            className={"surface-card flex col gap16"}
+            aria-labelledby={"wallet-latest"}
+          >
+            <div className={"card-head"}>
+              <h2 id={"wallet-latest"} className={"card-title"}>
+                Latest withdrawal
+              </h2>
+              <span
+                className={clsx("chip", {
+                  "is-done": finished,
+                  "is-failed": !finished && ongoing.isError,
+                  "is-neutral": !finished && !ongoing.isError,
+                })}
+              >
+                {finished
+                  ? "Finished"
+                  : ongoing.isError
+                    ? "Failed"
+                    : "Processing"}
+              </span>
             </div>
-            <div className={"flex col gap32"}>
-              <div className={"flex col gap24"}>
-                <div className={"flex align-center gap16"}>
-                  <BackIcon
-                    className={clsx("pointer rotate270", styles.svg)}
-                    onClick={() => {
-                      ref.current?.back();
-                    }}
-                  />
-                  <h6>See available gift cards</h6>
-                </div>
-                <Select
-                  label={"Select Country"}
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  items={countries}
+            <StepperProgress
+              steps={info.withdrawStates}
+              status={
+                finished ? "success" : ongoing.isError ? "error" : "pending"
+              }
+              activeStep={ongoing.state}
+            />
+            <div>
+              <button
+                type={"button"}
+                className={"text-link"}
+                onClick={openDetails}
+              >
+                View details
+                <NextIcon
+                  className={clsx("rotate90", styles.arrow)}
+                  aria-hidden={true}
                 />
-                {voucher ? null : (
-                  <Select
-                    label={"Select amount to redeem"}
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    items={values}
-                  />
-                )}
-              </div>
-              <Button
-                text={"See available gift cards"}
-                disabled={!country || !amount}
-                loading={loading}
-                onClick={onLoadFilteredGiftCard}
-              />
+              </button>
             </div>
-            <div className={"flex col gap32"}>
-              <div className={"flex col gap24"}>
-                <div className={"flex align-center gap16"}>
-                  <BackIcon
-                    className={clsx("pointer rotate270", styles.svg)}
-                    onClick={() => {
-                      ref.current?.back();
-                    }}
-                  />
-                  <h6>Choose a gift card</h6>
-                </div>
-                <Input
-                  label={"Search"}
-                  name={"search"}
-                  placeholder={"Search the list of gift cards"}
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  endAdornment={<SearchEndAdornment />}
-                />
-                <div className={styles.companies}>
-                  {availableCards.map((item) => {
-                    return (
-                      <div
-                        key={item.name}
-                        className={clsx(
-                          "flex align-center justify-between pointer",
-                          styles.company,
-                        )}
-                        onClick={() => {
-                          if (item.id !== selected?.id) setSelected(item);
-                          else setSelected(undefined);
-                        }}
-                      >
-                        <div className={"flex align-center gap20"}>
-                          <img src={item.imagePath} alt={item.name} />
-                          <p className={"bold"}>{item.name}</p>
-                        </div>
-                        <CheckIcon
-                          className={clsx({ hide: item.id !== selected?.id })}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <Button
-                text={
-                  isBuyable
-                    ? "Continue to the gift card checkout"
-                    : "Insufficient balance to checkout"
-                }
-                disabled={!selected || !isBuyable}
-                loading={loading}
-                onClick={onClickPurchaseGiftCard}
-              />
-            </div>
-            <div className={"flex col gap32"}>
-              <div className={"flex align-center gap16"}>
-                <h6>Congratulations</h6>
-              </div>
-              <div className={"flex col center gap24"}>
-                <img
-                  src={"/images/misc/thumbs-up.webp"}
-                  alt={"Thumbs up"}
-                  className={styles.thumbs}
-                />
-                <p className={"text-center"}>
-                  Your Gift Card is on its way! Click below to continue.
-                </p>
-                <Button
-                  color={ButtonColors.SECONDARY}
-                  text={"Open Gift Card page"}
-                  onClick={() => {
-                    setLink("");
-                    ref.current?.back(3);
-                  }}
-                  link={{
-                    url: link,
-                    external: true,
-                    newTab: true,
-                  }}
-                />
-              </div>
-            </div>
-          </MultiPageView>
-        </div>
+          </section>
+        ) : null}
+        {/* The ad shows only without a latest withdrawal (ADR 0044). */}
+        {ongoingChecked && !(ongoing && info?.withdrawStates) ? (
+          <PageAd size={"rectangle"} />
+        ) : null}
       </div>
-    </>
+      <section
+        className={"surface-card span-8"}
+        aria-labelledby={"wallet-withdraw"}
+      >
+        <MultiPageView ref={ref}>
+          <div className={"flex col gap24"}>
+            <h2 id={"wallet-withdraw"} className={"card-title"}>
+              Withdraw
+            </h2>
+            <MultiTabView
+              tabs={tabs}
+              label={"Withdraw method"}
+              value={withdrawTab}
+              onTabChange={setWithdrawTab}
+            />
+          </div>
+          <div className={"flex col gap32"}>
+            <div className={"flex col gap24"}>
+              <div className={"flex align-center gap16"}>
+                <BackIcon
+                  className={clsx("pointer rotate270", styles.svg)}
+                  onClick={() => {
+                    ref.current?.back();
+                  }}
+                />
+                <h6>See available gift cards</h6>
+              </div>
+              <Select
+                label={"Select Country"}
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                items={countries}
+              />
+              {voucher ? null : (
+                <Select
+                  label={"Select amount to redeem"}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  items={values}
+                />
+              )}
+            </div>
+            <Button
+              text={"See available gift cards"}
+              disabled={!country || !amount}
+              loading={loading}
+              onClick={onLoadFilteredGiftCard}
+            />
+          </div>
+          <div className={"flex col gap32"}>
+            <div className={"flex col gap24"}>
+              <div className={"flex align-center gap16"}>
+                <BackIcon
+                  className={clsx("pointer rotate270", styles.svg)}
+                  onClick={() => {
+                    ref.current?.back();
+                  }}
+                />
+                <h6>Choose a gift card</h6>
+              </div>
+              <Input
+                label={"Search"}
+                name={"search"}
+                placeholder={"Search gift cards"}
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                endAdornment={<SearchEndAdornment />}
+              />
+              <div className={styles.companies}>
+                {availableCards.map((item) => {
+                  return (
+                    <div
+                      key={item.name}
+                      className={clsx(
+                        "flex align-center justify-between pointer",
+                        styles.company,
+                      )}
+                      onClick={() => {
+                        if (item.id !== selected?.id) setSelected(item);
+                        else setSelected(undefined);
+                      }}
+                    >
+                      <div className={"flex align-center gap20"}>
+                        <img src={item.imagePath} alt={item.name} />
+                        <p className={"bold"}>{item.name}</p>
+                      </div>
+                      <CheckIcon
+                        className={clsx({ hide: item.id !== selected?.id })}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <Button
+              text={
+                isBuyable
+                  ? "Continue to the gift card checkout"
+                  : "Insufficient balance to checkout"
+              }
+              disabled={!selected || !isBuyable}
+              loading={loading}
+              onClick={onClickPurchaseGiftCard}
+            />
+          </div>
+          <div className={"flex col gap32"}>
+            <div className={"flex align-center gap16"}>
+              <h6>Congratulations</h6>
+            </div>
+            <div className={"flex col center gap24"}>
+              <Illustration
+                name={"thumbs-up"}
+                width={160}
+                height={160}
+                aria-hidden={true}
+              />
+              <p className={"text-center"}>
+                Your Gift Card is on its way! Click below to continue.
+              </p>
+              <Button
+                color={ButtonColors.SECONDARY}
+                text={"Open gift card page"}
+                onClick={() => {
+                  setLink("");
+                  ref.current?.back(3);
+                  loadVouchers();
+                }}
+                link={{
+                  url: link,
+                  external: true,
+                  newTab: true,
+                }}
+              />
+            </div>
+          </div>
+        </MultiPageView>
+      </section>
+    </div>
   );
 }

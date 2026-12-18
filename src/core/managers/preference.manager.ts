@@ -1,6 +1,7 @@
 import { AppCoordinator } from "@/core/app-coordinator";
 import { BaseStorageManager } from "@/core/base/storage.manager";
 import { InitialPreferences } from "@/core/data/initial-preferences";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { AdsType } from "@/types/ads.type";
 import {
   NewTabDateTime,
@@ -14,80 +15,81 @@ export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
   private static instance: PreferenceManager;
 
   private constructor(protected coordinator: AppCoordinator) {
-    super(InitialPreferences);
+    super(InitialPreferences, LOCAL_STORAGE_KEYS.PREFERENCES);
   }
 
   public static async getInstance(
     coordinator: AppCoordinator,
   ): Promise<PreferenceManager> {
     if (!PreferenceManager.instance) {
-      PreferenceManager.instance = new PreferenceManager(coordinator);
-      await PreferenceManager.instance.init();
+      const instance = new PreferenceManager(coordinator);
+      await instance.init();
+      PreferenceManager.instance = instance;
     }
     return PreferenceManager.instance;
   }
 
   public async setAdsStatus(status: AdsType) {
-    const ads = this.get("ads");
-    await this.set("ads", { ...ads, status });
+    await this.updateValue("ads", (ads) => ({ ...ads, status }));
   }
 
   public async addAdsFilter(url: string): Promise<void> {
-    const ads = this.get("ads");
-    const urls = new Set(ads.filters.urls);
-    urls.add(`*://${new URL(url).host}/*`);
-
-    await this.set("ads", {
+    const pattern = `*://${new URL(url).host}/*`;
+    await this.updateValue("ads", (ads) => ({
       status: { ...ads.status },
-      filters: { endsAt: ads.filters.endsAt, urls: [...urls] },
-    });
+      filters: {
+        endsAt: ads.filters.endsAt,
+        urls: [...new Set([...ads.filters.urls, pattern])],
+      },
+    }));
   }
 
   public async removeAdsFilter(url: string) {
-    const ads = this.get("ads");
-    const urls = new Set(ads.filters.urls);
-    urls.delete(`*://${new URL(url).host}/*`);
-
-    await this.set("ads", {
+    const pattern = `*://${new URL(url).host}/*`;
+    await this.updateValue("ads", (ads) => ({
       status: { ...ads.status },
-      filters: { endsAt: ads.filters.endsAt, urls: [...urls] },
-    });
+      filters: {
+        endsAt: ads.filters.endsAt,
+        urls: ads.filters.urls.filter((item) => item !== pattern),
+      },
+    }));
   }
 
   public async pauseAd(seconds: number) {
-    const ads = this.get("ads");
-    ads.filters.endsAt = getTimestamp() + seconds * 1000;
-
-    await this.set("ads", ads);
+    const endsAt = getTimestamp() + seconds * 1000;
+    await this.updateValue("ads", (ads) => ({
+      ...ads,
+      filters: { ...ads.filters, endsAt },
+    }));
   }
 
   public async setNewTabBackground(background: string) {
-    const newtab = this.get("new_tab");
-    await this.set("new_tab", { ...newtab, background });
+    await this.updateValue("new_tab", (newtab) => ({ ...newtab, background }));
   }
 
   public async setNewTabSearchEngine(search_engine: NewTabSearchEngine) {
-    const newtab = this.get("new_tab");
-    await this.set("new_tab", { ...newtab, search_engine });
+    await this.updateValue("new_tab", (newtab) => ({
+      ...newtab,
+      search_engine,
+    }));
   }
 
   public async setNewTabDatetime(datetime: NewTabDateTime) {
-    const newtab = this.get("new_tab");
-    await this.set("new_tab", { ...newtab, datetime });
+    await this.updateValue("new_tab", (newtab) => ({ ...newtab, datetime }));
   }
 
   public async addNewTabSite(id: number, site: NewTabSite) {
-    const newtab = this.get("new_tab");
-    await this.set("new_tab", {
+    await this.updateValue("new_tab", (newtab) => ({
       ...newtab,
       sites: { ...newtab.sites, [id]: site },
-    });
+    }));
   }
 
   public async removeNewTabSite(id: number) {
-    const newtab = this.get("new_tab");
-    delete newtab.sites[id];
-    await this.set("new_tab", { ...newtab });
+    await this.updateValue("new_tab", (newtab) => {
+      delete newtab.sites[id];
+      return { ...newtab };
+    });
   }
 
   public getFavoriteCharities() {
@@ -95,16 +97,14 @@ export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
   }
 
   public async addCharityToFavorite(id: string) {
-    const charities = new Set(this.get("charities"));
-    charities.add(id);
-
-    await this.set("charities", [...charities].sort());
+    await this.updateValue("charities", (charities) =>
+      [...new Set([...charities, id])].sort(),
+    );
   }
 
   public async removeCharityToFavorite(id: string) {
-    const charities = new Set(this.get("charities"));
-    charities.delete(id);
-
-    await this.set("charities", [...charities].sort());
+    await this.updateValue("charities", (charities) =>
+      charities.filter((item) => item !== id).sort(),
+    );
   }
 }

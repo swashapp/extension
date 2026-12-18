@@ -1,38 +1,306 @@
-.container {
-  width: 620px;
+/* The Customize side panel (ADR 0012), glass in both themes. */
+.panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border-radius: var(--radius-frame);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--glass-light-panel);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 24px 60px var(--color-ink-a18),
+    inset 0 1px 0 var(--color-glass-strong),
+    0 0 0 1px var(--color-glass-strong);
+  color: var(--color-jet-black);
+  outline: none;
+  animation: panel-in 280ms var(--ease-standard) backwards;
+
+  --color-ink: var(--color-jet-black);
+  --color-muted: var(--light-muted);
+  --color-surface: var(--color-white);
+  --color-layer: var(--light-layer);
+  --color-control-line: var(--light-control-line);
+  --color-action: var(--color-jet-black);
+  --color-action-text: var(--color-white);
 }
 
-.content {
-  height: 275px;
-  overflow: auto;
+[data-theme="dark"] .panel {
+  background: var(--glass-dark-panel);
+  box-shadow:
+    0 24px 60px var(--glass-dark-shadow),
+    inset 0 1px 0 var(--color-glass-faint),
+    0 0 0 1px var(--color-glass-edge);
+  color: var(--glass-dark-ink);
+
+  --color-ink: var(--color-off-white);
+  --color-muted: var(--dark-muted);
+  --color-surface: var(--dark-surface);
+  --color-layer: var(--dark-layer);
+  --color-control-line: var(--dark-control-line);
+  --color-select: var(--dark-action);
+  --color-select-ink: var(--color-jet-black);
+  --color-select-line: var(--dark-action);
+  --color-switch-on: var(--dark-action);
+  --color-switch-thumb: var(--color-jet-black);
+  --color-focus: var(--dark-action);
+  --color-action: var(--dark-action);
+  --color-action-text: var(--color-jet-black);
+  --color-action-hover: var(--dark-action-hover);
 }
 
-.color {
-  width: 120px;
-  height: 80px;
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
-.searchEngine {
-  width: 188px !important;
-  height: 120px;
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
 }
 
-.color,
-.searchEngine {
-  border: 1px solid var(--color-light-grey);
-  border-radius: 15px;
+.heading {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: var(--color-muted);
 }
 
-.color > img,
-.searchEngine > img {
+/* Background kinds: three picture choices. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.kind {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+}
+
+.thumb {
   width: 100%;
-  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 1px var(--color-ink-a15);
 }
 
-/* Responsive */
+.kind.on .thumb,
+.swatch.on {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-select-line);
+}
 
-@media only screen and (max-width: 767px) {
-  .container {
-    width: min(620px, 100%);
+.kind:has(input:focus-visible) .thumb,
+.swatch:has(input:focus-visible),
+.engine:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.kindName {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: inherit;
+}
+
+.scene {
+  background: radial-gradient(
+      circle at 72% 32%,
+      var(--art-accent) 0 9%,
+      transparent 10%
+    ),
+    radial-gradient(120% 60% at 30% 100%, #7fcfa9 0 55%, transparent 56%),
+    radial-gradient(
+      120% 60% at 80% 110%,
+      var(--color-mint) 0 55%,
+      transparent 56%
+    ),
+    linear-gradient(180deg, #9fdcc4, #e9f7ef);
+}
+
+/* The last photo shown, or a picture icon until one has been shown. */
+.photo {
+  display: grid;
+  place-items: center;
+  background: var(--color-layer) center / cover no-repeat;
+  color: var(--color-muted);
+}
+
+.photo svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.colour {
+  background: #9677ee;
+}
+
+/* Colours: two rows of round swatches (44 px targets) and "More". */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.swatch {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-ink-a15);
+  cursor: pointer;
+}
+
+.more {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px dashed var(--color-control-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--color-layer);
+}
+
+.more:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Search engines: four square icons in one row, like app icons. The name
+   shows on hover or focus, and beside the heading for the chosen one. */
+.current {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
+.engines {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.engine {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.1rem;
+  background: var(--color-white);
+  box-shadow:
+    inset 0 0 0 1px var(--color-ink-a12),
+    0 4px 12px #14141414;
+  cursor: pointer;
+  transition:
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.engine:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px var(--color-ink-a12),
+    0 8px 18px var(--color-ink-a15);
+}
+
+.engine.on {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-select-line);
+}
+
+.engineIcon {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.engineInitial {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-jet-black);
+}
+
+.tip {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 1;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
+}
+
+.engine:hover .tip,
+.engine:has(input:focus-visible) .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+}
+
+.toggle label {
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

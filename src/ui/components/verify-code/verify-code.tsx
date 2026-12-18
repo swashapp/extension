@@ -1,9 +1,11 @@
 import clsx from "clsx";
-import { ReactNode, useCallback, useMemo, useState } from "react";
+import { ReactNode, useCallback, useId, useMemo, useState } from "react";
 
+import { CodeInput } from "@/ui/components/code-input/code-input";
 import { Countdown } from "@/ui/components/countdown/countdown";
-import { InputBase } from "@/ui/components/input/input-base";
+import { Label } from "@/ui/components/label/label";
 import { NavigationButtons } from "@/ui/components/navigation-buttons/navigation-buttons";
+import { OnboardingPage } from "@/ui/components/onboarding/onboarding-page";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
 import styles from "./verify-code.module.css";
@@ -15,8 +17,10 @@ export function VerifyCode({
   onBack,
   onNext,
   onResetCountdown,
+  page = false,
 }: {
   className?: string;
+  page?: boolean;
   text: string;
   nextButtonText: string;
   onBack: () => void;
@@ -25,11 +29,12 @@ export function VerifyCode({
 }): ReactNode {
   const { safeRun } = useErrorHandler();
 
+  const codeId = useId();
   const [loading, setLoading] = useState(false);
   const [code, setCode] = useState("");
   const [over, setOver] = useState(false);
 
-  const isCodeValid = useMemo(() => code.length >= 6, [code.length]);
+  const isCodeValid = useMemo(() => code.length === 6, [code.length]);
 
   const onOver = useCallback(() => {
     setOver(true);
@@ -46,61 +51,74 @@ export function VerifyCode({
     );
   }, [onResetCountdown, safeRun]);
 
-  return (
-    <div className={clsx("flex col gap40", styles.container)}>
-      <h6>Check your {text.includes("@") ? "email" : "phone"}</h6>
-      <div className={clsx("flex col gap40", className)}>
-        <p>
-          We have sent {text} a verification code. Please enter the code you
-          received below to proceed with the verification process.
-        </p>
-        <div className={"flex col gap12"}>
-          <InputBase
-            type={"text"}
-            name={"code"}
-            placeholder={"Enter your verification code"}
-            value={code}
-            autoFocus={true}
-            onChange={(e) => {
-              const { value } = e.target;
-              const numericValue = value.replace(/[^0-9]/g, "");
-              setCode(numericValue);
-            }}
-          />
-          <p>
-            Didn&apos;t receive a code?{" "}
-            <span className={styles.countdown}>
-              {over ? (
-                loading ? (
-                  <span className={"bold"}>Sending...</span>
-                ) : (
-                  <span className={"bold pointer"} onClick={onRetry}>
-                    Send me a new code
-                  </span>
-                )
-              ) : (
-                <span className={"bold"}>
-                  Resend code in{" "}
-                  <Countdown
-                    minutes={2}
-                    seconds={0}
-                    className={"bold"}
-                    onOver={onOver}
-                  />
-                </span>
-              )}
-            </span>
-          </p>
-        </div>
-        <NavigationButtons
-          onBack={onBack}
-          onNext={() => {
-            onNext(code);
-          }}
-          nextButtonText={nextButtonText}
-          disableNext={!isCodeValid}
+  const kind = text.includes("@") ? "email" : "phone";
+  const title = `Check your ${kind}`;
+  const intro = (
+    <>
+      We sent a verification code to <b>{text}</b>. Enter it below to continue.
+    </>
+  );
+  const body = (
+    <div className={"flex col gap8"}>
+      <Label id={codeId} text={"Verification code"}>
+        <CodeInput
+          id={codeId}
+          labelledBy={`${codeId}-label`}
+          autoFocus={true}
+          onChange={setCode}
         />
+      </Label>
+      <p className={"small muted"} aria-live={"polite"}>
+        Didn&apos;t get a code?{" "}
+        {over ? (
+          loading ? (
+            <span className={"bold"}>Sending…</span>
+          ) : (
+            <button type={"button"} className={styles.again} onClick={onRetry}>
+              Send a new code
+            </button>
+          )
+        ) : (
+          <>
+            You can ask for a new one in{" "}
+            <Countdown
+              minutes={2}
+              seconds={0}
+              className={"bold"}
+              onOver={onOver}
+            />
+          </>
+        )}
+      </p>
+    </div>
+  );
+  const navigation = (
+    <NavigationButtons
+      onBack={onBack}
+      onNext={() => {
+        onNext(code);
+      }}
+      nextButtonText={nextButtonText}
+      disableNext={!isCodeValid}
+    />
+  );
+
+  // Onboarding shows it as one of its steps; dialogs show it on its own.
+  if (page)
+    return (
+      <OnboardingPage title={title} intro={intro} navigation={navigation}>
+        {body}
+      </OnboardingPage>
+    );
+
+  return (
+    <div className={clsx("flex col gap24", className)}>
+      <div className={"flex col gap8"}>
+        <h2 className={"card-title"}>{title}</h2>
+        <p className={"muted"}>{intro}</p>
       </div>
+      {body}
+      {navigation}
     </div>
   );
 }

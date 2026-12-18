@@ -18,7 +18,6 @@ export const NewTabColors = [
   "rgb(84, 51, 176)",
   "rgb(74, 0, 12)",
   "rgb(91, 92, 99)",
-  "rgb(36, 36, 36)",
   "rgb(0, 0, 0)",
   "linear-gradient(180deg, #F92170 6.77%, #4BC5FB 100%)",
   "linear-gradient(180deg, #F8F8C8 0%, #F3C2EA 45.49%, #F67D6E 100%)",

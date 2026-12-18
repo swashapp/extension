@@ -1,4 +1,5 @@
 import { BaseError } from "@/base-error";
+import { LOCAL_STORAGE_KEYS } from "@/core/storage/keys";
 import { AppStages } from "@/enums/app.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { INTERNAL_PATHS } from "@/paths";
@@ -15,11 +16,14 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
     new Map();
 
   private constructor() {
-    super({
-      stage: AppStages.INITIAL,
-      isActive: false,
-      isOutOfDate: false,
-    });
+    super(
+      {
+        stage: AppStages.INITIAL,
+        isActive: false,
+        isOutOfDate: false,
+      },
+      LOCAL_STORAGE_KEYS.COORDINATOR,
+    );
 
     this.subscribe("stage", (stage) => {
       if (stage !== AppStages.READY) this.openPendingFlow();
@@ -41,10 +45,21 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
 
   public static async getInstance(): Promise<AppCoordinator> {
     if (!this.instance) {
-      this.instance = new AppCoordinator();
-      await this.instance.init();
+      const instance = new AppCoordinator();
+      await instance.init();
+      this.instance = instance;
     }
     return this.instance;
+  }
+
+  /** Returns a function that removes every observer added after this call. */
+  public markObservers(): () => void {
+    const saved = new Map(
+      [...this.observers].map(([key, list]) => [key, [...list]]),
+    );
+    return () => {
+      this.observers = saved;
+    };
   }
 
   public subscribe<K extends keyof AppStates>(
@@ -57,24 +72,6 @@ export class AppCoordinator extends BaseStorageManager<AppStates> {
     }
     this.observers.get(key)!.push(callback);
     this.logger.info(`${key} has a new subscriber`, this.observers.get(key));
-  }
-
-  public unsubscribe<K extends keyof AppStates>(
-    key: K,
-    callback: CoordinatorCallback<AppStates[K]>,
-  ): void {
-    this.logger.info(`A new unsubscribe request for ${key} arrived`);
-    const observers = this.observers.get(key);
-    if (observers) {
-      this.observers.set(
-        key,
-        observers.filter((observer) => observer !== callback),
-      );
-      this.logger.info(
-        `${key} subscriber list updated`,
-        this.observers.get(key),
-      );
-    }
   }
 
   public async set<K extends keyof AppStates>(

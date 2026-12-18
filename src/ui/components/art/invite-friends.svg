@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360">
+  <ellipse cx="260" cy="310" rx="176" ry="9" fill="var(--art-shadow, #87b5a0)" opacity=".2"/>
+  <g stroke="var(--art-ink, #24382d)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M123 241v24a17 17 0 0 0 17 17h240a17 17 0 0 0 17-17v-24" fill="none" stroke="var(--light-muted, #565e59)" stroke-dasharray="5 7"/>
+    <rect x="66" y="81" width="140" height="168" rx="23" fill="var(--art-secondary, #b5e8d0)"/>
+    <rect x="314" y="81" width="140" height="168" rx="23" fill="var(--art-paper, #fafafa)"/>
+    <path d="M88 227v-8c0-22 18-40 40-40h16c22 0 40 18 40 40v8Z" fill="var(--art-paper, #fafafa)"/>
+    <path d="M125 174v12q11 16 22 0v-12" fill="var(--art-paper, #fafafa)"/>
+    <path d="M111 145c0-18 10-28 26-28 17 0 26 10 26 28v16c0 17-11 27-26 27s-26-10-26-27Z" fill="var(--art-paper, #fafafa)"/>
+    <path d="M111 148c-10-14-5-31 7-38 15-10 32-4 38-14 6 2 7 11 2 16 10 5 14 17 4 29-7-2-14-8-18-15-10 11-20 15-33 14Z" fill="var(--art-ink, #24382d)"/>
+    <path d="M129 151v3m20-3v3m-16 14q7 6 14 0" fill="none"/>
+    <path d="M350 165c-8-32 7-54 34-54s42 22 34 54l7 29h-82Z" fill="var(--art-ink, #24382d)"/>
+    <path d="M336 227v-8c0-22 18-40 40-40h16c22 0 40 18 40 40v8Z" fill="var(--art-secondary, #b5e8d0)"/>
+    <path d="M373 174v12q11 16 22 0v-12" fill="var(--art-paper, #fafafa)"/>
+    <path d="M358 145c12-1 23-8 30-18 4 9 10 14 22 18v16c0 17-11 27-26 27s-26-10-26-27Z" fill="var(--art-paper, #fafafa)"/>
+    <path d="M372 151v3m20-3v3m-20 14q7 6 14 0" fill="none"/>
+    <path d="M207 145h106" fill="none" stroke="var(--light-muted, #565e59)"/>
+    <rect x="220" y="111" width="80" height="68" rx="22" fill="var(--art-accent, #fbe159)"/>
+    <path d="m249 146 10-10a12 12 0 1 1 17 17l-9 9m3-17-10 10a12 12 0 1 1-17-17l9-9" fill="none" stroke-width="4"/>
+    <circle cx="260" cy="267" r="36" fill="var(--art-accent, #fbe159)"/>
+    <path d="M267 270h-14v20h-13v-25h40v25h-13Z" fill="var(--art-paper, #fafafa)"/>
+    <rect x="237" y="259" width="46" height="12" rx="3" fill="var(--art-paper, #fafafa)"/>
+    <path d="M260 259c-14 1-18-6-14-10s10-1 14 10c4-11 10-14 14-10s0 11-14 10Zm0 1v28" fill="none"/>
+  </g>
+</svg>

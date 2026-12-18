@@ -1,0 +1,71 @@
+/* Minus, field, plus: the field stays short; the buttons match its 48 px. */
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 20rem;
+}
+
+/* The field takes the free width; help or errors sit under it. */
+.stepper > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Amounts with a Max button use the full field width. */
+.wide {
+  max-width: 32rem;
+}
+
+/* Forms that fill their card let the amount row fill it too. */
+:global(.full-fields) .stepper {
+  max-width: none;
+}
+
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--color-control-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--hover) var(--ease-standard);
+}
+
+.max {
+  width: auto;
+  padding: 0 1rem;
+  font-size: 1rem;
+}
+
+.step:disabled {
+  color: var(--color-muted);
+  cursor: default;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--color-layer);
+}
+
+.step:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.stepper :global(.MuiInputBase-input) {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    transition: none;
+  }
+}

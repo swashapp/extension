@@ -9,19 +9,15 @@ export function RemoveButton({
   onClick: (e: SyntheticEvent) => void;
 }): ReactNode {
   return (
-    <div
+    <button
+      type={"button"}
       className={clsx("flex row align-center", styles.button)}
       onClick={onClick}
     >
-      <div className={styles.icon}>
-        <img
-          width={16}
-          height={16}
-          src={"/images/icons/remove.svg"}
-          alt={"-"}
-        />
-      </div>
-      <p className={`small ${styles.text}`}>Remove</p>
-    </div>
+      <span className={styles.icon}>
+        <img width={16} height={16} src={"/images/icons/remove.svg"} alt={""} />
+      </span>
+      <span className={`small ${styles.text}`}>Remove</span>
+    </button>
   );
 }

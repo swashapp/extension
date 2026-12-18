@@ -2,6 +2,7 @@ import { BaseCloudService } from "@/core/base/cloud.service";
 import { CacheManager } from "@/core/managers/cache.manager";
 import { RequestMethod } from "@/enums/api.enum";
 import { CloudServices } from "@/enums/cloud.enum";
+import { SystemMessage } from "@/enums/message.enum";
 import { Any } from "@/types/any.type";
 import { CloudServicesConfiguration } from "@/types/storage/configuration.type";
 
@@ -43,6 +44,7 @@ export class DropboxService extends BaseCloudService {
         limit: size,
       },
     });
+    await this.ensureOk(response, SystemMessage.FAILED_API_CALL);
     const data = await response.json();
     const entries = data?.entries || [];
     this.logger.info(`Listed ${entries.length} files from Dropbox`);
@@ -70,6 +72,7 @@ export class DropboxService extends BaseCloudService {
       },
       data: file,
     });
+    await this.ensureOk(response, SystemMessage.FAILED_UPLOAD_BACKUP_FILE);
     const result = await response.json();
     this.logger.info(`Uploaded ${file.name} to Dropbox`);
     return result;
@@ -85,6 +88,7 @@ export class DropboxService extends BaseCloudService {
         "Dropbox-API-Arg": JSON.stringify({ path: file }),
       },
     });
+    await this.ensureOk(response, SystemMessage.FAILED_DOWNLOAD_BACKUP_FILE);
     const blob = await response.blob();
     this.logger.info(`Downloaded file ${file} from Dropbox`);
     return blob;

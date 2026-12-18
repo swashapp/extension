@@ -6,6 +6,7 @@ export interface LinkProps {
   external?: boolean;
   newTab?: boolean;
   className?: string;
+  ariaLabel?: string;
 }
 
 export function Link({
@@ -13,12 +14,14 @@ export function Link({
   newTab = false,
   external = false,
   className = "",
+  ariaLabel,
   children,
 }: LinkProps & { children: ReactNode[] | ReactNode | string }): ReactNode {
   return external ? (
     <a
       href={url}
       className={className}
+      aria-label={ariaLabel}
       target={newTab ? "_blank" : "_self"}
       rel={"noreferrer"}
     >
@@ -28,6 +31,7 @@ export function Link({
     <RLink
       to={url}
       className={className}
+      aria-label={ariaLabel}
       target={newTab ? "_blank" : "_self"}
       rel={"noreferrer"}
     >

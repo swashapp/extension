@@ -1,6 +1,6 @@
 import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import browser from "webextension-polyfill";
 
@@ -8,15 +8,26 @@ import { helper } from "@/helper";
 import { INTERNAL_PATHS } from "@/paths";
 import { Any } from "@/types/any.type";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
+import { OfferPicture, Reward } from "@/ui/components/offers/offer-parts";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
-import { Toggle } from "@/ui/components/toggle/toggle";
+import { Switch } from "@/ui/components/switch/switch";
+import { ToastContainer } from "@/ui/components/toast/toast-container";
+import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useBan } from "@/ui/hooks/use-ban";
+import { useCountUp } from "@/ui/hooks/use-count-up";
+import { useErrorHandler } from "@/ui/hooks/use-error-handler";
+import { useOffers } from "@/ui/hooks/use-offers";
 import { getExtensionURL } from "@/utils/browser.util";
+import { formatFigure } from "@/utils/string.util";
+import NextIcon from "~/images/icons/arrow-1.svg?react";
 import CoinsIcon from "~/images/icons/coins.svg?react";
-import GearIcon from "~/images/icons/gear.svg?react";
+import DonateIcon from "~/images/icons/heart.svg?react";
+import AccountIcon from "~/images/icons/id.svg?react";
 import QuestionIcon from "~/images/icons/question.svg?react";
+import DataIcon from "~/images/icons/shield.svg?react";
 import WalletIcon from "~/images/icons/wallet.svg?react";
 
 import styles from "./popup.module.css";
@@ -32,28 +43,46 @@ declare global {
 }
 window.helper = helper;
 
-function MenuItem(props: {
-  onClick: () => void;
-  icon: ReactNode;
-  text: string;
-  badge?: ReactNode;
-}) {
-  return (
-    <div
-      onClick={props.onClick}
-      className={clsx("flex align-center gap16", styles.item)}
-    >
-      {props.icon}
-      <p className={"bold"}>{props.text}</p>
-      {props.badge ? props.badge : ""}
-    </div>
-  );
+// The popup (ADR 0015): Wallet and Earn more lead as two large tiles, the
+// other places follow as small tiles, and Help sits in the header.
+const PLACES = [
+  { text: "Donations", path: INTERNAL_PATHS.donation, icon: <DonateIcon /> },
+  { text: "Your data", path: INTERNAL_PATHS.data, icon: <DataIcon /> },
+  { text: "Account", path: INTERNAL_PATHS.settings, icon: <AccountIcon /> },
+] as const;
+
+// Only the figure re-renders while it counts up, not the whole popup.
+function CountUp({ value }: { value: number }) {
+  return <>{useCountUp(value)}</>;
 }
 
 function App() {
   const { balance, balanceInUSD } = useAccountBalance();
+  // One offer under the large tiles (ADR 0043); unchanged when none load.
+  // A banned person gets the ban line instead, and no offer to chase.
+  const ban = useBan();
+  const offers = useOffers();
+  const pick = !ban && offers.status === "ready" ? offers.pick : undefined;
 
   const [isReady, setIsReady] = useState<boolean>(false);
+  const [active, setActive] = useState<boolean>();
+
+  useEffect(() => {
+    if (!isReady) return;
+    helper("coordinator")
+      .get("isActive")
+      .then((value) => setActive(value as boolean));
+  }, [isReady]);
+
+  const { safeRun } = useErrorHandler();
+  const onActiveChange = useCallback(
+    (checked: boolean) =>
+      safeRun(async () => {
+        await helper("coordinator").set("isActive", checked);
+        setActive(checked);
+      }),
+    [safeRun],
+  );
 
   const showPageOnTab = useCallback(async (url: string) => {
     await browser.windows.getAll({
@@ -93,7 +122,7 @@ function App() {
     return (
       <div
         className={clsx(
-          "bg-white flex col center gap24",
+          "flex col center gap24 rise-enter",
           styles.container,
           styles.loading,
         )}
@@ -103,49 +132,152 @@ function App() {
       </div>
     );
   return (
-    <div className={clsx("bg-white", styles.container)}>
-      <div className={clsx("flex col", styles.menu)}>
-        <div className={"flex align-center justify-between"}>
-          <div className={"flex align-center"}>
-            <SwashLogo className={styles.logo} />
-          </div>
-          <Toggle />
+    <div className={clsx("rise-enter", styles.container)}>
+      <header className={styles.head}>
+        <SwashLogo className={styles.logo} />
+        <div className={styles.tools}>
+          <button
+            type={"button"}
+            className={styles.help}
+            aria-label={"Help"}
+            onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
+          >
+            <QuestionIcon aria-hidden={true} />
+          </button>
+          <DarkModeToggle />
         </div>
-        <div className={clsx("flex gap16", styles.numerics)}>
-          <div className={"flex col col-10 border-box"}>
-            <p className={"small"}>Balance</p>
-            <p className={"large bold"}>
-              {balance} SWASH{" "}
-              <span className={"smaller"}>~ {balanceInUSD} USDT</span>
-            </p>
-          </div>
+      </header>
+
+      <nav aria-label={"Open Swash"} className={"flex col gap8"}>
+        {ban ? (
+          // The offer line's size, on top; Wallet shows the full notice
+          // and "Contact support".
+          <button
+            type={"button"}
+            className={styles.banned}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
+            }
+          >
+            <span className={styles.bannedMark} aria-hidden={true}>
+              <svg viewBox={"0 0 24 24"}>
+                <circle cx={12} cy={12} r={9} />
+                <path d={"M5.6 5.6l12.8 12.8"} />
+              </svg>
+            </span>
+            <span className={styles.offerName}>
+              {ban === "device"
+                ? "This device is banned"
+                : "Your account is banned"}
+            </span>
+            <NextIcon
+              className={clsx("rotate90", styles.chevron)}
+              aria-hidden={true}
+            />
+          </button>
+        ) : null}
+        <div className={styles.heroes}>
+          <button
+            type={"button"}
+            className={clsx(styles.hero, styles.mint)}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
+            }
+          >
+            <span className={styles.heroIcon} aria-hidden={true}>
+              <WalletIcon />
+            </span>
+            <span className={styles.heroText}>
+              <span className={styles.heroName}>Wallet</span>
+              <span className={styles.figure}>
+                {Number.isNaN(balance) ? "–" : <CountUp value={balance} />}
+              </span>
+              <span className={styles.heroNote}>
+                {pick?.goal ? (
+                  <>{formatFigure(pick.goal.gap.toFixed(2))} SWASH to go</>
+                ) : (
+                  <>
+                    SWASH
+                    {Number.isNaN(balanceInUSD) ? null : (
+                      <> · about ${balanceInUSD}</>
+                    )}
+                  </>
+                )}
+              </span>
+            </span>
+          </button>
+          <button
+            type={"button"}
+            className={clsx(styles.hero, styles.lilac)}
+            onClick={() =>
+              showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnMore))
+            }
+          >
+            <span className={styles.heroIcon} aria-hidden={true}>
+              <CoinsIcon />
+            </span>
+            <span className={styles.heroText}>
+              <span className={styles.heroName}>Earn more</span>
+              <span className={styles.heroNote}>Ads and invites</span>
+            </span>
+          </button>
         </div>
-        <MenuItem
-          text={"Earnings"}
-          icon={<WalletIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnings))
-          }
+        {pick ? (
+          <button
+            type={"button"}
+            className={styles.offer}
+            onClick={() =>
+              offers.openOffer(pick.offer).then((opened) => {
+                if (opened) window.close();
+              })
+            }
+          >
+            <OfferPicture offer={pick.offer} className={styles.offerPicture} />
+            <span className={styles.offerName}>{pick.offer.offerName}</span>
+            <Reward offer={pick.offer} className={styles.offerReward} />
+            <NextIcon
+              className={clsx("rotate90", styles.chevron)}
+              aria-hidden={true}
+            />
+          </button>
+        ) : null}
+        <ul className={styles.places}>
+          {PLACES.map((place) => (
+            <li key={place.text}>
+              <button
+                type={"button"}
+                className={styles.place}
+                onClick={() => showPageOnTab(getExtensionURL(place.path))}
+              >
+                <span className={styles.icon} aria-hidden={true}>
+                  {place.icon}
+                </span>
+                <span className={styles.name}>{place.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className={styles.status}>
+        <label htmlFor={"popup-active"} className={styles.statusText}>
+          <span
+            className={clsx(styles.dot, { [styles.off]: active === false })}
+            aria-hidden={true}
+          />
+          <span className={styles.statusTitle}>
+            {active === false ? "Swash is off" : "Swash is on"}
+          </span>
+        </label>
+        <Switch
+          size={"small"}
+          id={"popup-active"}
+          checked={!!active}
+          onChange={(e) => onActiveChange(e.target.checked)}
         />
-        <MenuItem
-          text={"Earn More"}
-          icon={<CoinsIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.earnMore))
-          }
-        />
-        <MenuItem
-          text={"Settings"}
-          icon={<GearIcon />}
-          onClick={() =>
-            showPageOnTab(getExtensionURL(INTERNAL_PATHS.settings))
-          }
-        />
-        <MenuItem
-          text={"Help"}
-          icon={<QuestionIcon />}
-          onClick={() => showPageOnTab(getExtensionURL(INTERNAL_PATHS.help))}
-        />
+      </div>
+
+      <div className={styles.ad}>
         <DisplayAds width={320} height={100} />
       </div>
     </div>
@@ -158,6 +290,7 @@ root.render(
   <StyledEngineProvider injectFirst>
     <ThemeProvider>
       <App />
+      <ToastContainer />
     </ThemeProvider>
   </StyledEngineProvider>,
 );

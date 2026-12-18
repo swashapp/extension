@@ -25,4 +25,5 @@ export enum OnboardingPages {
   RESET_PASSWORD,
   SETUP_ACCOUNT_NOTICE,
   COMPLETED,
+  ABOUT_YOU,
 }

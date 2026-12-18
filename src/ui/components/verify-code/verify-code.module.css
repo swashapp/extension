@@ -1,19 +1,19 @@
-.container {
-  width: 534px;
+/* "Send a new code": a real button that reads as a link in the ink colour. */
+.again {
+  display: inline;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
 }
 
-.countdown {
-  color: var(--color-green);
-}
-
-/* Responsive */
-
-@media only screen and (max-width: 767px) {
-  .container {
-    width: min(534px, calc(100vw - 36px));
-  }
-
-  .row {
-    flex-direction: column !important;
-  }
+.again:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }

@@ -8,7 +8,7 @@ import React, {
 
 interface ThemeContextType {
   theme: "light" | "dark";
-  toggleTheme: () => void;
+  toggleTheme: (origin?: Element) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -18,28 +18,58 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  // theme-init.js has already set the theme in <head>; start from it so the
+  // first render matches the first paint.
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    document.documentElement.getAttribute("data-theme") === "dark"
+      ? "dark"
+      : "light",
+  );
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-      document.documentElement.setAttribute("data-theme", savedTheme);
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      const initialTheme = prefersDark ? "dark" : "light";
-      setTheme(initialTheme);
-      document.documentElement.setAttribute("data-theme", initialTheme);
-    }
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  // Another open page (dashboard, popup or new tab) changed the theme.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== "theme") return;
+      setTheme(event.newValue === "dark" ? "dark" : "light");
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const toggleTheme = () => {
+  // The new theme opens as a circle from the button (ADR 0042, common.css)
+  // where the browser supports view transitions and motion is not reduced;
+  // elsewhere it switches at once.
+  const toggleTheme = (origin?: Element) => {
     const newTheme: "light" | "dark" = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-    document.documentElement.setAttribute("data-theme", newTheme);
     localStorage.setItem("theme", newTheme);
+    const root = document.documentElement;
+    const apply = () => {
+      root.setAttribute("data-theme", newTheme);
+      setTheme(newTheme);
+    };
+    const doc = document as Document & {
+      startViewTransition?: (update: () => void) => {
+        finished: Promise<void>;
+      };
+    };
+    if (
+      !doc.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return apply();
+    if (origin) {
+      const box = origin.getBoundingClientRect();
+      root.style.setProperty("--reveal-x", `${box.left + box.width / 2}px`);
+      root.style.setProperty("--reveal-y", `${box.top + box.height / 2}px`);
+    }
+    root.setAttribute("data-theme-reveal", "");
+    doc
+      .startViewTransition(apply)
+      .finished.finally(() => root.removeAttribute("data-theme-reveal"));
   };
 
   return (

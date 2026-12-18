@@ -1,5 +1,5 @@
 .container {
-  height: 48px;
+  min-height: 48px;
 }
 
 .icon {
@@ -8,17 +8,32 @@
   right: 18px;
   top: 50%;
   transform: translateY(-50%) rotate(180deg);
-  transition: transform 0.7s ease;
-  color: rgba(0, 0, 0, 0.54);
+  transition: transform 240ms var(--ease-standard);
+  color: var(--color-ink);
   pointer-events: none;
+}
+
+.icon [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
 }
 
 .revert {
   transform: translateY(-50%) rotate(0deg);
 }
 
+.menu {
+  background: var(--color-surface) !important;
+  color: var(--color-ink) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
 .menuItem {
   width: auto;
+  min-height: 44px;
+}
+
+.menuItem:hover {
+  background: var(--color-layer);
 }
 
 .value::first-letter,
@@ -26,18 +41,8 @@
   text-transform: capitalize;
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .container,
-[data-theme="dark"] .menu {
-  background: var(--color-jet-black);
-  color: var(--color-light-grey);
-}
-
-[data-theme="dark"] .menuItem:hover {
-  background: var(--color-darkest-grey);
-}
-
-[data-theme="dark"] .icon path {
-  stroke: var(--color-light-grey);
+@media (prefers-reduced-motion: reduce) {
+  .icon {
+    transition: none;
+  }
 }

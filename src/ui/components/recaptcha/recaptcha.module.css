@@ -1,12 +1,29 @@
-.container {
-  width: 534px;
-  height: 620px;
+/* One 534 × 620 layout at every size, scaled down to the room there is
+   (ADR 0035). The scale comes from recaptcha.tsx. */
+/* May shrink below the frame’s width inside a flex layout, such as the
+   onboarding card. */
+.root {
+  min-width: 0;
+  max-width: 100%;
 }
 
-/* Responsive */
+.container {
+  --frame-scale: 1;
+  position: relative;
+  width: 534px;
+  max-width: 100%;
+  height: calc(620px * var(--frame-scale));
+  overflow: hidden;
+}
 
-@media only screen and (max-width: 767px) {
-  .container {
-    width: min(534px, calc(100vw - 116px));
-  }
+.frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 534px;
+  height: 620px;
+  border: none;
+  overflow: hidden;
+  transform: translateX(-50%) scale(var(--frame-scale));
+  transform-origin: top center;
 }

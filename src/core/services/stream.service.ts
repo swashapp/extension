@@ -5,6 +5,10 @@ import { AcceptedAuth } from "@/enums/api.enum";
 import { Message } from "@/types/message.type";
 import { StreamServicesConfiguration } from "@/types/storage/configuration.type";
 
+export type PublishOutcome = "sent" | "retryable" | "permanent";
+
+const PERMANENT_STATUSES = new Set([400, 413, 422]);
+
 export class StreamService extends BaseSwashService<StreamServicesConfiguration> {
   constructor(
     config: StreamServicesConfiguration,
@@ -14,7 +18,10 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
     super(config, wallet, cache);
   }
 
-  public async publish(message: Message): Promise<void> {
+  public async publish(
+    message: Message,
+    maxRetries: number = 5,
+  ): Promise<PublishOutcome> {
     this.logger.info("Starting message publishing process");
     const token = this.cache.getSession("stream");
 
@@ -25,7 +32,7 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
     }
 
     let retry = 0;
-    const max = 5;
+    const max = Math.max(1, maxRetries);
     const base = 1000;
 
     while (retry < max) {
@@ -50,12 +57,24 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
             );
 
           this.logger.info("Message published");
-          break;
-        } else {
-          this.logger.warn(
-            `Cannot publish message. Status Code: ${resp.status}`,
-          );
+          return "sent";
         }
+
+        // Only statuses that blame the message itself are permanent; other
+        // 4xx (403, 404, ...) can come from gateways or config and may recover.
+        if (PERMANENT_STATUSES.has(resp.status)) {
+          this.logger.warn(
+            `Permanent publish error. Status Code: ${resp.status}`,
+          );
+          return "permanent";
+        }
+
+        if (resp.status === 401 && headers[this.conf.token_header]) {
+          await this.cache.clearSession("stream");
+          delete headers[this.conf.token_header];
+        }
+
+        this.logger.warn(`Cannot publish message. Status Code: ${resp.status}`);
       } catch (error) {
         this.logger.error("Publish message failed", error);
       }
@@ -69,5 +88,7 @@ export class StreamService extends BaseSwashService<StreamServicesConfiguration>
         this.logger.error("Publish message failed after max retries");
       }
     }
+
+    return "retryable";
   }
 }

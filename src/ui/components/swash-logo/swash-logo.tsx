@@ -25,7 +25,7 @@ export function SwashLogo({
       <Link url={WEBSITE_URLs.home} external newTab className={className}>
         <img className={styles.logo} src={logo} alt={"Swash"} />
       </Link>
-      <p className={clsx("small bold", styles.version)}>{getAppVersion()}.</p>
+      <p className={clsx("small bold", styles.version)}>{getAppVersion()}</p>
     </div>
   );
 }

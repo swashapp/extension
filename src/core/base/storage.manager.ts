@@ -1,5 +1,6 @@
 import { storage } from "webextension-polyfill";
 
+import { Mutex } from "@/core/base/mutex.lock";
 import { Any } from "@/types/any.type";
 import { Logger } from "@/utils/log.util";
 import { copy } from "@/utils/object.util";
@@ -7,7 +8,9 @@ import { copy } from "@/utils/object.util";
 export abstract class BaseStorageManager<T> {
   private _cache!: T;
   private readonly name: string;
-  private readonly initialData: T;
+  private readonly initialData: T | (() => T);
+  // Serializes read-modify-write so concurrent changes do not lose each other.
+  private readonly writeMutex = new Mutex();
   protected readonly logger = new Logger(this.constructor.name);
 
   private set cache(value: T) {
@@ -18,13 +21,23 @@ export abstract class BaseStorageManager<T> {
     return this.deserialize(copy(this._cache));
   }
 
+  private async locked<R>(task: () => Promise<R>): Promise<R> {
+    await this.writeMutex.lock();
+    try {
+      return await task();
+    } finally {
+      this.writeMutex.unlock();
+    }
+  }
+
   private async write(data: T) {
     await storage.local.set({ [this.name]: this.serialize(data) });
     this.cache = data;
   }
 
-  protected constructor(value: T) {
-    this.name = this.constructor.name.replace("Manager", "").toLowerCase();
+  protected constructor(value: T | (() => T), storageKey?: string) {
+    this.name =
+      storageKey ?? this.constructor.name.replace("Manager", "").toLowerCase();
     this.initialData = value;
     this.logger.info("Initialization completed");
   }
@@ -43,12 +56,14 @@ export abstract class BaseStorageManager<T> {
     this.logger.debug("Init process completed");
   }
 
-  protected async create(value: T): Promise<void> {
+  protected async create(value: T | (() => T)): Promise<void> {
     this.logger.debug(`Fetch local storage data`);
     const local = await storage.local.get(this.name);
     if (!(this.name in local)) {
       this.logger.info(`No storage record, creating new record`);
-      await this.setAll(value);
+      const resolved =
+        typeof value === "function" ? (value as () => T)() : value;
+      await this.setAll(resolved);
       this.logger.info("Storage record created");
     } else {
       this.logger.info(`Storage record exists, loading data`);
@@ -73,18 +88,32 @@ export abstract class BaseStorageManager<T> {
     keyOrValue: T extends string ? T : K,
     value?: T extends string ? undefined : T[K],
   ): Promise<void> {
-    if (typeof this.cache === "string") {
-      this.logger.debug("Update record");
-      await this.write(keyOrValue as T);
-    } else {
-      if (value === undefined || value === null) return;
-      this.logger.debug(`Update record at key ${String(keyOrValue)}`);
-      await this.write({ ...this.cache, [keyOrValue as K]: value });
-    }
+    await this.locked(async () => {
+      if (typeof this.cache === "string") {
+        this.logger.debug("Update record");
+        await this.write(keyOrValue as T);
+      } else {
+        if (value === undefined || value === null) return;
+        this.logger.debug(`Update record at key ${String(keyOrValue)}`);
+        await this.write({ ...this.cache, [keyOrValue as K]: value });
+      }
+    });
+  }
+
+  // Reads the current value and writes the result in one locked step.
+  protected async updateValue<K extends keyof T>(
+    key: K,
+    updater: (current: T[K]) => T[K],
+  ): Promise<void> {
+    await this.locked(async () => {
+      const cache = this.cache;
+      this.logger.debug(`Update record at key ${String(key)}`);
+      await this.write({ ...cache, [key]: updater(cache[key]) });
+    });
   }
 
   public async setAll(value?: T): Promise<void> {
     if (value === undefined || value === null) return;
-    await this.write(value);
+    await this.locked(() => this.write(value));
   }
 }

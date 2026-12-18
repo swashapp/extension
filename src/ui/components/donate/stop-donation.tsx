@@ -1,18 +1,18 @@
 import { ReactNode, useState } from "react";
 
-import { ButtonColors } from "@/enums/button.enum";
 import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
 import { GetCharityInfoRes } from "@/types/api/charity.type";
 import { OngoingDonationRes } from "@/types/api/donation.type";
 import { Button } from "@/ui/components/button/button";
+import { DialogBody, DialogFooter } from "@/ui/components/dialog/dialog";
 import { closePopup } from "@/ui/components/popup/popup";
 import { toastMessage } from "@/ui/components/toast/toast-message";
-import { useAccountBalance } from "@/ui/hooks/use-account-balance";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
-import styles from "./donate.module.css";
+export const STOP_DIALOG_TITLE = "dlg-stop-donation-title";
 
+// Stop an ongoing donation: the same layout as the other confirm dialogs.
 export function StopDonation({
   charity,
   ongoing,
@@ -23,45 +23,36 @@ export function StopDonation({
   onStop?: () => void;
 }): ReactNode {
   const { safeRun } = useErrorHandler();
-  const { balance } = useAccountBalance();
-
   const [loading, setLoading] = useState<boolean>(false);
 
   return (
-    <div className={styles.popup}>
-      <p className={"large"}>You sure you want to stop donating?</p>
-      <hr />
-      <div className={"flex col gap20"}>
-        <div className={"flex justify-between"}>
-          <p>Charity</p>
-          <p>{charity.name}</p>
+    <DialogBody>
+      <h2 id={STOP_DIALOG_TITLE} className={"card-title"}>
+        Stop this donation?
+      </h2>
+      <p className={"muted"}>
+        Swash stops giving a share of your earnings from today. You can start
+        again at any time.
+      </p>
+      <dl className={"detail-list"}>
+        <div>
+          <dt>Charity</dt>
+          <dd>{charity.name}</dd>
         </div>
-        <div className={"flex justify-between"}>
-          <p>Donation Type</p>
-          <p>Ongoing Donation</p>
+        <div>
+          <dt>Donation type</dt>
+          <dd>Ongoing</dd>
         </div>
-        <div className={"flex justify-between"}>
-          <p>Current Balance</p>
-          <p>{balance} SWASH</p>
+        <div>
+          <dt>Share of your daily earnings</dt>
+          <dd>{ongoing.portion}% per day</dd>
         </div>
-        <div className={"flex justify-between"}>
-          <p>Amount to Donate</p>
-          <p>{ongoing.portion}%/day</p>
-        </div>
-      </div>
-      <hr />
-      <div className={"flex justify-between"}>
+      </dl>
+      <DialogFooter>
         <Button
-          text={"Cancel"}
-          color={ButtonColors.SECONDARY}
-          onClick={() => {
-            closePopup();
-          }}
-        />
-        <Button
-          text={"Confirm"}
+          text={"Stop donating"}
           loading={loading}
-          onClick={async () => {
+          onClick={() => {
             setLoading(true);
             safeRun(
               async () => {
@@ -81,7 +72,7 @@ export function StopDonation({
             );
           }}
         />
-      </div>
-    </div>
+      </DialogFooter>
+    </DialogBody>
   );
 }

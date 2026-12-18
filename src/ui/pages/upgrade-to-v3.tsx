@@ -15,6 +15,8 @@ import { SystemMessage } from "@/enums/message.enum";
 import { helper } from "@/helper";
 import { DASHBOARD_PATHS, WEBSITE_URLs } from "@/paths";
 import { MultiPageRef } from "@/types/ui.type";
+import { Illustration } from "@/ui/components/art/illustration-symbol";
+import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
 import { InputBase } from "@/ui/components/input/input-base";
@@ -52,16 +54,23 @@ function UpgradePopup({
     [masterPass, confirmMasterPass],
   );
 
+  // Set once the account is migrated, so a retry after a failed balance merge
+  // only retries the merge.
+  const migrated = useRef(false);
+
   const migrate = useCallback(async () => {
     safeRun(
       async () => {
         setLoading(true);
         if (isPasswordValid && email) {
-          await helper("user").migrate(email, masterPass);
-          await helper("user").login();
+          if (!migrated.current) {
+            await helper("user").migrate(email, masterPass);
+            await helper("user").login();
+            migrated.current = true;
+          }
 
           if (balance && withdrawn)
-            helper("user").merge(balance, withdrawn).then();
+            await helper("user").merge(balance, withdrawn);
 
           ref.current?.next();
         }
@@ -74,7 +83,7 @@ function UpgradePopup({
     );
   }, [balance, email, isPasswordValid, masterPass, safeRun, withdrawn]);
 
-  useEffect(() => {
+  const loadStatus = useCallback(() => {
     safeRun(
       async () => {
         setLoading(true);
@@ -93,25 +102,27 @@ function UpgradePopup({
           setBalance(balance);
           setWithdrawn(withdrawn);
         }
-        setLoading(false);
       },
       {
         failure: () => {
           toastMessage("error", SystemMessage.FAILED_MIGRATION_STATUS);
         },
+        finally: () => {
+          setLoading(false);
+        },
       },
     );
   }, [onMigrate, safeRun]);
+
+  useEffect(() => {
+    loadStatus();
+  }, [loadStatus]);
 
   return (
     <div className={styles.popup}>
       <MultiPageView ref={ref}>
         <div className={clsx("flex col center gap40", styles.welcome)}>
-          <img
-            src={"/images/misc/token-galaxy.webp"}
-            alt={"Token galaxy"}
-            className={styles.galaxy}
-          />
+          <SupportingArt scene={"earn"} className={styles.galaxy} />
           <div className={"flex col center gap12"}>
             <p className={"larger bold text-center"}>
               Upgrade to the latest version
@@ -134,7 +145,9 @@ function UpgradePopup({
             className={"full-width-button"}
             loading={loading}
             onClick={() => {
-              ref.current?.next();
+              // Without the status there is no email to migrate: load it again.
+              if (email) ref.current?.next();
+              else loadStatus();
             }}
           />
         </div>
@@ -190,10 +203,11 @@ function UpgradePopup({
           />
         </div>
         <div className={clsx("flex col center gap40", styles.welcome)}>
-          <img
-            src={"/images/misc/thumbs-up.webp"}
-            alt={"Thumbs up"}
-            className={styles.thumbs}
+          <Illustration
+            name={"thumbs-up"}
+            width={160}
+            height={160}
+            aria-hidden={true}
           />
           <div className={"flex col center gap12"}>
             <p className={"larger bold text-center"}>
@@ -208,7 +222,7 @@ function UpgradePopup({
             className={"normal-button"}
             onClick={async () => {
               await helper("coordinator").set("isActive", true);
-              onMigrate(DASHBOARD_PATHS.profile);
+              onMigrate(DASHBOARD_PATHS.earnings);
             }}
           />
         </div>

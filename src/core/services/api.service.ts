@@ -76,6 +76,13 @@ export class ApiService {
         this.logger.error("API request timed out");
         throw new BaseError(SystemMessage.TIMEOUT_API_CALL);
       }
+      // fetch rejects with a TypeError when the network fails (offline,
+      // DNS, a dropped connection). Name it, so the dashboard can explain
+      // it instead of showing "Something unexpected happened".
+      if (error instanceof TypeError) {
+        this.logger.error("API request network error", error);
+        throw new BaseError(SystemMessage.FAILED_NETWORK_API_CALL);
+      }
       this.logger.error("API request error", error);
       throw error;
     } finally {

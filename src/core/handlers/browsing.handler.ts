@@ -1,11 +1,4 @@
-import {
-  bookmarks,
-  Bookmarks,
-  tabs,
-  Tabs,
-  webRequest,
-  WebRequest,
-} from "webextension-polyfill";
+import { Bookmarks, tabs, WebRequest } from "webextension-polyfill";
 
 import { BaseModuleHandler } from "@/core/base/module.handler";
 import { DataService } from "@/core/services/data.service";
@@ -24,11 +17,9 @@ import { CollectedMessage } from "@/types/message.type";
 import { ModuleConfiguration } from "@/types/storage/configuration.type";
 import { Logger } from "@/utils/log.util";
 import { createMessageHeader } from "@/utils/message.util";
-import { wildcard } from "@/utils/pattern.util";
+import { matchesWebRequestFilter, wildcard } from "@/utils/pattern.util";
 
 export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
-  private callbacks: Record<string, Any> = {};
-
   constructor(
     onDiskModules: ModuleConfiguration,
     os: PlatformOS,
@@ -37,149 +28,77 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
     super(ModuleHandler.BROWSING, onDiskModules, os);
   }
 
-  private handleWebRequest(
+  private async processWebRequest(
     module: InMemoryModules<ModuleHandler.BROWSING>,
     item: CollectorBase<WebRequestCollector>,
-    key: string,
-  ): void {
-    this.callbacks[key] = async (
-      details: WebRequest.OnBeforeRequestDetailsType,
-    ) => {
-      if (details.tabId < 0) return;
-
-      let res: CollectedMessage | null = null;
-      let tab: Tabs.Tab;
-
-      const targetListener = item.target_listener ?? "inspectRequest";
-      try {
-        switch (targetListener) {
-          case "inspectRequest":
-            res = this.inspectRequestPatterns(module, item, details);
-            break;
-          case "inspectReferrer":
-            tab = await tabs.get(details.tabId);
-            res = this.inspectReferrer(module, item, details, tab.url ?? "");
-            break;
-          case "inspectVisit":
-            res = this.inspectVisit(module, item, details);
-            break;
-          default:
-            Logger.warn(`Unknown target listener: ${targetListener}`);
-        }
-
-        if (res) await this.data.collect(res);
-      } catch (error) {
-        Logger.error(`Error in handleWebRequest callback: ${error}`);
-      }
-    };
+    details: WebRequest.OnBeforeRequestDetailsType,
+  ): Promise<void> {
+    if (details.tabId < 0) return;
 
     const filter = item.filter ?? module.filter;
-    const extraInfoSpec = item.extra_info_spec ?? module.extra_info_spec;
+    if (!matchesWebRequestFilter(details.url, details.type, filter)) return;
 
-    if (!webRequest.onBeforeRequest.hasListener(this.callbacks[key]))
-      webRequest.onBeforeRequest.addListener(
-        this.callbacks[key],
-        filter,
-        extraInfoSpec,
-      );
+    let res: CollectedMessage | null = null;
+    let pageUrl: string | undefined;
+
+    const targetListener = item.target_listener ?? "inspectRequest";
+    try {
+      switch (targetListener) {
+        case "inspectRequest":
+          res = this.inspectRequestPatterns(module, item, details);
+          break;
+        case "inspectReferrer":
+          // The destination is the origin; the page it was left from is
+          // checked for exclusion too.
+          pageUrl = (await tabs.get(details.tabId)).url;
+          res = this.inspectReferrer(module, item, details);
+          break;
+        case "inspectVisit":
+          res = this.inspectVisit(module, item, details);
+          break;
+        default:
+          Logger.warn(`Unknown target listener: ${targetListener}`);
+      }
+
+      if (res) await this.data.collect(res, pageUrl);
+    } catch (error) {
+      Logger.error(`Error in handleWebRequest callback: ${error}`);
+    }
   }
 
-  private handleBookmarks(
+  private async processResponse(
     module: InMemoryModules<ModuleHandler.BROWSING>,
-    item: CollectorBase<BookmarkCollector>,
-    key: string,
-  ): void {
-    this.callbacks[key] = async (
-      _id: string,
-      bookmark: Bookmarks.BookmarkTreeNode,
-    ) => {
+    item: CollectorBase<ResponseCollector>,
+    details: WebRequest.OnHeadersReceivedDetailsType,
+  ): Promise<void> {
+    const filter = item.filter ?? module.filter;
+    if (!matchesWebRequestFilter(details.url, details.type, filter)) return;
+
+    const matched = item.patterns?.some(
+      (pattern) => details.statusCode === pattern.status_code,
+    );
+
+    if (matched)
       await this.data.collect({
-        origin: bookmark.url ?? "",
+        origin: details.url,
         header: createMessageHeader("browsing", item.name, module),
         data: {
           out: {
-            bookmark: bookmark,
+            statusCode: details.statusCode,
+            url: details.url,
           },
           schems: [
-            { jpath: "$.bookmark.id", type: "id" },
-            { jpath: "$.bookmark.parentId", type: "id" },
-            { jpath: "$.bookmark.title", type: "text" },
-            { jpath: "$.bookmark.dateAdded", type: "date" },
-            { jpath: "$.bookmark.url", type: "url" },
+            { jpath: "$.statusCode", type: "text" },
+            { jpath: "$.url", type: "url" },
           ],
         },
       });
-    };
-
-    if (!bookmarks.onCreated.hasListener(this.callbacks[key]))
-      bookmarks.onCreated.addListener(this.callbacks[key]);
-
-    const changeKey = `${key}_change`;
-    this.callbacks[changeKey] = async (
-      id: string,
-      changeInfo: Bookmarks.BookmarkTreeNode,
-    ) => {
-      changeInfo.id = id;
-      await this.data.collect({
-        origin: changeInfo.url ?? "",
-        header: createMessageHeader("browsing", "Bookmark Changed", module),
-        data: {
-          out: {
-            bookmark: changeInfo,
-          },
-          schems: [
-            { jpath: "$.bookmark.title", type: "text" },
-            { jpath: "$.bookmark.url", type: "url" },
-            { jpath: "$.bookmark.id", type: "id" },
-          ],
-        },
-      });
-    };
-
-    if (!bookmarks.onChanged.hasListener(this.callbacks[changeKey]))
-      bookmarks.onChanged.addListener(this.callbacks[changeKey]);
-  }
-
-  private handleResponse(
-    module: InMemoryModules<ModuleHandler.BROWSING>,
-    item: CollectorBase<ResponseCollector>,
-    key: string,
-  ): void {
-    this.callbacks[key] = async (
-      details: WebRequest.OnHeadersReceivedDetailsType,
-    ) => {
-      const matched = item.patterns?.some(
-        (pattern) => details.statusCode === pattern.status_code,
-      );
-
-      if (matched)
-        await this.data.collect({
-          origin: details.url,
-          header: createMessageHeader("browsing", item.name, module),
-          data: {
-            out: {
-              statusCode: details.statusCode,
-              url: details.url,
-            },
-            schems: [
-              { jpath: "$.statusCode", type: "text" },
-              { jpath: "$.url", type: "url" },
-            ],
-          },
-        });
-    };
-
-    const filter = item.filter ?? module.filter;
-
-    if (!webRequest.onHeadersReceived.hasListener(this.callbacks[key]))
-      webRequest.onHeadersReceived.addListener(this.callbacks[key], filter);
   }
 
   private inspectReferrer(
     module: InMemoryModules<ModuleHandler.BROWSING>,
     item: CollectorBase<WebRequestCollector>,
     requestDetails: WebRequest.OnBeforeRequestDetailsType,
-    origin: string,
   ): CollectedMessage | null {
     if (
       requestDetails.type !== "main_frame" ||
@@ -188,7 +107,7 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
       return null;
     }
     return {
-      origin,
+      origin: requestDetails.url,
       header: createMessageHeader("browsing", item.name, module),
       data: {
         out: {
@@ -283,16 +202,16 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
             }
             break;
           case "form":
+            // The browser has already decoded form values.
             if (requestDetails.requestBody?.formData?.[p.key || ""]) {
-              val = decodeURIComponent(
-                requestDetails.requestBody.formData[p.key || ""][0],
-              );
+              val = requestDetails.requestBody.formData[p.key || ""][0];
             }
             break;
           case "query":
+            // searchParams already decodes; decoding again breaks on "%".
             query = new URL(requestDetails.url).searchParams.get(p.key ?? "");
             if (query) {
-              val = decodeURIComponent(query);
+              val = query;
             }
             break;
           case "link":
@@ -334,82 +253,102 @@ export class BrowsingHandler extends BaseModuleHandler<ModuleHandler.BROWSING> {
     return null;
   }
 
-  public async load(): Promise<void> {
+  public async onBeforeRequest(
+    details: WebRequest.OnBeforeRequestDetailsType,
+  ): Promise<void> {
     for (const module of this.modules) {
       for (const item of module.items) {
-        const hook = item.hook ?? "webRequest";
-        const key = `${module.name}_${item.name}`;
-
-        switch (hook) {
-          case "webRequest":
-            this.handleWebRequest(
-              module,
-              item as CollectorBase<WebRequestCollector>,
-              key,
-            );
-            break;
-          case "bookmarks":
-            this.handleBookmarks(
-              module,
-              item as CollectorBase<BookmarkCollector>,
-              key,
-            );
-            break;
-          case "response":
-            this.handleResponse(
-              module,
-              item as CollectorBase<ResponseCollector>,
-              key,
-            );
-            break;
-          default:
-            Logger.warn(`Unknown hook type: ${hook}`);
+        if ((item.hook ?? "webRequest") === "webRequest") {
+          await this.processWebRequest(
+            module,
+            item as CollectorBase<WebRequestCollector>,
+            details,
+          );
         }
       }
     }
   }
 
-  public async unload(): Promise<void> {
+  public async onHeadersReceived(
+    details: WebRequest.OnHeadersReceivedDetailsType,
+  ): Promise<void> {
     for (const module of this.modules) {
       for (const item of module.items) {
-        const hook = item.hook ?? "webRequest";
-        const key = `${module.name}_${item.name}`;
-
-        if (this.callbacks[key]) {
-          switch (hook) {
-            case "webRequest":
-              if (webRequest.onBeforeRequest.hasListener(this.callbacks[key])) {
-                webRequest.onBeforeRequest.removeListener(this.callbacks[key]);
-              }
-              break;
-            case "bookmarks":
-              if (bookmarks.onCreated.hasListener(this.callbacks[key])) {
-                bookmarks.onCreated.removeListener(this.callbacks[key]);
-              }
-              break;
-            case "response":
-              if (
-                webRequest.onHeadersReceived.hasListener(this.callbacks[key])
-              ) {
-                webRequest.onHeadersReceived.removeListener(
-                  this.callbacks[key],
-                );
-              }
-              break;
-            default:
-              Logger.warn(`Unknown hook type: ${hook}`);
-          }
-          delete this.callbacks[key];
-        }
-
-        if (hook === "bookmarks") {
-          const changeKey = `${key}_change`;
-          if (this.callbacks[changeKey]) {
-            bookmarks.onChanged.removeListener(this.callbacks[changeKey]);
-            delete this.callbacks[changeKey];
-          }
+        if (item.hook === "response") {
+          await this.processResponse(
+            module,
+            item as CollectorBase<ResponseCollector>,
+            details,
+          );
         }
       }
     }
+  }
+
+  public async onBookmarkCreated(
+    _id: string,
+    bookmark: Bookmarks.BookmarkTreeNode,
+  ): Promise<void> {
+    for (const module of this.modules) {
+      for (const item of module.items) {
+        if (item.hook === "bookmarks") {
+          await this.data.collect({
+            origin: bookmark.url ?? "",
+            header: createMessageHeader(
+              "browsing",
+              (item as CollectorBase<BookmarkCollector>).name,
+              module,
+            ),
+            data: {
+              // A copy: the privacy policy rewrites it per module in place.
+              out: {
+                bookmark: { ...bookmark },
+              },
+              schems: [
+                { jpath: "$.bookmark.id", type: "id" },
+                { jpath: "$.bookmark.parentId", type: "id" },
+                { jpath: "$.bookmark.title", type: "text" },
+                { jpath: "$.bookmark.dateAdded", type: "time" },
+                { jpath: "$.bookmark.url", type: "url" },
+              ],
+            },
+          });
+        }
+      }
+    }
+  }
+
+  public async onBookmarkChanged(
+    id: string,
+    changeInfo: Bookmarks.OnChangedChangeInfoType,
+  ): Promise<void> {
+    for (const module of this.modules) {
+      for (const item of module.items) {
+        if (item.hook === "bookmarks") {
+          await this.data.collect({
+            origin: changeInfo.url ?? "",
+            header: createMessageHeader("browsing", "Bookmark Changed", module),
+            data: {
+              out: {
+                bookmark: { ...changeInfo, id },
+              },
+              schems: [
+                { jpath: "$.bookmark.title", type: "text" },
+                { jpath: "$.bookmark.url", type: "url" },
+                { jpath: "$.bookmark.id", type: "id" },
+              ],
+            },
+          });
+        }
+      }
+    }
+  }
+
+  public async load(): Promise<void> {
+    // Listeners are registered synchronously at top level in events/collection.ts.
+  }
+
+  public async unload(): Promise<void> {
+    // Listeners are registered synchronously at top level in events/collection.ts.
   }
 }

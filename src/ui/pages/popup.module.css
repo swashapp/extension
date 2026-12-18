@@ -1,21 +1,24 @@
+/* The popup as a mini dashboard (ADR 0012). */
 .container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
   width: 370px;
-  height: inherit;
-  margin: 0;
+  padding: 1rem;
+  background: var(--color-canvas);
+  color: var(--color-ink);
 }
 
 .loading {
   height: 250px;
 }
 
-.menu {
-  height: inherit;
-  padding: 24px;
-  border-radius: 6px;
-  box-shadow:
-    0 16px 24px rgba(0, 0, 0, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.04),
-    0 0 1px rgba(0, 0, 0, 0.04);
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0;
 }
 
 .logo,
@@ -24,57 +27,370 @@
   height: 25px !important;
 }
 
-.numerics {
-  margin: 35px 0 16px 0;
+.figure {
+  font-size: 1.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
 }
 
-.numerics > div {
-  padding: 24px 14px;
-
-  border-radius: 14px;
-  border: 1px solid var(--color-light-grey);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
-.item {
-  padding: 16px;
-  opacity: 0.5;
+.help {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
   cursor: pointer;
-  user-select: none;
-  mix-blend-mode: normal;
-  border-radius: 8px;
+  transition: background-color var(--hover) var(--ease-standard);
 }
 
-.item:hover {
-  opacity: 1;
-  background-color: var(--color-light-grey);
+/* Help turns lilac on hover, as in the dashboard header. */
+.help:hover {
+  background: var(--color-select);
+  color: var(--color-select-ink);
 }
 
-.item:last-of-type {
-  margin-bottom: 16px;
+.help svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.help svg [stroke]:not([stroke="none"]),
+.icon svg [stroke]:not([stroke="none"]),
+.heroIcon svg [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+.help svg [fill]:not([fill="none"]),
+.icon svg [fill]:not([fill="none"]),
+.heroIcon svg [fill]:not([fill="none"]) {
+  fill: currentColor;
+}
+
+/* Two lead tiles: Wallet with the balance, and Earn more. */
+.heroes {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0.5rem;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 8.25rem;
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-radius: var(--radius-card);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.hero:hover {
+  box-shadow: var(--shadow-float);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero:hover {
+    transform: translateY(-2px);
+  }
+
+  .hero:active {
+    transform: scale(0.97);
+  }
+}
+
+.hero:active {
+  box-shadow: none;
+}
+
+.mint {
+  background: var(--color-mint);
+  color: var(--color-mint-ink);
+}
+
+.lilac {
+  background: var(--color-object-1);
+  color: var(--color-jet-black);
+}
+
+.heroIcon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-small);
+  background: var(--color-glass);
+}
+
+.heroIcon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.heroName {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: inherit;
+}
+
+.heroNote {
+  font-size: 0.8125rem !important;
+  color: inherit;
+}
+
+/* One offer as a slim line (ADR 0043). */
+.offer {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto 0.875rem;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
+}
+
+.offer:hover {
+  background: var(--color-layer);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer:active {
+    transform: scale(0.97);
+  }
+}
+
+.offer .offerPicture {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+}
+
+.offerName {
+  overflow: hidden;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: inherit;
+}
+
+.offer .offerReward {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+/* Ban: the offer line's size in the error red, as the dashboard's notice. */
+.banned {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) 0.875rem;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-red);
+  color: var(--color-jet-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
+}
+
+.banned:hover {
+  background: color-mix(in srgb, var(--color-red) 88%, var(--color-jet-black));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .banned:active {
+    transform: scale(0.97);
+  }
+}
+
+.bannedMark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-jet-black);
+  color: var(--color-red);
+}
+
+.bannedMark svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.chevron {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.chevron [stroke]:not([stroke="none"]) {
+  stroke: currentColor;
+}
+
+/* Three small tiles, icon over name. */
+.places {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.875rem 0.25rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard);
+}
+
+.place:hover {
+  background: var(--color-layer);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .place:hover {
+    transform: translateY(-2px);
+  }
+
+  .place:active {
+    transform: scale(0.97);
+  }
+}
+
+.hero:focus-visible,
+.offer:focus-visible,
+.place:focus-visible,
+.help:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .icon {
-  width: 24px;
-  height: 24px;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
-/* Dark theme */
-
-[data-theme="dark"] .item {
-  color: var(--color-light-grey);
+.icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
-[data-theme="dark"] .item svg path,
-[data-theme="dark"] .item svg circle {
-  stroke: var(--color-light-grey);
+.name {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: inherit;
 }
 
-[data-theme="dark"] .item:hover {
-  background-color: var(--color-jet-black);
+/* On/off as a slim bar. */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem 0.5rem 1rem;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-card-edge);
 }
 
-[data-theme="dark"] .item:hover svg path,
-[data-theme="dark"] .item:hover svg circle {
-  stroke: var(--color-light-grey);
+.statusText {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.statusTitle {
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-green) 25%, transparent);
+}
+
+.dot.off {
+  background: var(--color-muted);
+  box-shadow: none;
+}
+
+.ad {
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .offer,
+  .place,
+  .help {
+    transition: none;
+  }
 }
