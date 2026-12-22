@@ -1,5 +1,112 @@
+/* Website button roles (ADR 0003): one primary action, secondary actions on
+   the surface with a control boundary, and a readable disabled state.
+   `:where` keeps the base weak, so a page's own class can adjust it. */
+:where(.button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 64px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.75;
+  letter-spacing: 0.02857em;
+  vertical-align: middle;
+
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background-color var(--hover) var(--ease-standard),
+    color var(--hover) var(--ease-standard),
+    border-color var(--hover) var(--ease-standard),
+    transform var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.button p {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: inherit;
+}
+
+/* Hover changes colour only; pressing shrinks the button a little, as on the
+   website (ADR 0042). */
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+:where(.primary) {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.primary:hover {
+  background: var(--color-action-hover);
+  color: var(--color-action-text);
+}
+
+:where(.secondary, .tertiary) {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-control-line);
+}
+
+.secondary:hover,
+.tertiary:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
+  border-color: var(--color-control-line);
+}
+
+:where(.transparent) {
+  background: transparent;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.transparent:hover {
+  background: var(--color-layer);
+  color: var(--color-ink);
+}
+
+.button:disabled {
+  background: var(--color-layer);
+  color: var(--color-muted);
+  border-color: var(--color-line);
+  text-decoration: none;
+  cursor: default;
+  pointer-events: none;
+}
+
 .text {
   width: max-content;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.button) {
+    transition: none;
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 /* Responsive */

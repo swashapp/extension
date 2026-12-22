@@ -37,7 +37,8 @@ zips `dist/` into `releases/` with `web-ext`.
 | Dynamic content | `src/core/scripts/{content,ajax,ads,sdk}.script.ts` | Registered at runtime with `scripting.registerContentScripts` on all `http` and `https` pages.                                                                                    |
 | In-page SDK     | `src/core/scripts/inpage/sdk.script.ts`             | Web-accessible only to `https://swashapp.io/*` and `https://*.swashapp.io/*`; embedded by the SDK content script.                                                                 |
 
-The UI uses React 18, react-router-dom 6, MUI 5, and CSS modules. Dashboard
+The UI uses React 18, react-router-dom 6, and CSS modules. Shared controls are
+native elements ([ADR 0054](adr/0054-native-controls-instead-of-mui.md)). Dashboard
 routes come from [`src/ui/data/sidebar-links.ts`](../src/ui/data/sidebar-links.ts);
 every internal address is defined in [`src/paths.ts`](../src/paths.ts) and is
 used by the popup, the new-tab page, and the background.
@@ -184,8 +185,7 @@ It replaces `@/helper`, Recaptcha and `webextension-polyfill` with stubs in
 `test/ui/inpage` load the real content and ad scripts against synthetic HTML;
 scripts under `src/core/scripts` keep the real `src/helper.ts`, and the browser
 stub answers their `runtime.sendMessage` calls.
-[`test/ui/main.tsx`](../test/ui/main.tsx) maps each URL hash to a fixture and
-wraps it in `StyledEngineProvider injectFirst`, as the app's page roots do.
+[`test/ui/main.tsx`](../test/ui/main.tsx) maps each URL hash to a fixture.
 Arguments after `pnpm test:ui` pass to Vitest. Local runs need
 `pnpm playwright install chromium`, or `UI_TEST_CHROMIUM` set to a Chromium
 or Chrome executable.

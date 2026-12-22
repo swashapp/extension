@@ -55,6 +55,24 @@ describe("hashing and key derivation", () => {
     );
     expect(pbkdf2("other-password", "person@example.test", 6000)).not.toBe(key);
   });
+
+  // Changed output would lock users out of their encrypted wallets.
+  it("derives the same key as Node's own PBKDF2", async () => {
+    const expected = "Yl1d3aoZYuZabcE0nhqR8UsPyvoCr0PEBFua0b1hfWo=";
+    expect(pbkdf2("Correct Horse 1!", "user@example.com", 6000)).toBe(expected);
+
+    // Node resolves pbkdf2 to native crypto; the extension bundles this file.
+    // @ts-expect-error The browser entry has no type declarations.
+    const browser = await import("pbkdf2/browser.js");
+    const key = browser.pbkdf2Sync(
+      "Correct Horse 1!",
+      hash(HashAlgorithm.SHA256, "user@example.com"),
+      6000,
+      32,
+      HashAlgorithm.SHA512,
+    );
+    expect(Base64url.encode(key)).toBe(expected);
+  });
 });
 
 describe("private key encryption", () => {

@@ -1,17 +1,13 @@
-import { Backdrop, Dialog, styled } from "@mui/material";
 import clsx from "clsx";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { ClosablePanel } from "@/ui/components/closable-panel/closable-panel";
 
 import styles from "./popup.module.css";
 
-const CustomBackdrop = styled(Backdrop)(() => ({
-  background:
-    "linear-gradient(119deg, rgba(0, 0, 0, 0.20) 2.66%, rgba(0, 0, 0, 0.20) 96.84%)",
-  backdropFilter: "blur(15px)",
-  zIndex: "10000",
-}));
+const FOCUSABLE =
+  'a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]';
 
 export interface PopupProps {
   content: ReactNode | null;
@@ -37,6 +33,8 @@ export function closePopup(): void {
   _callback();
 }
 
+// Not a <dialog>: its top layer would cover the toasts, which must stay
+// readable and closable above an open dialog.
 function Modal({
   content,
   size = "custom",
@@ -46,46 +44,98 @@ function Modal({
   id,
   labelledBy,
 }: PopupProps) {
-  return (
-    <>
-      <CustomBackdrop
-        open={true}
-        onClick={() => {
-          if (closeOnBackDropClick) {
-            closePopup();
-          }
-        }}
+  const paper = useRef<HTMLDivElement>(null);
+  const pressedBackdrop = useRef(false);
+  // Read while rendering, before a field inside takes the focus.
+  const [opener] = useState(() => document.activeElement);
+
+  // The focus stays inside while the dialog is open, also when a step removes
+  // the focused control, and then returns to where it was.
+  useEffect(() => {
+    const dialog = paper.current;
+    if (!dialog) return;
+    const contain = () => {
+      if (!dialog.contains(document.activeElement))
+        dialog.focus({ preventScroll: true });
+    };
+    contain();
+    document.addEventListener("focusin", contain);
+    const observer = new MutationObserver(contain);
+    observer.observe(dialog, { childList: true, subtree: true });
+    return () => {
+      document.removeEventListener("focusin", contain);
+      observer.disconnect();
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [opener]);
+
+  // The page behind does not scroll; padding stands in for its scrollbar.
+  useEffect(() => {
+    const { style } = document.body;
+    const { overflow, paddingRight } = style;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    style.overflow = "hidden";
+    if (scrollbar > 0) style.paddingRight = `${scrollbar}px`;
+    return () => {
+      style.overflow = overflow;
+      style.paddingRight = paddingRight;
+    };
+  }, []);
+
+  return createPortal(
+    <div
+      id={id}
+      role={"presentation"}
+      className={styles.backdrop}
+      onMouseDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget;
+      }}
+      onClick={(event) => {
+        if (
+          closeOnBackDropClick &&
+          pressedBackdrop.current &&
+          event.target === event.currentTarget
+        )
+          closePopup();
+      }}
+      onKeyDown={(event) => {
+        // Escape closes any dialog the reader may dismiss.
+        if (event.key !== "Escape" || !(closable || closeOnBackDropClick))
+          return;
+        event.stopPropagation();
+        closePopup();
+      }}
+    >
+      {/* Tabbing past either end comes round to the other. */}
+      <span
+        tabIndex={0}
+        onFocus={() =>
+          Array.from(
+            paper.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
+          )
+            .filter((element) => element.getClientRects().length)
+            .pop()
+            ?.focus()
+        }
       />
-      <Dialog
-        id={id}
+      <div
+        ref={paper}
+        role={"dialog"}
+        aria-modal={true}
         aria-labelledby={labelledBy}
-        maxWidth={false}
-        open={true}
-        onClose={(_event, reason) => {
-          if (reason === "backdropClick" && closeOnBackDropClick) {
-            closePopup();
-          }
-          // Escape closes any dialog the reader may dismiss.
-          if (
-            reason === "escapeKeyDown" &&
-            (closable || closeOnBackDropClick)
-          ) {
-            closePopup();
-          }
-        }}
-        className={styles.popup}
-        PaperProps={{
-          className: clsx(
-            styles.paper,
-            styles.popup,
-            styles[size],
-            paperClassName,
-          ),
-        }}
+        tabIndex={-1}
+        className={clsx(
+          "dialog-paper",
+          styles.paper,
+          styles[size],
+          paperClassName,
+        )}
       >
         <div className={"flex col gap12"}>{content || null}</div>
-      </Dialog>
-    </>
+      </div>
+      <span tabIndex={0} />
+    </div>,
+    document.body,
   );
 }
 

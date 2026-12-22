@@ -1,0 +1,92 @@
+/* One field style for both themes (ADR 0003): a 3:1 control boundary and
+   readable disabled and error states. Hover tints the field; focus turns its
+   own edge into a 2 px accent line with a soft halo (ADR 0016). The select
+   button wears the same box. */
+.box {
+  --edge: var(--color-focus);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  /* Fields do not grow with the window. */
+  max-width: 32rem;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--color-control-line);
+  border-radius: 999px;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 1rem;
+  letter-spacing: 0.00938em;
+  transition:
+    border-color var(--hover) var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard),
+    background-color var(--hover) var(--ease-standard);
+}
+
+.box:hover {
+  background-color: var(--color-layer);
+}
+
+.error {
+  --edge: var(--color-danger-ink);
+
+  border-color: var(--edge);
+}
+
+.box:focus,
+.box:has(> input:focus) {
+  border-color: var(--edge);
+  outline: 0;
+  background-color: var(--color-surface);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 0 0 4px color-mix(in srgb, var(--edge) 22%, transparent);
+}
+
+.box:disabled,
+.box:has(> input:disabled) {
+  background-color: var(--color-layer);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+
+.box > input {
+  position: relative;
+  box-sizing: content-box;
+  width: 100%;
+  min-width: 0;
+  height: 1.5rem;
+  margin: 0;
+  padding: 11px 20px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  letter-spacing: inherit;
+}
+
+/* The end adornment sits over the field, so text stops before it. */
+.adorned > input {
+  padding-right: 4.5rem;
+  text-overflow: ellipsis;
+}
+
+.box > input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.box > input:disabled {
+  color: var(--color-ink);
+  -webkit-text-fill-color: var(--color-ink) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .box {
+    transition: none;
+  }
+}

@@ -1,14 +1,11 @@
-import { InputProps } from "@mui/material";
 import clsx from "clsx";
 import { ReactNode, useId } from "react";
 
 import { Label } from "@/ui/components/label/label";
 
-import { InputBase } from "./input-base";
+import { InputBase, InputBaseProps } from "./input-base";
 
-export function Input(
-  props: InputProps & { label?: string; errorMessage?: string },
-): ReactNode {
+export function Input(props: InputBaseProps & { label?: string }): ReactNode {
   const autoId = useId();
   const id = props.id ?? autoId;
   return (

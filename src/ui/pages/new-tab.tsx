@@ -1,4 +1,3 @@
-import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
 import {
   ReactNode,
@@ -655,11 +654,9 @@ function App(): ReactNode {
 const container = document.getElementById("newTab");
 const root = createRoot(container!);
 root.render(
-  <StyledEngineProvider injectFirst>
-    <ThemeProvider>
-      <App />
-      <ToastContainer />
-      <Popup />
-    </ThemeProvider>
-  </StyledEngineProvider>,
+  <ThemeProvider>
+    <App />
+    <ToastContainer />
+    <Popup />
+  </ThemeProvider>,
 );

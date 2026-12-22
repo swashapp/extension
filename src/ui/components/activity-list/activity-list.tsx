@@ -1,8 +1,8 @@
-import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 
 import { Pagination } from "@/ui/components/pagination/pagination";
+import { Spinner } from "@/ui/components/progress/spinner";
 
 import styles from "./activity-list.module.css";
 
@@ -96,7 +96,7 @@ export function ActivityList({
   if (total < 0 || (loading && items.length === 0))
     return (
       <div className={clsx("flex center", styles.loading)}>
-        <CircularProgress color={"inherit"} size={32} />
+        <Spinner size={32} />
       </div>
     );
   if (total === 0) return empty;

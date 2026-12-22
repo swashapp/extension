@@ -26,6 +26,19 @@
   position: absolute;
 }
 
+/* The real checkbox or slider, unseen over the drawn control. Its parent is
+   positioned. */
+.cover-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
 .border-box {
   box-sizing: border-box;
 }
@@ -292,8 +305,8 @@
 }
 
 /* Fields inside this box run the full width instead of the 32rem cap. */
-.full-fields .MuiFormControl-root,
-.full-fields .MuiInputBase-root {
+.full-fields .form-field,
+.full-fields .field-box {
   max-width: none;
 }
 
@@ -524,7 +537,7 @@
   }
 }
 
-.MuiDialog-paper {
+.dialog-paper {
   animation: rise-in 240ms var(--ease-standard) backwards;
 }
 

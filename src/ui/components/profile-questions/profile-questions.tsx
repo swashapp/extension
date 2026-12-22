@@ -110,9 +110,7 @@ export function ProfileQuestions({
         label={label}
         value={answers[key]}
         items={items}
-        onChange={(e) =>
-          setAnswers((prev) => ({ ...prev, [key]: e.target.value as string }))
-        }
+        onChange={(value) => setAnswers((prev) => ({ ...prev, [key]: value }))}
       />
     </div>
   );

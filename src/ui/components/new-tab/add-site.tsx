@@ -119,7 +119,7 @@ export function AddSite({
           <Button
             text={"Add shortcut"}
             disabled={!valid || !name.trim()}
-            muiProps={{ type: "submit" }}
+            type={"submit"}
           />
         </DialogFooter>
       </form>

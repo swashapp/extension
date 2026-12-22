@@ -1,5 +1,17 @@
-.container {
-  min-height: 48px;
+.field {
+  padding: 11px 44px 11px 20px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.field:disabled {
+  cursor: default;
+}
+
+.field > span {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .icon {
@@ -21,19 +33,56 @@
   transform: translateY(-50%) rotate(0deg);
 }
 
+/* A popover: the script places it, so the browser's centring is reset. */
 .menu {
-  background: var(--color-surface) !important;
-  color: var(--color-ink) !important;
-  box-shadow: var(--shadow-float) !important;
+  position: fixed;
+  inset: auto;
+  z-index: 10003;
+  box-sizing: border-box;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 0;
+  overflow-y: auto;
+
+  border: 0;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-float);
+  list-style: none;
+  animation: menu-in 160ms var(--ease-standard);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .menuItem {
-  width: auto;
+  justify-content: center;
+  box-sizing: border-box;
   min-height: 44px;
+  padding: 6px 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.menuItem:hover {
+.menuItem[aria-selected="true"],
+.active {
   background: var(--color-layer);
+}
+
+.menuItem[aria-selected="true"] .item {
+  font-weight: 600;
+}
+
+/* With the keyboard, the current option carries the focus mark. */
+.field:focus-visible ~ .menu .active {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 .value::first-letter,
@@ -44,5 +93,9 @@
 @media (prefers-reduced-motion: reduce) {
   .icon {
     transition: none;
+  }
+
+  .menu {
+    animation: none;
   }
 }

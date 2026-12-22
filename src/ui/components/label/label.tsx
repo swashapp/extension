@@ -1,4 +1,4 @@
-import { FormControl } from "@mui/material";
+import clsx from "clsx";
 import { ReactNode } from "react";
 import { PropsWithChildren } from "react";
 
@@ -15,7 +15,7 @@ export function Label(
   }>,
 ): ReactNode {
   return (
-    <FormControl className={styles.container}>
+    <div className={clsx("form-field", styles.container)}>
       <div className={"flex col gap4"}>
         {props.text ? (
           <label
@@ -28,6 +28,6 @@ export function Label(
         ) : null}
         {props.children}
       </div>
-    </FormControl>
+    </div>
   );
 }

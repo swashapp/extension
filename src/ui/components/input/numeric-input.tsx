@@ -1,10 +1,9 @@
-import { InputProps } from "@mui/material";
 import clsx from "clsx";
 import { KeyboardEvent, ReactNode, useCallback, useId } from "react";
 
 import { Label } from "@/ui/components/label/label";
 
-import { InputBase } from "./input-base";
+import { InputBase, InputBaseProps } from "./input-base";
 import styles from "./numeric-input.module.css";
 
 export function NumericInput({
@@ -15,11 +14,10 @@ export function NumericInput({
   onMax,
   maxDisabled,
   ...inputProps
-}: InputProps & {
+}: InputBaseProps & {
   label: string;
   setValue: (value: number) => void;
   unit?: string;
-  errorMessage?: string;
   // Show minus and plus buttons beside the field. Without them the field
   // still takes ArrowUp and ArrowDown.
   stepper?: boolean;
@@ -71,7 +69,7 @@ export function NumericInput({
         const numericValue = parseValue(valueStr);
         setValue(truncateTo4Decimals(numericValue));
       }}
-      onKeyDown={(e: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Backspace") {
           e.preventDefault();
           const valueStr = (inputProps.value as number).toString();

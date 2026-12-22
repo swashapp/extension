@@ -1,4 +1,3 @@
-import { Checkbox } from "@mui/material";
 import clsx from "clsx";
 import { ReactNode, useEffect, useState } from "react";
 
@@ -24,22 +23,21 @@ export function FavButton({
   }, [enable]);
 
   return (
-    <Checkbox
-      className={styles.button}
-      disableRipple
-      checked={status}
-      inputProps={{ "aria-label": label }}
-      onClick={async () => {
-        const next = !status;
-        if (await onClick(next)) setStatus(next);
-      }}
-      icon={<HeartIcon className={styles.heart} aria-hidden={true} />}
-      checkedIcon={
-        <HeartIcon
-          className={clsx(styles.heart, styles.filled)}
-          aria-hidden={true}
-        />
-      }
-    />
+    <span className={clsx("relative flex center", styles.button)}>
+      <input
+        type={"checkbox"}
+        className={"cover-input"}
+        checked={status}
+        aria-label={label}
+        onChange={async () => {
+          const next = !status;
+          if (await onClick(next)) setStatus(next);
+        }}
+      />
+      <HeartIcon
+        className={clsx(styles.heart, { [styles.filled]: status })}
+        aria-hidden={true}
+      />
+    </span>
   );
 }
