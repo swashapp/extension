@@ -1,6 +1,13 @@
+/* One row; on narrow screens it scrolls sideways instead of wrapping into a
+   tall pill, and keeps the chosen tab in view. */
 .container {
-  width: auto;
+  position: relative;
+  display: flex;
+  gap: 4px;
+  box-sizing: border-box;
   max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 4px;
 
   border: 1px solid var(--color-control-line);
@@ -9,14 +16,23 @@
 }
 
 .container .item {
-  min-width: 0;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   padding: 0 16px;
+  border: 0;
   border-radius: 999px;
 
+  background: transparent;
   color: var(--color-muted);
-  opacity: 1;
-  text-transform: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.02857em;
+  white-space: nowrap;
+  cursor: pointer;
 
   transition:
     background-color var(--hover) var(--ease-standard),

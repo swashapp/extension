@@ -245,7 +245,7 @@ export function Data(): ReactNode {
                   checked={active !== false}
                   disabled={active === undefined}
                   onChange={(e) => setActive(e.target.checked)}
-                  inputProps={{ "aria-label": "Swash collects data" }}
+                  aria-label={"Swash collects data"}
                 />
               </div>
             </div>

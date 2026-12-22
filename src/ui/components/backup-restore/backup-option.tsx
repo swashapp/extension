@@ -30,9 +30,7 @@ export function BackupOption({
       loading={loading}
       disabled={onClick === undefined}
       onClick={onClick}
-      muiProps={{
-        startIcon: <span className={styles.icon}>{icon}</span>,
-      }}
+      startIcon={<span className={styles.icon}>{icon}</span>}
     />
   );
 }

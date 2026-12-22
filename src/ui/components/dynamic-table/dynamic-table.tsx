@@ -1,17 +1,8 @@
-import {
-  CircularProgress,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-} from "@mui/material";
 import clsx from "clsx";
 import { useMemo, useState, useCallback, useEffect, ReactNode } from "react";
 
 import { Pagination } from "@/ui/components/pagination/pagination";
+import { Spinner } from "@/ui/components/progress/spinner";
 
 import styles from "./dynamic-table.module.css";
 
@@ -94,19 +85,20 @@ export function DynamicTable({
     <>
       {loading ? (
         <div className={clsx("flex center", styles.loading)}>
-          <CircularProgress color={"inherit"} size={32} />
+          <Spinner size={32} />
         </div>
       ) : total === 0 && onEmptyDataDisplay ? (
         onEmptyDataDisplay
       ) : (
         <>
-          <TableContainer component={Paper} className={styles.container}>
-            <Table size={"medium"}>
-              <TableHead className={styles.header}>
-                <TableRow>
+          <div className={styles.container}>
+            <table>
+              <thead className={styles.header}>
+                <tr>
                   {columns.map((col) => (
-                    <TableCell
+                    <th
                       key={col}
+                      scope={"col"}
                       aria-sort={
                         sortColumn === col
                           ? sortDirection === "asc"
@@ -127,26 +119,26 @@ export function DynamicTable({
                             : "↓"
                           : ""}
                       </button>
-                    </TableCell>
+                    </th>
                   ))}
-                </TableRow>
-              </TableHead>
-              <TableBody className={styles.body}>
+                </tr>
+              </thead>
+              <tbody className={styles.body}>
                 {sortedData.map((row, index) => (
-                  <TableRow
+                  <tr
                     key={index}
                     onDoubleClick={() =>
                       onRowDoubleClick && onRowDoubleClick(row)
                     }
                   >
                     {columns.map((col) => (
-                      <TableCell key={col}>{row[col]}</TableCell>
+                      <td key={col}>{row[col]}</td>
                     ))}
-                  </TableRow>
+                  </tr>
                 ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
+              </tbody>
+            </table>
+          </div>
 
           {hidePagination ? null : (
             <Pagination

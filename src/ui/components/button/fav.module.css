@@ -2,8 +2,8 @@
 .button {
   width: 2.75rem;
   height: 2.75rem;
-  border-radius: 999px !important;
-  background: var(--color-white) !important;
+  border-radius: 999px;
+  background: var(--color-white);
 }
 
 .button:has(input:focus-visible) {

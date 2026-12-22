@@ -1,4 +1,3 @@
-import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
 import {
   ReactNode,
@@ -373,16 +372,14 @@ const container = document.getElementById("dashboard");
 const root = createRoot(container!);
 root.render(
   <Router>
-    <StyledEngineProvider injectFirst>
-      <ThemeProvider>
-        <BalanceProvider>
-          <PageTransition>
-            <App />
-          </PageTransition>
-          <Popup />
-        </BalanceProvider>
-        <ToastContainer />
-      </ThemeProvider>
-    </StyledEngineProvider>
+    <ThemeProvider>
+      <BalanceProvider>
+        <PageTransition>
+          <App />
+        </PageTransition>
+        <Popup />
+      </BalanceProvider>
+      <ToastContainer />
+    </ThemeProvider>
   </Router>,
 );

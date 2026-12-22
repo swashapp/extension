@@ -1,4 +1,3 @@
-import { CircularProgress } from "@mui/material";
 import clsx from "clsx";
 import {
   Dispatch,
@@ -45,6 +44,7 @@ import { WalletOffers } from "@/ui/components/offers/offers";
 import { PageAd } from "@/ui/components/page-ad/page-ad";
 import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-dialog";
 import { closePopup } from "@/ui/components/popup/popup";
+import { Spinner } from "@/ui/components/progress/spinner";
 import { StepperProgress } from "@/ui/components/progress/stepper-progress";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import {
@@ -359,9 +359,7 @@ function WithdrawCrypto({
               icon: rec.icon,
             };
           })}
-          onChange={(e) => {
-            onChangeNetwork(e.target.value);
-          }}
+          onChange={onChangeNetwork}
         />
         <Select
           label={"Select currency"}
@@ -385,16 +383,14 @@ function WithdrawCrypto({
               </p>
             </div>
           ))}
-          onChange={(e) => {
-            onChangeCurrency(e.target.value);
-          }}
+          onChange={onChangeCurrency}
         />
       </div>
       <div className={"inset flex col gap8"}>
         <p className={"eyebrow"}>Approximate receiving amount</p>
         {receiving === -1 ? (
           <div>
-            <CircularProgress style={{ width: 16, height: 16 }} />
+            <Spinner size={16} />
           </div>
         ) : (
           <p className={styles.receiving}>
@@ -728,15 +724,13 @@ export function Earnings(): ReactNode {
                   setVoucher(undefined);
                   await onLoadAvailableGiftCards();
                 }}
-                muiProps={{
-                  endIcon: (
-                    <NextIcon
-                      width={16}
-                      height={16}
-                      className={clsx("pointer rotate90", styles.svg)}
-                    />
-                  ),
-                }}
+                endIcon={
+                  <NextIcon
+                    width={16}
+                    height={16}
+                    className={clsx("pointer rotate90", styles.svg)}
+                  />
+                }
               />
             </div>
             {vouchers.length > 0 ? (
@@ -985,14 +979,14 @@ export function Earnings(): ReactNode {
               <Select
                 label={"Select Country"}
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={setCountry}
                 items={countries}
               />
               {voucher ? null : (
                 <Select
                   label={"Select amount to redeem"}
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={setAmount}
                   items={values}
                 />
               )}

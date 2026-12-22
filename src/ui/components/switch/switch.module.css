@@ -1,0 +1,74 @@
+.switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.switch > :global(.cover-input) {
+  inset: -8px 0;
+  height: 44px;
+}
+
+/* The thumb leaves 4 px on every side of the track, its border included. */
+.track {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 3px;
+  border: 1px solid var(--color-control-line);
+  border-radius: 999px;
+  background: var(--color-layer);
+  transition: background-color 160ms var(--ease-standard);
+}
+
+.track::before {
+  display: block;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-control-line);
+  transition: transform 160ms var(--ease-standard);
+  content: "";
+}
+
+:checked + .track {
+  border-color: var(--color-switch-on);
+  background: var(--color-switch-on);
+}
+
+:checked + .track::before {
+  background: var(--color-switch-thumb);
+  transform: translateX(20px);
+}
+
+:focus-visible + .track {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+:disabled + .track {
+  opacity: 0.5;
+}
+
+/* A 16 px thumb in a 24 px track: still 4 px on every side. */
+.small {
+  width: 40px;
+  height: 24px;
+}
+
+.small > :global(.cover-input) {
+  inset: -10px 0;
+}
+
+.small :checked + .track::before {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .track::before {
+    transition: none;
+  }
+}

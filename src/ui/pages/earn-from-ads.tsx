@@ -174,10 +174,8 @@ export function EarnFromAds(): ReactNode {
                 <Switch
                   checked={ads[key]}
                   onChange={(e) => onToggleClick(key, e.target.checked)}
-                  inputProps={{
-                    "aria-labelledby": `ads-${key}`,
-                    "aria-describedby": `ads-${key}-text`,
-                  }}
+                  aria-labelledby={`ads-${key}`}
+                  aria-describedby={`ads-${key}-text`}
                 />
               </div>
             </li>

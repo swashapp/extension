@@ -1,4 +1,3 @@
-import { StyledEngineProvider } from "@mui/material";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
@@ -190,9 +189,4 @@ const fixtures: Record<string, () => ReactNode> = {
 const Fixture = fixtures[window.location.hash];
 if (!Fixture) throw new Error(`Unknown UI fixture: ${window.location.hash}`);
 
-// Same style order as the app's page roots, so CSS modules override MUI.
-createRoot(document.getElementById("root")!).render(
-  <StyledEngineProvider injectFirst>
-    <Fixture />
-  </StyledEngineProvider>,
-);
+createRoot(document.getElementById("root")!).render(<Fixture />);

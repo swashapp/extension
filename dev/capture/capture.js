@@ -197,7 +197,7 @@ try {
         .getByRole("button", { name: "Donate", exact: true })
         .first()
         .click();
-      const dialog = page.locator(".MuiDialog-paper");
+      const dialog = page.locator(".dialog-paper");
       await dialog.waitFor();
       if (kind === "ongoing") {
         await dialog.getByText("Ongoing", { exact: true }).click();

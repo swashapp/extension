@@ -60,7 +60,7 @@
   outline-offset: 3px;
 }
 
-.stepper :global(.MuiInputBase-input) {
+.stepper input {
   text-align: center;
 }
 

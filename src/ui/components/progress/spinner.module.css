@@ -1,0 +1,19 @@
+.spinner {
+  display: block;
+  flex: none;
+  animation: spin 1s linear infinite;
+}
+
+.spinner circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 80 200;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

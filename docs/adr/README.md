@@ -73,3 +73,4 @@ the [architecture baseline](../ARCHITECTURE.md) owns code-verified current facts
 | [0051](0051-sign-company-as-text.md)                         | Accepted   | Sign the gift-card company as text                                  |
 | [0052](0052-disable-jsonpath-script-evaluation.md)           | Accepted   | Disable script evaluation in collection JSONPath                    |
 | [0053](0053-use-pnpm-through-corepack.md)                    | Accepted   | Use pnpm through Corepack                                           |
+| [0054](0054-native-controls-instead-of-mui.md)               | Accepted   | Native controls instead of MUI                                      |

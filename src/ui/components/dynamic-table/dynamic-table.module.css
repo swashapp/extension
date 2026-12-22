@@ -1,9 +1,18 @@
 /* Wide tables scroll inside their card, with a visible scrollbar. */
 .container {
   overflow-x: auto;
-  box-shadow: none;
-  background: transparent !important;
-  color: var(--color-ink) !important;
+  color: var(--color-ink);
+}
+
+.container table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.container :is(th, td) {
+  text-align: left;
+  letter-spacing: 0.01071em;
 }
 
 .header tr th {
@@ -12,6 +21,7 @@
   color: var(--color-muted);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.5rem;
   user-select: none;
 }
 
@@ -41,7 +51,9 @@
   padding: 16px;
   border-bottom: 1px solid var(--color-line);
   color: var(--color-ink);
-  white-space: nowrap !important;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  white-space: nowrap;
 }
 
 .body tr:last-child td,

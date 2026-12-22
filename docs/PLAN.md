@@ -1,5 +1,59 @@
 # Active Project Plan
 
+## Active work: remove MUI, 2026-12-22
+
+- **Outcome:** the UI works and looks the same without MUI and Emotion, and each
+  page loads less script.
+- **Decision:** [ADR 0054](adr/0054-native-controls-instead-of-mui.md).
+- **Deliverables:**
+  - [x] Pin keyboard, focus, and dismissal behavior in `test/ui/controls.test.ts`
+        against MUI first.
+  - [x] Rebuild the shared controls on native elements and CSS modules.
+  - [x] Remove `@mui/material`, `@emotion/react`, and `@emotion/styled`.
+- **Current state:** implemented on `fix/update-pbkdf2`, in the pull request that
+  updates `pbkdf2`. The only MUI name left is a selector for a third-party site in
+  the Oriflame collection module.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1362 Vitest tests, all 207
+  Chromium UI tests, and the Chrome and Firefox production builds pass.
+  Screenshots of the old and new version, light and dark, at desktop and phone
+  size, match apart from the changes below. First-load script: new tab 381 to
+  250 KB, dashboard 359 to 249 KB, popup 317 to 233 KB.
+- **Not verified:** the built extension in Firefox, and screen readers.
+- **Visible changes:** the chosen option in a list is bold on gray instead of blue;
+  a long list opens beside its field instead of over it; the spinner is a turning
+  arc of fixed length; checkboxes show a focus ring and carry their real name.
+- **Delivery:** the owner authorized a commit, push, and pull request for this
+  change on 2026-12-22; repository rules stay unchanged.
+- **Future direction:** build new controls the same way.
+- **Consequences:** focus handling and list placement are maintained here.
+- **Next steps:** review and merge, then try the lists and dialogs in Firefox
+  before publishing.
+
+## Active work: update pbkdf2, 2026-12-22
+
+- **Outcome:** wallet encryption keys come from a `pbkdf2` release without known
+  critical advisories, and existing keys stay the same.
+- **Decision:** a patch update within the current design; no decision record is
+  needed.
+- **Deliverables:**
+  - [x] Pin `pbkdf2` 3.1.7, and lock the transitive copies to the same version.
+  - [x] Test the derived key against a fixed answer and Node's own PBKDF2, for
+        the Node and the browser entry points of the package.
+- **Current state:** implemented on `fix/update-pbkdf2`. No application source
+  changed.
+- **Verified:** 432 derivations on 3.1.2, 3.1.7, and Node's own PBKDF2 match. The
+  two critical advisories concern typed-array input and unsupported digests; the
+  extension passes strings and SHA-512. ESLint, Prettier, `tsc --noEmit`, all 1362
+  Vitest tests, all 207 Chromium UI tests, and the Chrome and Firefox production
+  builds pass.
+- **Not verified:** unlocking a real wallet in a browser.
+- **Delivery:** the owner authorized a commit, push, and pull request for this
+  change on 2026-12-22; repository rules stay unchanged.
+- **Future direction:** keep one `pbkdf2` version in the bundle.
+- **Consequences:** stored wallets decrypt as before.
+- **Next steps:** review and merge, then unlock an existing wallet in an isolated
+  browser profile before publishing.
+
 ## Active work: switch from Yarn to pnpm, 2026-12-22
 
 - **Outcome:** local and CI installs use pnpm 12.30.1 with a tracked

@@ -1,5 +1,8 @@
 .container {
-  height: auto;
+  display: flex;
+  align-items: center;
+  max-height: 2em;
+  white-space: nowrap;
   right: 2px;
 }
 

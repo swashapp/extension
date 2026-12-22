@@ -1,4 +1,3 @@
-import { StyledEngineProvider } from "@mui/material";
 import clsx from "clsx";
 import { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -287,10 +286,8 @@ function App() {
 const container = document.getElementById("popup");
 const root = createRoot(container!);
 root.render(
-  <StyledEngineProvider injectFirst>
-    <ThemeProvider>
-      <App />
-      <ToastContainer />
-    </ThemeProvider>
-  </StyledEngineProvider>,
+  <ThemeProvider>
+    <App />
+    <ToastContainer />
+  </ThemeProvider>,
 );

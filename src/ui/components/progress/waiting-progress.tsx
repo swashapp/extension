@@ -1,21 +1,6 @@
-import { CircularProgress } from "@mui/material";
-import { styled } from "@mui/material/styles";
 import { ReactNode } from "react";
 
-const ProgressWrapper = styled("div")(() => ({
-  height: 50,
-  position: "relative",
-}));
-
-const StyledCircularProgress = styled(CircularProgress)(() => ({
-  color: "var(--color-green)",
-  animationDuration: "1s",
-  position: "absolute",
-  left: "calc(50% - 25px)",
-  "& .MuiCircularProgress-circle": {
-    strokeLinecap: "round",
-  },
-}));
+import { Spinner } from "./spinner";
 
 export function WaitingProgressBar({
   showText = true,
@@ -24,14 +9,9 @@ export function WaitingProgressBar({
 }): ReactNode {
   return (
     <div className="relative round flex col gap12 text-center">
-      <ProgressWrapper>
-        <StyledCircularProgress
-          variant="indeterminate"
-          disableShrink
-          size={50}
-          thickness={4}
-        />
-      </ProgressWrapper>
+      <div className="flex center" style={{ color: "var(--color-green)" }}>
+        <Spinner size={50} />
+      </div>
       {showText && <p>Waiting...</p>}
     </div>
   );

@@ -10,6 +10,83 @@
   grid-column: 1 / -1;
 }
 
+.slider {
+  position: relative;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--color-object-1);
+  cursor: pointer;
+}
+
+/* Half a thumb wider on both sides, so a press lands where the drawn thumb
+   shows it. */
+.slider .input {
+  inset: 0 -20px;
+  width: calc(100% + 40px);
+  appearance: none;
+  touch-action: none;
+}
+
+.input::-webkit-slider-thumb {
+  width: 40px;
+  height: 56px;
+  appearance: none;
+}
+
+.input::-moz-range-thumb {
+  width: 40px;
+  height: 56px;
+  border: 0;
+}
+
+.track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--share);
+  border-radius: 999px 0 0 999px;
+  background: var(--color-mint);
+  transition: width 180ms var(--ease-standard);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--share);
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--color-jet-black);
+  border-radius: 50%;
+  background: var(--color-white);
+  box-shadow: 0 4px 12px var(--color-ink-a20);
+  transform: translate(-50%, -50%);
+  transition:
+    left 180ms var(--ease-standard),
+    box-shadow var(--hover) var(--ease-standard);
+}
+
+.input:hover ~ .thumb {
+  box-shadow: 0 0 0 8px rgba(20, 20, 20, 0.12);
+}
+
+.input:focus-visible ~ .thumb {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Dragging follows the pointer without lag. */
+.input:active ~ :is(.track, .thumb) {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}
+
 /* Names sit under the bar, so the thumb never covers them. */
 .label {
   display: inline-flex;

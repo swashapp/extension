@@ -1,4 +1,3 @@
-import { InputAdornment } from "@mui/material";
 import clsx from "clsx";
 import { ReactNode } from "react";
 
@@ -12,11 +11,8 @@ export function EndAdornment({
   className?: string;
 }): ReactNode {
   return (
-    <InputAdornment
-      className={clsx("absolute", styles.container, className)}
-      position={"end"}
-    >
+    <div className={clsx("absolute", styles.container, className)}>
       {children}
-    </InputAdornment>
+    </div>
   );
 }

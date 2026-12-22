@@ -323,9 +323,7 @@ export function History(): ReactNode {
                   label={"Filter by"}
                   value={offerStatus}
                   items={earn}
-                  onChange={(e) => {
-                    setOfferStatus(e.target.value as string);
-                  }}
+                  onChange={setOfferStatus}
                 />
               </div>
             ) : undefined

@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useId, useRef } from "react";
-import MuiPhoneInput, { PhoneInputProps } from "react-phone-input-2";
+import ReactPhoneInput, { PhoneInputProps } from "react-phone-input-2";
 
 import { Label } from "@/ui/components/label/label";
 
@@ -24,7 +24,7 @@ export function PhoneInput(
       text={props.label || ""}
     >
       <div className={"flex align-center relative"}>
-        <MuiPhoneInput
+        <ReactPhoneInput
           enableSearch
           defaultMask="(...)-...-...."
           enableLongNumbers={12}
