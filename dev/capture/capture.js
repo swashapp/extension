@@ -1,8 +1,8 @@
 // Captures dashboard screenshots for the website from the built extension in
 // dist/, with fictional data and no network beyond localhost (ADR 0039).
 //
-// Usage: yarn capture:screens   (build, then capture)
-//        yarn capture:dist      (capture the current dist/)
+// Usage: pnpm capture:screens   (build, then capture)
+//        pnpm capture:dist      (capture the current dist/)
 // Env:   CAPTURE_OUT                      output folder (default: captures/)
 //        PLAYWRIGHT_CHROMIUM_EXECUTABLE   Chromium to use instead of
 //                                         Playwright's own build
@@ -42,14 +42,14 @@ font-variant-numeric:tabular-nums}
 
 if (!existsSync(join(EXTENSION, "manifest.json"))) {
   console.error(
-    "No build in dist/. Run `yarn capture:screens` to build first.",
+    "No build in dist/. Run `pnpm capture:screens` to build first.",
   );
   process.exit(1);
 }
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
 if (!executablePath && !existsSync(chromium.executablePath())) {
   console.error(
-    "Playwright's Chromium is not installed. Run `yarn playwright install chromium`,\n" +
+    "Playwright's Chromium is not installed. Run `pnpm playwright install chromium`,\n" +
       "or set PLAYWRIGHT_CHROMIUM_EXECUTABLE to a Chromium or Chrome for Testing build.",
   );
   process.exit(1);

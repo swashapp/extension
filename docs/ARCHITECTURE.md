@@ -162,7 +162,7 @@ The following are not safe read-only verification steps:
 
 ## Tests and verification boundary
 
-`yarn test` runs Vitest over `test/` with in-memory fakes for the browser APIs,
+`pnpm test` runs Vitest over `test/` with in-memory fakes for the browser APIs,
 `fake-indexeddb` for JsStore, and a network router that refuses unknown URLs
 ([ADR 0047](adr/0047-vitest-and-browser-fakes.md)). The suites under
 [`test/core`](../test/core) cover install, update and 2.x migration, worker
@@ -170,7 +170,7 @@ restarts, message dispatch and sender trust, collection, privacy filters and
 masks, the delayed queue and its failure policy, alarms, the toolbar icon, the
 new tab, content scripts, URL pattern matching, and session state.
 [`test/fakes`](../test/fakes) holds the fakes and their own tests.
-`yarn test:ui` copies UI test inputs to a temporary directory and runs
+`pnpm test:ui` copies UI test inputs to a temporary directory and runs
 Playwright against a local Vite harness with a stubbed extension helper and
 blocked external browser requests ([ADR 0049](adr/0049-isolated-ui-interaction-tests.md)).
 The suite exercises verification, backup restore and privacy controls.
@@ -186,8 +186,8 @@ scripts under `src/core/scripts` keep the real `src/helper.ts`, and the browser
 stub answers their `runtime.sendMessage` calls.
 [`test/ui/main.tsx`](../test/ui/main.tsx) maps each URL hash to a fixture and
 wraps it in `StyledEngineProvider injectFirst`, as the app's page roots do.
-Arguments after `yarn test:ui` pass to Vitest. Local runs need
-`yarn playwright install chromium`, or `UI_TEST_CHROMIUM` set to a Chromium
+Arguments after `pnpm test:ui` pass to Vitest. Local runs need
+`pnpm playwright install chromium`, or `UI_TEST_CHROMIUM` set to a Chromium
 or Chrome executable.
 CI installs Chromium and runs this suite in a separate job.
 [`.github/workflows/test.yaml`](../.github/workflows/test.yaml) runs a
@@ -199,7 +199,8 @@ template asks for them. The rest of the baseline is in
 [`AGENTS.md`](../AGENTS.md#verification). `tsc --noEmit` exits 0 but is not in CI
 yet.
 
-`yarn.lock` is tracked, so installs are reproducible. No source file reads
+`pnpm-lock.yaml` is tracked, so installs are reproducible
+([ADR 0053](adr/0053-use-pnpm-through-corepack.md)). No source file reads
 environment variables except `TARGET` in the Vite configuration.
 
 Passing the baseline does not establish message-dispatch safety, content-script

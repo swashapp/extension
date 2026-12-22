@@ -49,22 +49,22 @@ operations.
 Run the safe baseline from the repository root:
 
 ```bash
-yarn build:prod
-yarn eslint "src/**/*.{ts,tsx}"
-yarn prettier --check <changed files>
+pnpm build:prod
+pnpm eslint "src/**/*.{ts,tsx}"
+pnpm prettier --check <changed files>
 git diff --check
 ```
 
 Format only files changed by the pull request, then inspect the diff:
 
 ```bash
-yarn prettier --write README.md CONTRIBUTING.md
+pnpm prettier --write README.md CONTRIBUTING.md
 ```
 
 Replace those paths with the files you changed. Check every new local link and
 heading anchor manually.
 
-Do not use `yarn lint:code` or `yarn format` as checks because both rewrite
+Do not use `pnpm lint:code` or `pnpm format` as checks because both rewrite
 files. The repository has no automated tests: for UI changes, check the affected
 pages in a browser at phone and desktop widths, in light and dark themes, and
 report what you could not check. Do not load the extension against production

@@ -34,7 +34,7 @@ yarn-error.log*
 # build info
 package-lock.json
 npm-shrinkwrap.json
-pnpm-lock.yaml
+yarn.lock
 bun.lock
 bun.lockb
 

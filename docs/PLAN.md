@@ -1,5 +1,39 @@
 # Active Project Plan
 
+## Active work: switch from Yarn to pnpm, 2026-12-22
+
+- **Outcome:** local and CI installs use pnpm 12.30.1 with a tracked
+  lockfile, and runtime behavior stays the same.
+- **Decision:** Apply [ADR 0053](adr/0053-use-pnpm-through-corepack.md).
+- **Deliverables:**
+  - [x] Convert `yarn.lock` to a tracked `pnpm-lock.yaml`, and keep the pnpm
+        settings in `pnpm-workspace.yaml`.
+  - [x] Move `resolutions` to `overrides`, and block dependency install scripts,
+        which are not needed.
+  - [x] Declare `@types/pbkdf2` 3.1.2, which Yarn hoisted.
+  - [x] Move the test workflow, pull request template, and documented commands to
+        pnpm.
+- **Current state:** implemented on `chore/switch-to-pnpm`. Locked packages keep
+  their versions, except that an unused newer copy of `@types/node` is gone.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, and all 1361 Vitest tests pass.
+  Of 196 Chromium tests, 195 pass. One history test fails the same way on the
+  Yarn install with Chromium build 1255. The Chrome builds from Yarn and pnpm
+  match in 165 of 166 files. `core/main.js` contains the same modules but no
+  longer bundles second copies of `pbkdf2` and `bn.js`. Both builds started the
+  background worker and rendered the popup, dashboard, and new tab in an isolated
+  Chromium without network access. The Firefox build succeeds.
+- **Not verified:** the history test on Chromium build 1248, which CI installs; real
+  service calls; content scripts on real sites; Firefox at runtime; and store
+  packaging.
+- **Delivery:** the owner authorized a one-time commit, push, and pull request
+  for this change on 2026-12-22; repository rules stay unchanged.
+- **Future direction:** the other Swash JavaScript repositories move to the same
+  pnpm version. Shared packages are aligned to one version in later changes.
+- **Consequences:** contributors need pnpm 12.30.1, and undeclared imports now
+  fail at compile time.
+- **Next steps:** review and merge, then check the first release build in an isolated
+  browser profile before publishing.
+
 ## Upgrade JSONPath for collection privacy
 
 - **Outcome:** Upgrade `jsonpath-plus` while preserving privacy masking for

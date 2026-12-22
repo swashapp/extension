@@ -1,0 +1,17 @@
+engineStrict: true
+
+# Keeps React types on one version, as Yarn resolutions did.
+overrides:
+  "@types/react": 18.2.74
+
+# None of these scripts is needed: core-js, protobufjs, and spawn-sync only print
+# notices, check versions, or support old Node.js releases. esbuild ships prebuilt
+# binaries, and the native addons fall back to JavaScript.
+allowBuilds:
+  core-js: false
+  dtrace-provider: false
+  esbuild: false
+  keccak: false
+  protobufjs: false
+  secp256k1: false
+  spawn-sync: false

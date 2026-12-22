@@ -2,17 +2,17 @@
   "name": "swash-extension",
   "version": "3.2.0",
   "type": "module",
-  "packageManager": "yarn@1.22.22",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "24.24.0",
-    "yarn": "1.22.22",
-    "npm": "please-use-yarn"
+    "pnpm": "12.30.1",
+    "npm": "please-use-pnpm"
   },
   "repository": {
     "url": "https://github.com/swashapp/extension.git"
   },
   "scripts": {
-    "preinstall": "node -e \"if(!/yarn/.test(process.env.npm_execpath||'')){console.error('Use Yarn 1.22.22 in this repository. npm/pnpm/bun are not allowed.');process.exit(1)}\"",
+    "preinstall": "node -e \"if(!/^pnpm\\//.test(process.env.npm_config_user_agent||'')){console.error('Use pnpm 12.30.1 in this repository. npm/yarn/bun are not allowed.');process.exit(1)}\"",
     "clean": "shx rm -rf dist",
     "clean:deep": "shx rm -rf dist node_modules/.vite",
     "bundle:dev": "vite dev",
@@ -81,6 +81,7 @@
     "@types/browserify-cipher": "1.0.0",
     "@types/create-hash": "1.2.6",
     "@types/node": "24.19.5",
+    "@types/pbkdf2": "3.1.2",
     "@types/react": "18.2.74",
     "@types/react-copy-to-clipboard": "5.0.7",
     "@types/react-dom": "18.2.23",
@@ -105,8 +106,5 @@
     "vite-plugin-web-extension": "4.4.3",
     "vitest": "2.1.9",
     "web-ext": "7.11.0"
-  },
-  "resolutions": {
-    "@types/react": "18.2.74"
   }
 }
