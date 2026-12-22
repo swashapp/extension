@@ -24,23 +24,23 @@ jobs:
         with:
           node-version: 24.24.0
 
-      - name: Enabling Yarn 1.22.22
+      - name: Enabling pnpm 12.30.1
         run: corepack enable
 
       - name: Installing dependencies
-        run: yarn install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Running tests
-        run: yarn test
+        run: pnpm test
 
       - name: Linting
-        run: yarn eslint "src/**/*.{ts,tsx}" "test/**/*.{ts,tsx}" vitest.config.ts
+        run: pnpm eslint "src/**/*.{ts,tsx}" "test/**/*.{ts,tsx}" vitest.config.ts
 
       - name: Checking format
-        run: yarn prettier --check test dev/test-ui.js vitest.config.ts .github
+        run: pnpm prettier --check test dev/test-ui.js vitest.config.ts .github
 
       - name: Building
-        run: yarn build:prod
+        run: pnpm build:prod
 
   ui:
     name: UI interaction tests
@@ -51,6 +51,6 @@ jobs:
         with:
           node-version: 24.24.0
       - run: corepack enable
-      - run: yarn install --frozen-lockfile
-      - run: yarn playwright install --with-deps chromium
-      - run: yarn test:ui
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm playwright install --with-deps chromium
+      - run: pnpm test:ui

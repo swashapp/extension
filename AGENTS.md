@@ -123,16 +123,16 @@ Before changing the repository:
 The normal non-production baseline is:
 
 ```sh
-yarn test
-yarn build:prod
-yarn eslint "src/**/*.{ts,tsx}" "test/**/*.ts"
-yarn prettier --check <changed files>
+pnpm test
+pnpm build:prod
+pnpm eslint "src/**/*.{ts,tsx}" "test/**/*.ts"
+pnpm prettier --check <changed files>
 ```
 
 - Use the direct ESLint command above for a non-mutating check. Do not use
-  `yarn lint:code` for verification because the package script applies fixes
+  `pnpm lint:code` for verification because the package script applies fixes
   and its unquoted glob skips nested files.
-- `yarn test` runs the Vitest suite against in-memory browser fakes
+- `pnpm test` runs the Vitest suite against in-memory browser fakes
   ([ADR 0047](docs/adr/0047-vitest-and-browser-fakes.md)). It never loads the
   extension or calls a service. Report what the fakes cannot cover.
 - Every change that adds or changes behavior comes with tests in the same
@@ -153,10 +153,10 @@ yarn prettier --check <changed files>
   code a change touches when it runs in Node, such as utilities and pure
   logic. Verify UI with a focused check, such as a stubbed UI harness, and
   report what it could not cover.
-- `yarn tsc --noEmit -p .` is a useful focused check, but it fails on existing
+- `pnpm tsc --noEmit -p .` is a useful focused check, but it fails on existing
   errors. Compare its output with the base branch instead of expecting a pass.
 - Format only changed files by passing their explicit paths to
-  `yarn prettier --write`. Do not run `yarn format`.
+  `pnpm prettier --write`. Do not run `pnpm format`.
 - Run `git diff --check` before handoff.
 - Add focused verification when the changed risk is not covered by the baseline.
 - Do not claim an unrun check passed. State blockers and unverified behavior.

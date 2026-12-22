@@ -47,26 +47,27 @@ overview rather than inferring behavior from this abbreviated map.
 ## Requirements
 
 - Node.js 22
-- Yarn 1, matching the repository commands
+- pnpm 12.30.1 through Corepack 0.37 or later. Run `corepack enable` once; if
+  pnpm does not start, run `npm install --global corepack@0.37.0` first
 
 Install dependencies:
 
 ```bash
-yarn install
+pnpm install
 ```
 
-`yarn.lock` is ignored by Git, so installs are not reproducible from the
-repository. Resolve that separately before relying on dependency installs as
-deterministic evidence.
+The tracked `pnpm-lock.yaml` makes installs reproducible.
+[`pnpm-workspace.yaml`](pnpm-workspace.yaml) holds the pnpm settings
+([ADR 0053](docs/adr/0053-use-pnpm-through-corepack.md)).
 
 ## Build
 
 | Command                   | Result                                                  |
 | ------------------------- | ------------------------------------------------------- |
-| `yarn build:dev`          | Chrome development build in `dist/`, rebuilt on change  |
-| `yarn build:prod`         | Minified Chrome build in `dist/`                        |
-| `yarn build:firefox:dev`  | Firefox development build in `dist/`, rebuilt on change |
-| `yarn build:firefox:prod` | Minified Firefox build in `dist/`                       |
+| `pnpm build:dev`          | Chrome development build in `dist/`, rebuilt on change  |
+| `pnpm build:prod`         | Minified Chrome build in `dist/`                        |
+| `pnpm build:firefox:dev`  | Firefox development build in `dist/`, rebuilt on change |
+| `pnpm build:firefox:prod` | Minified Firefox build in `dist/`                       |
 
 Both targets use manifest version 3. Every build deletes and rewrites `dist/`.
 
@@ -74,11 +75,11 @@ Both targets use manifest version 3. Every build deletes and rewrites `dist/`.
 
 | Command                | Behavior                                             |
 | ---------------------- | ---------------------------------------------------- |
-| `yarn run run`         | Opens Chromium with `dist/` loaded through `web-ext` |
-| `yarn run:firefox`     | Opens Firefox with `dist/` loaded through `web-ext`  |
-| `yarn release`         | Builds and zips both targets into `releases/`        |
-| `yarn release:chrome`  | Builds and zips the Chrome target                    |
-| `yarn release:firefox` | Builds and zips the Firefox target                   |
+| `pnpm run run`         | Opens Chromium with `dist/` loaded through `web-ext` |
+| `pnpm run:firefox`     | Opens Firefox with `dist/` loaded through `web-ext`  |
+| `pnpm release`         | Builds and zips both targets into `releases/`        |
+| `pnpm release:chrome`  | Builds and zips the Chrome target                    |
+| `pnpm release:firefox` | Builds and zips the Firefox target                   |
 
 Build one of the targets before running it. A loaded extension, including a
 development build, talks to the production Swash services in `src/paths.ts`
@@ -90,13 +91,13 @@ profile.
 Run the safe baseline from the repository root:
 
 ```bash
-yarn build:prod
-yarn eslint "src/**/*.{ts,tsx}"
-yarn prettier --check <changed files>
+pnpm build:prod
+pnpm eslint "src/**/*.{ts,tsx}"
+pnpm prettier --check <changed files>
 ```
 
-`yarn lint:code` is not a verification-only command: it runs ESLint with
-`--fix`, and its unquoted glob skips nested files. `yarn format` rewrites every
+`pnpm lint:code` is not a verification-only command: it runs ESLint with
+`--fix`, and its unquoted glob skips nested files. `pnpm format` rewrites every
 matching file. The repository has no automated tests.
 
 A passing baseline confirms compilation, lint rules, and formatting. It does

@@ -11,16 +11,16 @@ Every change that adds or changes behavior comes with tests
 - [ ] A bug fix has a test that fails without the fix
 - [ ] Rewritten behavior was pinned by tests first; `it.fails` tests flip in the
       commit that fixes them
-- [ ] `yarn test` passes at every commit
+- [ ] `pnpm test` passes at every commit
 - [ ] No test needed: documentation, comments, formatting or configuration only
 
 <!-- If the fakes cannot reach this change, say why and name the focused check. -->
 
 ## Verification
 
-- [ ] `yarn build:prod`
-- [ ] `yarn eslint "src/**/*.{ts,tsx}" "test/**/*.ts"`
-- [ ] `yarn prettier --check <changed files>`
+- [ ] `pnpm build:prod`
+- [ ] `pnpm eslint "src/**/*.{ts,tsx}" "test/**/*.ts"`
+- [ ] `pnpm prettier --check <changed files>`
 - [ ] `git diff --check`
 
 ## Not verified
