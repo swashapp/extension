@@ -26,6 +26,23 @@ function isNewTab(tab: Tabs.Tab): boolean {
   return NEW_TAB_URLS.some((url) => [tab.url, tab.pendingUrl].includes(url));
 }
 
+// Chromium keeps the cursor in the address bar when an empty tab moves to
+// another page, so the search field gets it only in a fresh tab. A private or
+// container tab cannot be opened again from here without leaving its session.
+async function showNewTabPage(tab: Tabs.Tab): Promise<void> {
+  const url = getExtensionURL("/ui/new-tab.html");
+  const inContainer =
+    tab.cookieStoreId !== undefined && tab.cookieStoreId !== "firefox-default";
+
+  if (!tab.active || tab.incognito || inContainer) {
+    await tabs.update(tab.id, { url });
+    return;
+  }
+  // Open first: closing the only tab would close the window.
+  await tabs.create({ url, index: tab.index, windowId: tab.windowId });
+  await tabs.remove(tab.id!);
+}
+
 async function checkAndRedirectNewTab(tab: Tabs.Tab): Promise<boolean> {
   if (tab.id === undefined || !isNewTab(tab) || redirectingTabs.has(tab.id)) {
     return false;
@@ -45,9 +62,7 @@ async function checkAndRedirectNewTab(tab: Tabs.Tab): Promise<boolean> {
       return false;
     }
 
-    await tabs.update(tab.id, {
-      url: getExtensionURL("/ui/new-tab.html"),
-    });
+    await showNewTabPage(tab);
     void getHelpers().catch((error) => {
       logger.error("Background warmup failed", error);
     });

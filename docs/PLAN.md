@@ -46,6 +46,25 @@
 - **Future direction:** none planned.
 - **Next steps:** review and merge with the consent change.
 
+## Active work: cursor in the new-tab search field, 2026-12-29
+
+- **Outcome:** a new tab opens with the cursor in the Swash search field, not in the
+  address bar.
+- **Deliverables:**
+  - [x] The background opens the page in a fresh tab in the same place and closes the
+        empty one. Chromium keeps the cursor in the address bar when it moves the empty
+        tab instead.
+  - [x] Background, private, and Firefox container tabs still move to the page.
+- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Verified:** all 1372 Vitest and 237 Chromium UI tests pass. A throwaway extension in Chromium 156 compared six ways to open the
+  page. Only a fresh tab got the cursor. The tab keeps its place, group, and window, and
+  the empty tab does not show under recently closed tabs.
+- **Not verified:** Swash itself in a loaded extension, Firefox, and Edge.
+- **Consequences:** text typed in the address bar before the page opens is lost. A press
+  on the address bar or its shortcut is needed to type an address.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

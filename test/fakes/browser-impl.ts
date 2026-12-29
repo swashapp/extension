@@ -239,13 +239,19 @@ export const tabs = {
   onUpdated: new FakeEvent(),
   onActivated: new FakeEvent(),
   onRemoved: new FakeEvent(),
-  async create(props: { url?: string; active?: boolean }) {
+  async create(props: {
+    url?: string;
+    active?: boolean;
+    index?: number;
+    windowId?: number;
+  }) {
     const tab = {
       id: nextTabId++,
       url: props.url,
       active: props.active ?? true,
       status: "complete",
-      windowId: 1,
+      index: props.index,
+      windowId: props.windowId ?? 1,
     };
     storeTab(tab);
     return copy(tab);

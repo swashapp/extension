@@ -580,8 +580,8 @@ function App(): ReactNode {
           >
             <input
               type={"search"}
-              // Chrome keeps the cursor in the address bar for a new tab;
-              // the field takes it as soon as the page has focus.
+              // Works because the background opens this page in a fresh tab
+              // (showNewTabPage in core/events/tabs.ts).
               autoFocus
               id={searchEngine?.params || "q"}
               name={searchEngine?.params || "q"}

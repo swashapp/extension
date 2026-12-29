@@ -105,6 +105,51 @@ describe("new tab page", () => {
     );
   });
 
+  const EMPTY_TAB = {
+    id: 9,
+    url: "chrome://newtab/",
+    active: true,
+    index: 4,
+    windowId: 2,
+  };
+
+  async function openTab(tab: object) {
+    await install();
+    await activate();
+    await call("preferences", "setAdsStatus", FULLSCREEN);
+    putTab({ ...EMPTY_TAB, ...tab });
+    await tabs.onCreated.dispatch({ ...EMPTY_TAB, ...tab });
+    await settle();
+    // Leaves out the onboarding tab that install opens.
+    return (await tabs.query()).filter((t) => t.id >= EMPTY_TAB.id);
+  }
+
+  // A tab moved to the page keeps the cursor in the address bar.
+  it("opens the page in a fresh tab in the same place", async () => {
+    const open = await openTab({});
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({
+      url: "chrome-extension://swash-test-extension/ui/new-tab.html",
+      active: true,
+      index: 4,
+      windowId: 2,
+    });
+    expect(open[0].id).not.toBe(9);
+  });
+
+  it.each([
+    ["in the background", { active: false }],
+    ["in a private window", { incognito: true }],
+    ["in a Firefox container", { cookieStoreId: "firefox-container-1" }],
+  ])("keeps the same tab %s", async (_, tab) => {
+    const open = await openTab(tab);
+    expect(open).toHaveLength(1);
+    expect(open[0]).toMatchObject({
+      id: 9,
+      url: "chrome-extension://swash-test-extension/ui/new-tab.html",
+    });
+  });
+
   it("keeps the browser new tab when full-screen ads are off", async () => {
     await install();
     await activate();
