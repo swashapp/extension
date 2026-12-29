@@ -441,6 +441,16 @@
   opacity: 1;
 }
 
+/* A dragged shortcut leaves a dimmed copy where it would land. */
+.dragged {
+  opacity: 0.4;
+}
+
+.appLink:active + .remove,
+.dock:has(.dragged) .remove {
+  opacity: 0;
+}
+
 /* ---------- Ads and photo credit ---------- */
 
 .fullAds {

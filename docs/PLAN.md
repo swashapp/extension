@@ -65,6 +65,24 @@
 - **Future direction:** none planned.
 - **Next steps:** the owner tries it in a loaded build.
 
+## Active work: move new-tab shortcuts, 2026-12-29
+
+- **Outcome:** a member can put the new-tab shortcuts in their own order.
+- **Deliverables:**
+  - [x] Drag a shortcut to another place. The others make room before the drop, and a
+        drop outside the shortcuts changes nothing.
+  - [x] Shift with the left or right arrow key moves the focused shortcut, for members
+        who do not use a mouse.
+  - [x] `moveNewTabSite` saves the move in the background and keeps a change made in
+        another tab at the same time.
+- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1374 Vitest tests, and all 242
+  Chromium UI tests pass. The UI tests drag with a real mouse.
+- **Not verified:** a loaded extension, Firefox, and touch screens.
+- **Consequences:** a shortcut can still be dragged to the bookmarks bar as a link.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

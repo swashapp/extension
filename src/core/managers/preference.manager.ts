@@ -10,6 +10,7 @@ import {
 } from "@/types/new-tab.type";
 import { PreferencesStorage } from "@/types/storage/preferences.type";
 import { getTimestamp } from "@/utils/date.util";
+import { moveSite } from "@/utils/new-tab.util";
 
 export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
   private static instance: PreferenceManager;
@@ -90,6 +91,13 @@ export class PreferenceManager extends BaseStorageManager<PreferencesStorage> {
       delete newtab.sites[id];
       return { ...newtab };
     });
+  }
+
+  public async moveNewTabSite(from: number, to: number) {
+    await this.updateValue("new_tab", (newtab) => ({
+      ...newtab,
+      sites: moveSite(newtab.sites, from, to),
+    }));
   }
 
   public getFavoriteCharities() {

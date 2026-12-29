@@ -1,5 +1,7 @@
 import clsx from "clsx";
 import {
+  DragEvent,
+  KeyboardEvent,
   ReactNode,
   useCallback,
   useEffect,
@@ -7,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { SystemMessage } from "@/enums/message.enum";
@@ -38,6 +41,7 @@ import { useActive } from "@/ui/hooks/use-active";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
+import { moveId, moveSite } from "@/utils/new-tab.util";
 import { formatFigure } from "@/utils/string.util";
 import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
@@ -134,7 +138,8 @@ function SiteIcon({ src }: { src: string }): ReactNode {
     };
   }, [src]);
 
-  return shown ? <img src={shown} alt={""} /> : null;
+  // Not draggable itself, so a drag takes the whole shortcut.
+  return shown ? <img src={shown} alt={""} draggable={false} /> : null;
 }
 
 // A small JPEG copy of the last photo shown, for the Photo tile in
@@ -250,6 +255,8 @@ function App(): ReactNode {
   );
   const [searchEngine, setSearchEngine] = useState<NewTabSearchEngine>();
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
+  // The shortcut being dragged and the one whose place it would take.
+  const [drag, setDrag] = useState<{ from: number; to: number }>();
   const [datetime, setDatetime] = useState<NewTabDateTime>();
   const [customizing, setCustomizing] = useState(false);
   // Which parts show is a per-device choice kept in this page's storage.
@@ -362,6 +369,19 @@ function App(): ReactNode {
     [safeRun],
   );
 
+  const onSiteMove = useCallback(
+    (from: number, to: number) => {
+      if (from === to) return;
+      setSites((prev) => moveSite(prev, from, to));
+      safeRun(
+        () => helper("preferences").moveNewTabSite(from, to),
+        // Puts it back when the new place was not saved.
+        { failure: () => setSites((prev) => moveSite(prev, to, from)) },
+      );
+    },
+    [safeRun],
+  );
+
   const updateImage = useCallback(async () => {
     if (background !== "unsplash") {
       setImage(undefined);
@@ -393,33 +413,77 @@ function App(): ReactNode {
   const favSites = useMemo(() => {
     const ids = Array.from({ length: 10 }, (_, index) => index);
     const free = ids.find((id) => !(id in sites));
+    const used = ids.filter((id) => id in sites);
+    const shown = drag ? moveId(used, drag.from, drag.to) : used;
+
+    const onDragStart = (event: DragEvent<HTMLLIElement>, id: number) => {
+      const tile = event.currentTarget;
+      const box = tile.getBoundingClientRect();
+      event.dataTransfer.effectAllowed = "all";
+      // The browser would show the link's address instead of the tile.
+      event.dataTransfer.setDragImage(
+        tile,
+        event.clientX - box.left,
+        event.clientY - box.top,
+      );
+      // After the browser has its picture of the tile, which is then dimmed.
+      setTimeout(() => setDrag({ from: id, to: id }));
+    };
+
+    const onKeyDown = (event: KeyboardEvent<HTMLLIElement>, place: number) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || !event.shiftKey || used[place + step] === undefined) return;
+      event.preventDefault();
+      const tile = event.currentTarget;
+      const next =
+        step > 0 ? tile.nextElementSibling : tile.previousElementSibling;
+      flushSync(() => onSiteMove(used[place], used[place + step]));
+      // The focus follows the shortcut to its new place.
+      next?.querySelector("a")?.focus();
+    };
+
     return (
       <>
-        {ids
-          .filter((id) => id in sites)
-          .map((id) => {
-            const site = sites[id];
-            return (
-              <li key={`site-${id}`} className={styles.app}>
-                <a href={site.url} className={styles.appLink}>
-                  <span className={styles.fav}>
-                    <SiteIcon src={sharpIcon(site.logo)} />
-                  </span>
-                  <span className={styles.appName}>{site.title}</span>
-                </a>
-                <button
-                  type={"button"}
-                  className={styles.remove}
-                  aria-label={`Remove ${site.title}`}
-                  onClick={() => {
-                    onSiteRemove(id);
-                  }}
-                >
-                  <PlusIcon aria-hidden={true} />
-                </button>
-              </li>
-            );
-          })}
+        {shown.map((id, place) => {
+          const site = sites[id];
+          const icon = sharpIcon(site.logo);
+          return (
+            <li
+              key={`site-${id}`}
+              className={clsx(styles.app, {
+                [styles.dragged]: drag?.from === id,
+              })}
+              onDragStart={(event) => onDragStart(event, id)}
+              onDragEnter={() =>
+                setDrag((prev) => prev && { ...prev, to: used[place] })
+              }
+              onDragEnd={() => setDrag(undefined)}
+              onKeyDown={(event) => onKeyDown(event, place)}
+            >
+              <a
+                href={site.url}
+                className={styles.appLink}
+                aria-keyshortcuts={"Shift+ArrowLeft Shift+ArrowRight"}
+              >
+                <span className={styles.fav}>
+                  {/* The key loads the right icon at once after a move. */}
+                  <SiteIcon key={icon} src={icon} />
+                </span>
+                <span className={styles.appName}>{site.title}</span>
+              </a>
+              <button
+                type={"button"}
+                className={styles.remove}
+                aria-label={`Remove ${site.title}`}
+                onClick={() => {
+                  onSiteRemove(id);
+                }}
+              >
+                <PlusIcon aria-hidden={true} />
+              </button>
+            </li>
+          );
+        })}
         {free !== undefined ? (
           <li className={styles.app}>
             <button
@@ -436,7 +500,7 @@ function App(): ReactNode {
         ) : null}
       </>
     );
-  }, [onSiteRemove, openAddSite, sites]);
+  }, [drag, onSiteMove, onSiteRemove, openAddSite, sites]);
 
   const scene = SCENE_BACKGROUNDS.includes(background);
 
@@ -598,7 +662,21 @@ function App(): ReactNode {
           className={clsx(styles.glass, styles.dock)}
           aria-label={"Shortcuts"}
         >
-          <ul>{favSites}</ul>
+          <ul
+            onDragOver={(event) => {
+              if (!drag) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+            }}
+            onDrop={(event) => {
+              if (!drag) return;
+              event.preventDefault();
+              setDrag(undefined);
+              onSiteMove(drag.from, drag.to);
+            }}
+          >
+            {favSites}
+          </ul>
         </nav>
       )}
 
