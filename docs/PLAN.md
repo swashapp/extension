@@ -29,6 +29,23 @@
 - **Next steps:** review, merge, publish, and send the partner a screenshot before
   2027-01-22. The owner discusses the Privacy settings card with the partner.
 
+## Active work: waiting items on Your data, 2026-12-29
+
+- **Outcome:** a member can read everything Swash sends with a waiting item.
+- **Deliverables:**
+  - [x] A waiting item opens on "Details", with the exact data under "Raw" (before:
+        "Readable" and "Code").
+  - [x] "Sent with it" lists everything sent about the member and the device: browser,
+        anonymous ID, session ID, and version were missing, and the device showed as
+        JSON. Its pills list the member first, then the device, then the identifiers.
+- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, and all Vitest and Chromium UI tests
+  pass.
+- **Not verified:** this version in a loaded extension, Firefox, and dark theme.
+- **Consequences:** none for stored or sent data; only the page changes.
+- **Future direction:** none planned.
+- **Next steps:** review and merge with the consent change.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

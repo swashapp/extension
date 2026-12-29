@@ -4,10 +4,11 @@ import { ReactNode, useId, useState } from "react";
 import { Any } from "@/types/any.type";
 import { Message } from "@/types/message.type";
 import { CopyButton } from "@/ui/components/copy-button/copy-button";
-import { purgeString } from "@/utils/string.util";
+import { sentWith } from "@/ui/components/data-accordion/sent-with";
 
 import styles from "./data-view.module.css";
 
+// The stored names of the Details and Raw tabs, kept so a saved choice still works.
 type View = "readable" | "code";
 
 function readView(): View {
@@ -92,7 +93,7 @@ function highlight(json: string): ReactNode[] {
   return out;
 }
 
-// One waiting item, readable by default with its exact data on a Code tab
+// One waiting item, as labelled details by default, with its exact data on a Raw tab
 // (ADR 0017). The chosen tab is remembered for the next item.
 export function DataView({
   message,
@@ -112,26 +113,7 @@ export function DataView({
     }
   };
 
-  const identity = message.identity ?? ({} as Message["identity"]);
-  const sentWith: [string, string][] = (
-    [
-      ["Country", identity.country],
-      ["City", identity.city],
-      ["Age", identity.age],
-      ["Gender", identity.gender],
-      ["Income", identity.income],
-      ["Language", identity.language],
-      ["Device", identity.platform],
-      [
-        "Wallet",
-        identity.publisherId ? purgeString(identity.publisherId, 6) : "",
-      ],
-    ] as [string, Any][]
-  )
-    .filter(
-      ([, value]) => value !== undefined && value !== null && value !== "",
-    )
-    .map(([name, value]) => [name, text(value)]);
+  const sent = sentWith(message);
   const json = JSON.stringify(message, null, 2);
 
   return (
@@ -149,7 +131,7 @@ export function DataView({
               className={clsx(styles.tab, { [styles.on]: view === option })}
               onClick={() => choose(option)}
             >
-              {option === "readable" ? "Readable" : "Code"}
+              {option === "readable" ? "Details" : "Raw"}
             </button>
           ))}
         </div>
@@ -176,11 +158,11 @@ export function DataView({
                 ))}
               </dl>
             </div>
-            {sentWith.length > 0 ? (
+            {sent.length > 0 ? (
               <div className={styles.group}>
                 <h4 className={styles.heading}>Sent with it</h4>
                 <ul className={styles.chips}>
-                  {sentWith.map(([name, value]) => (
+                  {sent.map(([name, value]) => (
                     <li key={name} className={styles.chip}>
                       <span>{name}</span> {value}
                     </li>
