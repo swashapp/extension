@@ -17,6 +17,21 @@ describe("toolbar popup", () => {
     expect(await calls(page, "coordinator.set")).toEqual([["isActive", false]]);
   });
 
+  it("opens the consent question in the dashboard to turn Swash on", async () => {
+    const page = await pageFor("#popup", {
+      globals: { __uiCoordinator: { isActive: false } },
+    });
+    await page.getByText("Swash is off").waitFor();
+    await toggle(page).click();
+    await expect.poll(() => calls(page, "browser.tabs.create")).toHaveLength(1);
+    const [[{ url }]] = (await calls(page, "browser.tabs.create")) as [
+      [{ url: string }],
+    ];
+    expect(url.endsWith("#/data?turn-on")).toBe(true);
+    expect(await toggle(page).isChecked()).toBe(false);
+    expect(await calls(page, "coordinator.set")).toEqual([]);
+  });
+
   it("keeps Swash on without an unhandled error when turning it off fails", async () => {
     const page = await pageFor("#popup", { reject: ["coordinator.set"] });
     await page.getByText("Swash is on").waitFor();
@@ -24,6 +39,13 @@ describe("toolbar popup", () => {
     await expect.poll(() => calls(page, "coordinator.set")).toHaveLength(1);
     expect(await toggle(page).isChecked()).toBe(true);
     expect(await page.getByText("Swash is on").count()).toBe(1);
+  });
+
+  it("claims nothing before the setting is known", async () => {
+    const page = await pageFor("#popup", { hold: ["coordinator.get"] });
+    await toggle(page).waitFor();
+    expect(await toggle(page).isDisabled()).toBe(true);
+    expect(await page.getByText(/Swash is (on|off)/).count()).toBe(0);
   });
 
   it("asks to finish the pending flow when Swash is not ready", async () => {

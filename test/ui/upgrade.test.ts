@@ -94,16 +94,25 @@ describe("upgrade to v3", () => {
     expect(await calls(page, "user.login")).toEqual([]);
   });
 
-  it("turns Swash on and opens the wallet from the last step", async () => {
-    const page = await fillPassword();
-    await setPassword(page).click();
-    await page.getByRole("button", { name: "Use Swash" }).click();
-    await expect
-      .poll(() => calls(page, "dashboard.update"))
-      .toEqual([["/earnings"]]);
-    expect(await calls(page, "coordinator.set")).toEqual([["isActive", true]]);
-    await page.getByRole("dialog").waitFor({ state: "detached" });
-  });
+  it.each([
+    ["Accept", true],
+    ["Decline", false],
+  ])(
+    "asks for consent last and opens the wallet after %s",
+    async (name, on) => {
+      const page = await fillPassword();
+      await setPassword(page).click();
+      await page.getByRole("button", { name: "Use Swash" }).click();
+      await page.getByRole("heading", { name: "Welcome to Swash" }).waitFor();
+      expect(await calls(page, "coordinator.set")).toEqual([]);
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect
+        .poll(() => calls(page, "dashboard.update"))
+        .toEqual([["/earnings"]]);
+      expect(await calls(page, "coordinator.set")).toEqual([["isActive", on]]);
+      await page.getByRole("dialog").waitFor({ state: "detached" });
+    },
+  );
 
   it("sends a member who cannot migrate to onboarding", async () => {
     const page = await pageFor("#upgrade", {

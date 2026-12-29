@@ -49,11 +49,15 @@ renders a top bar, the section title with its page switch, the routed page, a
 each address to its section, and the lit tab is derived from the current
 address. Routes render only after the app stage is known; unknown addresses
 redirect to Wallet (`/earnings`), or to onboarding during the onboarding
-stage. The shell also reads the coordinator's
-`isActive` setting (the popup's on/off switch); while it is off, every page
-except Your data shows a notice that links to Your data, where the same switch
-can turn it back on. It also counts unanswered profile questions
-for the Wallet reminder, the Profile count, and the Account dot. Onboarding
+stage. The shell also reads the coordinator's `isActive` setting, which is the
+member's consent in this browser
+([ADR 0055](adr/0055-swash-on-means-consent.md)). While it is off, every page
+except Your data shows a notice that links to Your data, where the Privacy settings
+switch can turn it back on after the consent text. The toolbar popup turns it off
+itself, and opens Your data with `?turn-on` to turn it on. The dashboard, the popup,
+and the new-tab page read the setting through `useActive`, which follows a change made
+on another page. The last onboarding step asks the same question. The shell also
+counts unanswered profile questions for the Wallet reminder, the Profile count, and the Account dot. Onboarding
 and the v3 upgrade land on Wallet; the sign-up flows include a skippable
 "About you" step with the profile questions. The step reads the answers when
 it opens and moves on when all seven are answered
@@ -99,6 +103,9 @@ The coordinator stores the app stage: `initial`, `onboarding`, `migrating`, or
 3.0.0 backs up and clears local storage, restores the backup, and sets
 `migrating` or `onboarding` from the migration status. Whenever the stage is
 not `ready`, the coordinator opens the onboarding or upgrade page in a new tab.
+
+`isActive` starts off, and only the consent answer turns it on. It is stored in the
+browser only ([ADR 0055](adr/0055-swash-on-means-consent.md)).
 
 ## Data collection pipeline
 

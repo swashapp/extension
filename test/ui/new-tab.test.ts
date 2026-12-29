@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calls, pageFor } from "./harness";
+import { calls, pageFor, setActiveElsewhere } from "./harness";
 
 // The shortcut preview asks Google's favicon service (ADR 0012), which the
 // harness blocks.
@@ -10,6 +10,13 @@ describe("new tab page", () => {
   it("shows whether Swash is on and the balance", async () => {
     const page = await pageFor("#new-tab");
     await page.getByText("On · 1,000").waitFor();
+  });
+
+  it("follows a change made on another page", async () => {
+    const page = await pageFor("#new-tab");
+    await page.getByText("On · 1,000").waitFor();
+    await setActiveElsewhere(page, false);
+    await page.getByText("Off · 1,000").waitFor();
   });
 
   it("removes a saved shortcut", async () => {

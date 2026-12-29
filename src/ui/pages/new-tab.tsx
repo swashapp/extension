@@ -34,6 +34,7 @@ import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useActive } from "@/ui/hooks/use-active";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
@@ -273,7 +274,7 @@ function App(): ReactNode {
       // Storage can be blocked; the choice then lasts for this visit.
     }
   }, []);
-  const [active, setActive] = useState<boolean>();
+  const [active] = useActive();
   const [now, setNow] = useState<Date>(new Date());
   const { theme, toggleTheme } = useTheme();
   const { balance } = useAccountBalance();
@@ -297,12 +298,6 @@ function App(): ReactNode {
       window.removeEventListener("pageshow", tick);
     };
   }, []);
-
-  useEffect(() => {
-    safeRun(async () => {
-      setActive((await helper("coordinator").get("isActive")) as boolean);
-    });
-  }, [safeRun]);
 
   const onBackgroundChange = useCallback(
     (background: string) => {

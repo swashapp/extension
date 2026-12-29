@@ -19,6 +19,8 @@ import { Illustration } from "@/ui/components/art/illustration-symbol";
 import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Button } from "@/ui/components/button/button";
 import { Checkbox } from "@/ui/components/checkbox/checkbox";
+import { Consent } from "@/ui/components/consent/consent";
+import { DialogBody } from "@/ui/components/dialog/dialog";
 import { InputBase } from "@/ui/components/input/input-base";
 import { Link } from "@/ui/components/link/link";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
@@ -220,12 +222,12 @@ function UpgradePopup({
             text={`Use Swash`}
             color={ButtonColors.PRIMARY}
             className={"normal-button"}
-            onClick={async () => {
-              await helper("coordinator").set("isActive", true);
-              onMigrate(DASHBOARD_PATHS.earnings);
-            }}
+            onClick={() => ref.current?.next()}
           />
         </div>
+        <DialogBody wide>
+          <Consent onSaved={() => onMigrate(DASHBOARD_PATHS.earnings)} />
+        </DialogBody>
       </MultiPageView>
     </div>
   );

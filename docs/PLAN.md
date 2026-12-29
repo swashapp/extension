@@ -1,5 +1,34 @@
 # Active Project Plan
 
+## Active work: data-sharing consent, 2026-12-28
+
+- **Outcome:** Swash collects in a browser only after the member accepts the
+  partner's consent text there, and the member can withdraw at any time.
+- **Decision:** [ADR 0055](adr/0055-swash-on-means-consent.md).
+- **Deliverables:**
+  - [x] The consent text as the last onboarding step, with the approved wording.
+  - [x] The same text before Swash is turned on again, from Your data, the toolbar
+        popup, and the v3 upgrade.
+  - [x] Privacy settings card with the "Swash is on" or "Swash is off" switch
+        and a note about collecting, selling, and sharing.
+  - [x] The agreement line and both answers stay on screen while the consent text
+        scrolls, and a 1366 × 650 window shows all of it.
+  - [x] Open pages follow a change made in the popup or another tab, and show no state
+        before the setting is known.
+- **Current state:** implemented on `feat/data-sharing-consent`, in review. It needs no
+  user service change, so the owner closed the `users-services-v3` pull request.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1362 Vitest tests, all 236
+  Chromium UI tests, and the Chrome production build pass. Screenshots of the
+  onboarding step, Privacy settings, and the v3 upgrade were reviewed in light theme.
+- **Not verified:** this version in a loaded extension, Firefox, and dark theme.
+- **Delivery:** the owner asked on 2026-12-29 for separate commits for consent, Your
+  data, and the new-tab cursor; repository rules stay unchanged.
+- **Future direction:** none planned. The owner decided on 2026-12-29 that existing
+  members are not asked.
+- **Consequences:** members who had Swash on keep it on without the new text.
+- **Next steps:** review, merge, publish, and send the partner a screenshot before
+  2027-01-22. The owner discusses the Privacy settings card with the partner.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

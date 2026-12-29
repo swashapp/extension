@@ -8,7 +8,6 @@ export enum OnboardingFlows {
 
 export enum OnboardingPages {
   WELCOME,
-  PRIVACY_POLICY,
   CHECK_EMAIL,
   SET_PASSWORD,
   RECAPTCHA,

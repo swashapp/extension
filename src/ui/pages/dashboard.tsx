@@ -35,6 +35,8 @@ import {
   onBanReported,
 } from "@/ui/components/banned-notice/banned-notice";
 import { ConnectionNotice } from "@/ui/components/connection-notice/connection-notice";
+import { askForConsent } from "@/ui/components/consent/consent";
+import { askForSiteAccess } from "@/ui/components/grant-permission/grant-permission-alert";
 import { OffNotice } from "@/ui/components/off-notice/off-notice";
 import { Popup } from "@/ui/components/popup/popup";
 import { SectionTitle } from "@/ui/components/section-title/section-title";
@@ -52,6 +54,7 @@ import {
   BalanceProvider,
   useAccountBalance,
 } from "@/ui/hooks/use-account-balance";
+import { useActive } from "@/ui/hooks/use-active";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { BanKind, banKindOf, StoredBan } from "@/utils/ban.util";
 import {
@@ -90,7 +93,7 @@ function App(): ReactNode {
 
   const [account, setAccount] = useState<AccountInfoRes>(InitialAccountInfoRes);
   const [stage, setStage] = useState<AppStages>(AppStages.INITIAL);
-  const [active, setActiveState] = useState<boolean>();
+  const [active, setActiveState] = useActive(stage === AppStages.READY);
   const [profileLeft, setProfileLeft] = useState<number>();
   const [banned, setBanned] = useState<BanKind>();
   const [connection, setConnection] = useState<ConnectionProblem>();
@@ -175,13 +178,6 @@ function App(): ReactNode {
     if (stage === AppStages.READY) updateBalance();
   }, [stage, updateBalance]);
 
-  useEffect(() => {
-    if (stage !== AppStages.READY) return;
-    safeRun(async () => {
-      setActiveState((await helper("coordinator").get("isActive")) as boolean);
-    });
-  }, [safeRun, stage]);
-
   const refreshProfile = useCallback(async () => {
     await safeRun(async () => {
       setProfileLeft(countUnanswered(await helper("user").getAdditionalInfo()));
@@ -236,12 +232,19 @@ function App(): ReactNode {
 
   const setActive = useCallback(
     async (value: boolean) => {
+      // Turning Swash on always asks first; the answer sets it (ADR 0055).
+      if (value) {
+        const accepted = await askForConsent();
+        setActiveState(accepted);
+        if (accepted) await safeRun(() => askForSiteAccess());
+        return;
+      }
       await safeRun(async () => {
-        await helper("coordinator").set("isActive", value);
-        setActiveState(value);
+        await helper("coordinator").set("isActive", false);
+        setActiveState(false);
       });
     },
-    [safeRun],
+    [safeRun, setActiveState],
   );
 
   // A stable value, so pages that read the context re-render only when one

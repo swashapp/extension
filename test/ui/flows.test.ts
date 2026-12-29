@@ -192,11 +192,11 @@ describe("privacy controls", () => {
     const page = await pageFor("#data");
     try {
       const control = page.getByRole("checkbox", {
-        name: "Swash collects data",
+        name: /^Swash is (on|off)$/,
       });
       expect(await control.isChecked()).toBe(true);
       await control.uncheck();
-      await page.getByRole("heading", { name: "Swash is off" }).waitFor();
+      await page.getByText("Swash is off", { exact: true }).waitFor();
       expect(await control.isChecked()).toBe(false);
     } finally {
       await page.close();

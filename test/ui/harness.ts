@@ -38,7 +38,8 @@ afterEach(async () => {
 });
 
 // Helper calls named `helper.method`: `reject` makes them fail, `hold` keeps
-// them pending until the page calls `window.__uiRelease()`.
+// them pending until the page calls `window.__uiRelease()`; `helper.method:key`
+// holds only calls whose first param is `key`.
 // `respond` replaces the stub's answer for a `helper.method` with a JSON value;
 // a `helper.method:key` entry answers only calls whose first param is `key`.
 export type PageOptions = {
@@ -131,5 +132,18 @@ export function calls(page: Page, name: string): Promise<unknown[][]> {
         .filter((call) => call.name === name)
         .map((call) => call.params),
     name,
+  );
+}
+
+// Turns Swash on or off as another tab or the toolbar popup would.
+export function setActiveElsewhere(page: Page, active: boolean) {
+  return page.evaluate(
+    (value) =>
+      (
+        window as Window & {
+          __uiSetCoordinator?: (key: string, value: unknown) => void;
+        }
+      ).__uiSetCoordinator!("isActive", value),
+    active,
   );
 }

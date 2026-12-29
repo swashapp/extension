@@ -27,7 +27,13 @@ export const action = namespace("action");
 export const notifications = namespace("notifications");
 // The pages need every site, so the grant dialog closes on its own.
 export const permissions = namespace("permissions", {
-  getAll: async () => ({ origins: ["<all_urls>"] }),
+  // A test sets `__uiNoSiteAccess` for a browser that has not given it yet.
+  getAll: async () => ({
+    origins: (window as Window & { __uiNoSiteAccess?: boolean })
+      .__uiNoSiteAccess
+      ? []
+      : ["<all_urls>"],
+  }),
 });
 // In-page fixtures set `__uiInpage`: the modules `page.getModules` answers,
 // and `hold` to keep that answer until the page calls `__uiInpageRelease()`.
@@ -71,7 +77,21 @@ export const runtime = namespace("runtime", {
   sendMessage,
 });
 export const scripting = namespace("scripting");
-export const storage = namespace("storage");
+type StorageListener = (changes: object, area: string) => void;
+const storageListeners = new Set<StorageListener>();
+// The helper stub calls it when a coordinator value changes, as Chrome does.
+(
+  window as Window & { __uiStorageChange?: (changes: object) => void }
+).__uiStorageChange = (changes) =>
+  storageListeners.forEach((listener) => listener(changes, "local"));
+
+export const storage = namespace("storage", {
+  onChanged: {
+    addListener: (listener: StorageListener) => storageListeners.add(listener),
+    removeListener: (listener: StorageListener) =>
+      storageListeners.delete(listener),
+  },
+});
 export const tabs = namespace("tabs", {
   create: recorded("tabs.create", { id: 2 }),
   query: async () => [{ id: 1 }],

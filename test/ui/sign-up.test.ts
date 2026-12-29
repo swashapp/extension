@@ -15,10 +15,6 @@ function continueButton(page: Page) {
 // Walks the sign-up steps up to the human check.
 async function reachHumanCheck(page: Page) {
   await page.getByRole("button", { name: "Create an account" }).click();
-  await page
-    .getByText("I have read the Privacy Policy and Terms of Service")
-    .click();
-  await continueButton(page).click();
   await page.getByLabel("Email", { exact: true }).fill(EMAIL);
   await page.getByText("I can access this email address.").click();
   await page.getByText("I cannot change my email later.").click();

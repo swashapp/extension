@@ -1,23 +1,27 @@
-import { ReactNode, useCallback, useEffect } from "react";
+import { ReactNode } from "react";
 import { permissions } from "webextension-polyfill";
 
 import { Button } from "@/ui/components/button/button";
-import { closePopup } from "@/ui/components/popup/popup";
+import { closePopup, showPopup } from "@/ui/components/popup/popup";
 
 const permissionsToRequest = {
   origins: ["<all_urls>"],
 };
 
-export function GrantPermissionAlert(): ReactNode {
-  const loadActivePermissions = useCallback(async () => {
-    const { origins } = await permissions.getAll();
-    if (origins?.includes(permissionsToRequest.origins[0])) closePopup();
-  }, []);
+// Asks for access to all sites when the browser has not given it yet.
+// Collection needs it, so call this only when the member turns Swash on.
+export async function askForSiteAccess(): Promise<void> {
+  const { origins } = await permissions.getAll();
+  if (origins?.includes(permissionsToRequest.origins[0])) return;
+  showPopup({
+    closable: false,
+    closeOnBackDropClick: false,
+    size: "small",
+    content: <GrantPermissionAlert />,
+  });
+}
 
-  useEffect(() => {
-    loadActivePermissions().then();
-  }, [loadActivePermissions]);
-
+function GrantPermissionAlert(): ReactNode {
   return (
     <>
       <p className={"large"}>Permission</p>

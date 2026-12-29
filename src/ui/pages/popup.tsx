@@ -15,6 +15,7 @@ import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { ThemeProvider } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useActive } from "@/ui/hooks/use-active";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useCountUp } from "@/ui/hooks/use-count-up";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
@@ -64,24 +65,7 @@ function App() {
   const pick = !ban && offers.status === "ready" ? offers.pick : undefined;
 
   const [isReady, setIsReady] = useState<boolean>(false);
-  const [active, setActive] = useState<boolean>();
-
-  useEffect(() => {
-    if (!isReady) return;
-    helper("coordinator")
-      .get("isActive")
-      .then((value) => setActive(value as boolean));
-  }, [isReady]);
-
-  const { safeRun } = useErrorHandler();
-  const onActiveChange = useCallback(
-    (checked: boolean) =>
-      safeRun(async () => {
-        await helper("coordinator").set("isActive", checked);
-        setActive(checked);
-      }),
-    [safeRun],
-  );
+  const [active, setActive] = useActive(isReady);
 
   const showPageOnTab = useCallback(async (url: string) => {
     await browser.windows.getAll({
@@ -92,6 +76,21 @@ function App() {
       window.close();
     });
   }, []);
+
+  const { safeRun } = useErrorHandler();
+  const onActiveChange = useCallback(
+    (checked: boolean) =>
+      safeRun(async () => {
+        // The consent text does not fit here, so the dashboard asks (ADR 0055).
+        if (checked)
+          return showPageOnTab(
+            `${getExtensionURL(INTERNAL_PATHS.data)}?turn-on`,
+          );
+        await helper("coordinator").set("isActive", false);
+        setActive(false);
+      }),
+    [safeRun, setActive, showPageOnTab],
+  );
 
   useEffect(() => {
     let retryCount = 0;
@@ -261,17 +260,22 @@ function App() {
       <div className={styles.status}>
         <label htmlFor={"popup-active"} className={styles.statusText}>
           <span
-            className={clsx(styles.dot, { [styles.off]: active === false })}
+            className={clsx(styles.dot, { [styles.off]: !active })}
             aria-hidden={true}
           />
           <span className={styles.statusTitle}>
-            {active === false ? "Swash is off" : "Swash is on"}
+            {active === undefined
+              ? null
+              : active
+                ? "Swash is on"
+                : "Swash is off"}
           </span>
         </label>
         <Switch
           size={"small"}
           id={"popup-active"}
           checked={!!active}
+          disabled={active === undefined}
           onChange={(e) => onActiveChange(e.target.checked)}
         />
       </div>
