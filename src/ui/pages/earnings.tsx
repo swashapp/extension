@@ -46,6 +46,7 @@ import { openPhoneDialog } from "@/ui/components/phone-verification/open-phone-d
 import { closePopup } from "@/ui/components/popup/popup";
 import { Spinner } from "@/ui/components/progress/spinner";
 import { StepperProgress } from "@/ui/components/progress/stepper-progress";
+import { Skeleton } from "@/ui/components/skeleton/skeleton";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import {
   VERIFIED_USERS_ONLY_TITLE,
@@ -505,10 +506,14 @@ export function Earnings(): ReactNode {
 
   useEffect(() => {
     if (info) return;
-    safeRun(async () => {
-      const info = await helper("payment").getWithdrawInfo();
-      setInfo(info);
-    });
+    safeRun(
+      async () => {
+        const info = await helper("payment").getWithdrawInfo();
+        setInfo(info);
+      },
+      // The latest withdrawal needs it, so there is nothing to wait for.
+      { failure: () => setOngoingChecked(true) },
+    );
   }, [info, safeRun]);
 
   useEffect(() => {
@@ -944,6 +949,22 @@ export function Earnings(): ReactNode {
             </div>
           </section>
         ) : null}
+        {ongoingChecked ? null : (
+          // The latest withdrawal's shape: title, steps and link. It has no
+          // words, because an ad follows when there is no withdrawal.
+          <div className={"surface-card flex col gap16"}>
+            <div className={"card-head"}>
+              <Skeleton width={"55%"} height={"1.5rem"} />
+              <Skeleton width={"5rem"} height={"1.75rem"} />
+            </div>
+            <Skeleton
+              width={"100%"}
+              height={"3.5rem"}
+              borderRadius={"var(--radius-small)"}
+            />
+            <Skeleton width={"35%"} height={"1rem"} />
+          </div>
+        )}
         {/* The ad shows only without a latest withdrawal (ADR 0044). */}
         {ongoingChecked && !(ongoing && info?.withdrawStates) ? (
           <PageAd size={"rectangle"} />

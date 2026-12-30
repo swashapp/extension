@@ -83,6 +83,21 @@
 - **Future direction:** none planned.
 - **Next steps:** the owner tries it in a loaded build.
 
+## Active work: loading placeholders, 2026-12-29
+
+- **Outcome:** Wallet and the popup show the shape of what is loading.
+- **Decision:** [ADR 0056](adr/0056-placeholders-while-loading.md).
+- **Deliverables:**
+  - [x] Placeholders for the offer, the ad, and the latest withdrawal.
+- **Current state:** committed on `feat/data-sharing-consent`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1375 Vitest tests, and all 250
+  Chromium UI tests pass.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** every page with an ad shows the ad placeholder. The popup gets
+  shorter after loading when there is no offer or ad.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
 ## Active work: steady unit tests and one photo at a time, 2026-12-29
 
 - **Outcome:** the unit suite does not fail at random, and the new tab does not show a

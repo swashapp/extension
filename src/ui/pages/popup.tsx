@@ -9,6 +9,7 @@ import { Any } from "@/types/any.type";
 import { DisplayAds } from "@/ui/components/display-ads/display-ads";
 import { OfferPicture, Reward } from "@/ui/components/offers/offer-parts";
 import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
+import { Skeleton } from "@/ui/components/skeleton/skeleton";
 import { SwashLogo } from "@/ui/components/swash-logo/swash-logo";
 import { Switch } from "@/ui/components/switch/switch";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
@@ -238,6 +239,13 @@ function App() {
               aria-hidden={true}
             />
           </button>
+        ) : !ban && offers.status === "loading" ? (
+          // The offer line's size, so the tiles stay put when it loads.
+          <div className={clsx(styles.offer, styles.offerLoading)}>
+            <Skeleton width={"1.75rem"} height={"1.75rem"} />
+            <Skeleton width={"70%"} height={"0.8125rem"} />
+            <Skeleton width={"3.5rem"} height={"1.5rem"} />
+          </div>
         ) : null}
         <ul className={styles.places}>
           {PLACES.map((place) => (

@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 
 import { helper } from "@/helper";
 import { WEBSITE_URLs } from "@/paths";
-import { WaitingProgressBar } from "@/ui/components/progress/waiting-progress";
+import { Skeleton } from "@/ui/components/skeleton/skeleton";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 
 export function DisplayAds({
@@ -22,11 +22,15 @@ export function DisplayAds({
   const [visible, setVisible] = useState<boolean>(false);
 
   useEffect(() => {
-    safeRun(async () => {
-      const { uuid } = await helper("ads").getAdSlot(width, height);
-      // No zone of this size: show nothing instead of a lasting spinner.
-      setUuid(uuid ?? "");
-    });
+    // No zone of this size, or none answered: show nothing instead of a
+    // lasting placeholder.
+    safeRun(
+      async () => {
+        const { uuid } = await helper("ads").getAdSlot(width, height);
+        setUuid(uuid ?? "");
+      },
+      { failure: () => setUuid("") },
+    );
   }, [height, safeRun, width]);
 
   const iframeSrc = useMemo(() => {
@@ -40,18 +44,22 @@ export function DisplayAds({
   }, [height, width, uuid]);
 
   if (uuid === "") return null;
-  else if (!uuid) return <WaitingProgressBar showText={false} />;
+
+  const size = { width: divWidth ?? width, height: divHeight ?? height };
+  const skeleton = <Skeleton {...size} borderRadius={"var(--radius-small)"} />;
+  if (!uuid) return skeleton;
 
   return (
-    <div className={"flex center"}>
+    <div className={"flex center relative"}>
+      {/* Under the frame, which is empty until its page loads. */}
+      {visible ? null : <div className={"absolute"}>{skeleton}</div>}
       <iframe
         title={"Advertisement"}
         src={iframeSrc}
         scrolling={"no"}
         loading={"lazy"}
         style={{
-          width: divWidth ?? width,
-          height: divHeight ?? height,
+          ...size,
           border: "none",
           overflow: "hidden",
           visibility: visible ? "visible" : "hidden",

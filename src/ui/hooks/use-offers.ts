@@ -13,7 +13,7 @@ import {
 } from "@/utils/offer.util";
 
 export type Offers =
-  // Loading: render nothing for the offer part.
+  // Loading: Wallet and the popup show a placeholder (ADR 0056).
   | { status: "loading" }
   // Offers failed or none are left: each place shows its fallback.
   | { status: "none" }
