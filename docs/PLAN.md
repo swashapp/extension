@@ -83,6 +83,26 @@
 - **Future direction:** none planned.
 - **Next steps:** the owner tries it in a loaded build.
 
+## Active work: steady unit tests and one photo at a time, 2026-12-29
+
+- **Outcome:** the unit suite does not fail at random, and the new tab does not show a
+  photo twice.
+- **Deliverables:**
+  - [x] Each unit test has its own database names. A core left over from an earlier
+        test could create an empty database in the current one, and JsStore then
+        crashed.
+  - [x] A photo that is being removed is not loaded again. This also failed a unit
+        test at random.
+- **Current state:** committed on `feat/data-sharing-consent`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, and all 1375 Vitest tests pass. Under
+  heavy load, the database crash came in 2 of 4 runs before the change and in none of
+  4 after it.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** none for stored or sent data.
+- **Future direction:** JsStore never answers a query that throws, so the queries after
+  it wait until the worker restarts. Check whether a newer version fixes this.
+- **Next steps:** review and merge with the rest of the branch.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

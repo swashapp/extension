@@ -317,6 +317,32 @@ describe("new-tab images", () => {
     expect(shown).toEqual([...new Set(shown)]);
   });
 
+  it("does not show an image again when a load that began earlier returns it", async () => {
+    const app = await withReader();
+    unsplash(["photo-1", "photo-2"]);
+    await app.image.fetchAndStoreImages();
+    unsplash([]);
+    // Holds the background load that the first image starts.
+    const { connection } = app.image as any;
+    const select = connection.select.bind(connection);
+    let release = () => {};
+    let loaded = false;
+    await app.image.getImageForDisplay();
+    vi.spyOn(connection, "select").mockImplementationOnce(async (query) => {
+      const images = await select(query);
+      loaded = true;
+      await new Promise<void>((resolve) => (release = resolve));
+      return images;
+    });
+    await vi.waitFor(() => expect(loaded).toBe(true));
+    const second = await app.image.getImageForDisplay();
+    release();
+    await settle(1);
+    const third = await app.image.getImageForDisplay();
+    expect(second).toBeDefined();
+    expect(third?.url).not.toBe(second!.url);
+  });
+
   it("shows nothing, without failing, when Unsplash is down", async () => {
     const app = await withReader();
     route("/photos/random", () => new Response(null, { status: 503 }));

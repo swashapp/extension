@@ -24,6 +24,8 @@ async function fetchImageBlob(url: string): Promise<Blob> {
 export class ImageManager extends BaseDatabase {
   private static instance: ImageManager;
   private inMemoryImages: ImageRecord[] = [];
+  // Shown images still being removed; a load that began earlier returns them.
+  private readonly removing = new Set<string>();
 
   private constructor(private configs: ConfigurationManager) {
     super({
@@ -46,6 +48,7 @@ export class ImageManager extends BaseDatabase {
   }
 
   private async removeImage(url: string): Promise<void> {
+    this.removing.add(url);
     try {
       await this.connection.remove({
         from: "images",
@@ -54,6 +57,8 @@ export class ImageManager extends BaseDatabase {
       this.logger.info(`Image removed: ${url}`);
     } catch (error) {
       this.logger.error("Error removing image", error);
+    } finally {
+      this.removing.delete(url);
     }
   }
 
@@ -64,10 +69,11 @@ export class ImageManager extends BaseDatabase {
   }
 
   private async loadToMemory(limit: number): Promise<void> {
-    this.inMemoryImages = await this.connection.select<ImageRecord>({
+    const images = await this.connection.select<ImageRecord>({
       from: "images",
       limit,
     });
+    this.inMemoryImages = images.filter(({ url }) => !this.removing.has(url));
   }
 
   public static async getInstance(
