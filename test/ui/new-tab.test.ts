@@ -1,4 +1,4 @@
-import { Page } from "playwright";
+import { Locator, Page } from "playwright";
 import { describe, expect, it } from "vitest";
 
 import { calls, PageOptions, pageFor, setActiveElsewhere } from "./harness";
@@ -143,6 +143,74 @@ describe("new tab page", () => {
         [0, 1],
         [1, 3],
       ]);
+    });
+  });
+
+  describe("shortcut icons", () => {
+    const svg = (body: string) =>
+      `data:image/svg+xml,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">${body}</svg>`,
+      )}`;
+    const square = svg('<rect width="64" height="64" fill="#ef233c"/>');
+    // The icon's layout width in its 56 px tile, once its edges are checked;
+    // it is hidden before that.
+    async function width(icon: Locator) {
+      await icon.waitFor();
+      return icon.evaluate((img) => (img as HTMLElement).offsetWidth);
+    }
+
+    it("fills the tile only with icons that have a coloured background", async () => {
+      const icons = {
+        Square: square,
+        Rounded: svg('<rect width="64" height="64" rx="12" fill="#0b2a63"/>'),
+        Round: svg('<circle cx="32" cy="32" r="32" fill="#1f7ae0"/>'),
+        Clear: svg('<path d="M32 4 60 60H4z" fill="#e58a00"/>'),
+        White: svg('<rect width="64" height="64" fill="#fff"/>'),
+      };
+      const page = await pageFor("#new-tab", {
+        respond: {
+          "preferences.get:new_tab": {
+            background: "#123456",
+            datetime: {},
+            sites: Object.entries(icons).map(([title, logo]) => ({
+              title,
+              url: `https://${title.toLowerCase()}.example.test/`,
+              logo,
+            })),
+          },
+        },
+      });
+      const widths: Record<string, number> = {};
+      for (const title of Object.keys(icons)) {
+        widths[title] = await width(
+          page.getByRole("link", { name: title, exact: true }).locator("img"),
+        );
+      }
+      expect(widths).toEqual({
+        Square: 56,
+        Rounded: 56,
+        Round: 40,
+        Clear: 40,
+        White: 40,
+      });
+    });
+
+    it("previews the filled tile while a shortcut is added", async () => {
+      const page = await pageFor("#new-tab");
+      await page.getByRole("link", { name: "Synthetic site" }).waitFor();
+      // Saved icons are used before the favicon service, which is blocked.
+      await page.evaluate((data) => {
+        const src =
+          "https://www.google.com/s2/favicons?sz=128&domain_url=https://two.example.test";
+        localStorage.setItem(
+          "newTabIcons",
+          JSON.stringify({ [src]: { data, at: Date.now() } }),
+        );
+      }, square);
+      await page.getByRole("button", { name: "Add", exact: true }).click();
+      const dialog = page.getByRole("dialog", { name: "Add a shortcut" });
+      await dialog.getByLabel("Address").fill("two.example.test");
+      expect(await width(dialog.locator("img"))).toBe(56);
     });
   });
 

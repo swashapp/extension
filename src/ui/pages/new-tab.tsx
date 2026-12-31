@@ -32,6 +32,7 @@ import {
   SCENE_BACKGROUNDS,
 } from "@/ui/components/new-tab/customization";
 import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
+import { SiteIcon } from "@/ui/components/new-tab/site-icon";
 import { closePopup, Popup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
@@ -67,79 +68,6 @@ const MAX_RETRIES = 5;
 // size than the stored 64 px link (ADR 0012).
 function sharpIcon(logo: string): string {
   return logo.replace(/([?&]sz=)64\b/, "$1128");
-}
-
-// Remote site icons are kept in this page's local storage for a week, so a
-// refresh shows them at once instead of asking the favicon service again.
-const ICONS = "newTabIcons";
-const ICON_TTL = 7 * 24 * 60 * 60 * 1000;
-type IconCache = Record<string, { data: string; at: number }>;
-
-function readIcons(): IconCache {
-  try {
-    return JSON.parse(localStorage.getItem(ICONS) || "{}") as IconCache;
-  } catch {
-    return {};
-  }
-}
-
-function cachedIcon(src: string): string | undefined {
-  if (!/^https?:/.test(src)) return src;
-  const hit = readIcons()[src];
-  return hit && Date.now() - hit.at < ICON_TTL ? hit.data : undefined;
-}
-
-function saveIcon(src: string, data: string) {
-  try {
-    const now = Date.now();
-    const icons = Object.fromEntries(
-      Object.entries(readIcons()).filter(([, hit]) => now - hit.at < ICON_TTL),
-    );
-    icons[src] = { data, at: now };
-    localStorage.setItem(ICONS, JSON.stringify(icons));
-  } catch {
-    // Storage is full or blocked; the icon then loads on each visit.
-  }
-}
-
-function SiteIcon({ src }: { src: string }): ReactNode {
-  const [shown, setShown] = useState<string | undefined>(() => cachedIcon(src));
-
-  useEffect(() => {
-    const hit = cachedIcon(src);
-    if (hit) {
-      setShown(hit);
-      return;
-    }
-    let live = true;
-    fetch(src)
-      .then((response) =>
-        response.ok ? response.blob() : Promise.reject(response.status),
-      )
-      .then(
-        (blob) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          }),
-      )
-      .then((data) => {
-        saveIcon(src, data);
-        if (live) setShown(data);
-      })
-      .catch(() => {
-        // Fall back to a plain image request.
-        if (live) setShown(src);
-      });
-    return () => {
-      live = false;
-    };
-  }, [src]);
-
-  // Not draggable itself, so a drag takes the whole shortcut.
-  return shown ? <img src={shown} alt={""} draggable={false} /> : null;
 }
 
 // A small JPEG copy of the last photo shown, for the Photo tile in

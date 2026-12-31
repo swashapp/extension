@@ -15,7 +15,7 @@
         scrolls, and a 1366 × 650 window shows all of it.
   - [x] Open pages follow a change made in the popup or another tab, and show no state
         before the setting is known.
-- **Current state:** implemented on `feat/data-sharing-consent`, in review. It needs no
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review. It needs no
   user service change, so the owner closed the `users-services-v3` pull request.
 - **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1362 Vitest tests, all 236
   Chromium UI tests, and the Chrome production build pass. Screenshots of the
@@ -38,7 +38,7 @@
   - [x] "Sent with it" lists everything sent about the member and the device: browser,
         anonymous ID, session ID, and version were missing, and the device showed as
         JSON. Its pills list the member first, then the device, then the identifiers.
-- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
 - **Verified:** ESLint, Prettier, `tsc --noEmit`, and all Vitest and Chromium UI tests
   pass.
 - **Not verified:** this version in a loaded extension, Firefox, and dark theme.
@@ -55,7 +55,7 @@
         empty one. Chromium keeps the cursor in the address bar when it moves the empty
         tab instead.
   - [x] Background, private, and Firefox container tabs still move to the page.
-- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
 - **Verified:** all 1372 Vitest and 237 Chromium UI tests pass. A throwaway extension in Chromium 156 compared six ways to open the
   page. Only a fresh tab got the cursor. The tab keeps its place, group, and window, and
   the empty tab does not show under recently closed tabs.
@@ -75,11 +75,31 @@
         who do not use a mouse.
   - [x] `moveNewTabSite` saves the move in the background and keeps a change made in
         another tab at the same time.
-- **Current state:** implemented on `feat/data-sharing-consent`, in review.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
 - **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1374 Vitest tests, and all 242
   Chromium UI tests pass. The UI tests drag with a real mouse.
 - **Not verified:** a loaded extension, Firefox, and touch screens.
 - **Consequences:** a shortcut can still be dragged to the bookmarks bar as a link.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
+## Active work: new-tab icons that fill their tile, 2026-12-31
+
+- **Outcome:** a site icon with its own coloured background no longer shows as a sharp
+  square inside a white tile.
+- **Decision:** the owner chose "fill the tile" from a mockup. It follows
+  [ADR 0012](adr/0012-popup-toasts-and-new-tab-controls.md).
+- **Deliverables:**
+  - [x] A square icon with a coloured background covers the whole tile. Round,
+        transparent, and white icons keep the white margin.
+  - [x] The preview in "Add a shortcut" follows the same rule, through a shared
+        `SiteIcon`.
+- **Current state:** implemented on `feat/consent-and-new-tab`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1375 Vitest tests, all 252 Chromium
+  UI tests, and the Chrome production build pass.
+- **Not verified:** real site icons in a loaded extension, and Firefox.
+- **Consequences:** a filled icon is drawn at 56 px instead of 40 px, so a site with
+  only a tiny icon can look softer. The preview now also saves the icon for a week.
 - **Future direction:** none planned.
 - **Next steps:** the owner tries it in a loaded build.
 
@@ -89,7 +109,7 @@
 - **Decision:** [ADR 0056](adr/0056-placeholders-while-loading.md).
 - **Deliverables:**
   - [x] Placeholders for the offer, the ad, and the latest withdrawal.
-- **Current state:** committed on `feat/data-sharing-consent`.
+- **Current state:** committed on `feat/consent-and-new-tab`.
 - **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1375 Vitest tests, and all 250
   Chromium UI tests pass.
 - **Not verified:** a loaded extension, and Firefox.
@@ -108,7 +128,7 @@
         crashed.
   - [x] A photo that is being removed is not loaded again. This also failed a unit
         test at random.
-- **Current state:** committed on `feat/data-sharing-consent`.
+- **Current state:** committed on `feat/consent-and-new-tab`.
 - **Verified:** ESLint, Prettier, `tsc --noEmit`, and all 1375 Vitest tests pass. Under
   heavy load, the database crash came in 2 of 4 runs before the change and in none of
   4 after it.
