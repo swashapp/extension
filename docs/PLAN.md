@@ -1,5 +1,21 @@
 # Active Project Plan
 
+## Active work: new-tab greetings, 2027-01-01
+
+- **Outcome:** the new-tab greeting fits the time more closely and changes each day.
+- **Decision:** the owner approved the list on 2027-01-01 and kept "Good night".
+- **Deliverables:**
+  - [x] Eight time slots instead of four, on the local clock, with three messages each.
+  - [x] The message is a different one the next day, and the same in every tab of a slot.
+- **Current state:** committed on `feat/consent-and-new-tab`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1383 Vitest tests, all 252 Chromium
+  UI tests, and the Chrome production build pass.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** the plain greetings show about one day in three. The scene keeps its
+  own timing.
+- **Future direction:** none planned.
+- **Next steps:** the owner reviews the change and tries it in a loaded build.
+
 ## Active work: data-sharing consent, 2026-12-28
 
 - **Outcome:** Swash collects in a browser only after the member accepts the

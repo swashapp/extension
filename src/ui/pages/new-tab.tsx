@@ -42,7 +42,7 @@ import { useActive } from "@/ui/hooks/use-active";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
-import { moveId, moveSite } from "@/utils/new-tab.util";
+import { greetingAt, moveId, moveSite } from "@/utils/new-tab.util";
 import { formatFigure } from "@/utils/string.util";
 import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
@@ -105,22 +105,6 @@ function savePhotoThumb(source: string, done: (thumb: string) => void) {
   img.src = source;
 }
 
-// The illustrated scene follows the time of day (ADR 0011).
-type Period = "morning" | "afternoon" | "evening" | "night";
-
-function periodOf(date: Date): Period {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 17) return "afternoon";
-  if (hour >= 17 && hour < 21) return "evening";
-  return "night";
-}
-
-function greeting(date: Date): string {
-  const period = periodOf(date);
-  return period === "night" ? "Good night" : `Good ${period}`;
-}
-
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
   // Start with the default (24-hour, no seconds) so the clock does not
@@ -154,7 +138,7 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
 
   return (
     <div className={styles.clock}>
-      <p className={styles.greeting}>{greeting(now)}</p>
+      <p className={styles.greeting}>{greetingAt(now)}</p>
       {/* Hidden until the setting loads, so the time never changes shape. */}
       <p className={clsx(styles.time, { [styles.waiting]: !datetime })}>
         {now.toLocaleTimeString([], timeFormat)}

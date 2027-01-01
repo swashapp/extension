@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { getAge, isTimeAfter } from "@/utils/date.util";
+import { greetingAt } from "@/utils/new-tab.util";
 import {
   formatFigure,
   formatSentences,
@@ -159,4 +160,28 @@ describe("dates", () => {
     expect(isTimeAfter(new Date("2030-06-02T00:00:00Z"))).toBe(false);
     expect(getAge(2000)).toBe(30);
   });
+});
+
+describe("new tab greeting", () => {
+  // Every message a time of day can show, over three days in a row.
+  const messagesAt = (hour: number, minute: number) =>
+    [1, 2, 3].map((day) => greetingAt(new Date(2027, 0, day, hour, minute)));
+
+  it.each([
+    [0, 4, "Hello, night owl", "Still up?", "It's getting late"],
+    [5, 7, "Good morning", "You're up early", "A fresh start"],
+    [8, 10, "Good morning", "Ready for the day?", "Have a great morning"],
+    [11, 11, "Good morning", "Almost noon", "Morning's nearly done"],
+    [12, 13, "Good afternoon", "Time for lunch?", "Halfway through the day"],
+    [14, 16, "Good afternoon", "Keep it going", "Hope your day is going well"],
+    [17, 20, "Good evening", "Time to unwind?", "Hope you had a good day"],
+    [21, 23, "Good night", "Winding down?", "Have a quiet night"],
+  ])(
+    "rotates its own messages from %i:00 to %i:59",
+    (from, to, ...messages) => {
+      const first = messagesAt(from, 0);
+      expect([...first].sort()).toEqual([...messages].sort());
+      expect(messagesAt(to, 59)).toEqual(first);
+    },
+  );
 });
