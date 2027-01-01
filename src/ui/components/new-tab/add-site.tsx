@@ -3,6 +3,7 @@ import { FormEvent, ReactNode, useEffect, useState } from "react";
 import { Button } from "@/ui/components/button/button";
 import { DialogBody, DialogFooter } from "@/ui/components/dialog/dialog";
 import { Input } from "@/ui/components/input/input";
+import { SiteIcon } from "@/ui/components/new-tab/site-icon";
 import { isValidURL } from "@/utils/validator.util";
 import PlusIcon from "~/images/icons/plus.svg?react";
 
@@ -70,10 +71,9 @@ export function AddSite({
           <div className={styles.preview} aria-hidden={true}>
             <span className={styles.tile}>
               {origin && failed !== origin ? (
-                <img
+                <SiteIcon
                   key={origin}
                   src={`https://www.google.com/s2/favicons?sz=128&domain_url=${origin}`}
-                  alt={""}
                   onError={() => setFailed(origin)}
                 />
               ) : origin ? (

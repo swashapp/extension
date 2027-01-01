@@ -20,12 +20,10 @@ import {
   SupportingArt,
   SupportingScene,
 } from "@/ui/components/art/supporting-art";
-import { GrantPermissionAlert } from "@/ui/components/grant-permission/grant-permission-alert";
 import { MultiPageView } from "@/ui/components/multi-page-view/multi-page-view";
 import { OnboardingAboutYou } from "@/ui/components/onboarding/onboarding-about-you";
 import { OnboardingCheckEmail } from "@/ui/components/onboarding/onboarding-check-email";
 import { OnboardingCompleted } from "@/ui/components/onboarding/onboarding-completed";
-import { OnboardingPrivacyPolicy } from "@/ui/components/onboarding/onboarding-privacy-policy";
 import { OnboardingRecaptcha } from "@/ui/components/onboarding/onboarding-recaptcha";
 import { OnboardingReferralCode } from "@/ui/components/onboarding/onboarding-referral-code";
 import { OnboardingResetPasswordEmail } from "@/ui/components/onboarding/onboarding-reset-password-email";
@@ -37,7 +35,6 @@ import { OnboardingSetupAccountNotice } from "@/ui/components/onboarding/onboard
 import { OnboardingVerifyCode } from "@/ui/components/onboarding/onboarding-verify-code";
 import { OnboardingWaitForDone } from "@/ui/components/onboarding/onboarding-wait-for-done";
 import { OnboardingWelcome } from "@/ui/components/onboarding/onboarding-welcome";
-import { showPopup } from "@/ui/components/popup/popup";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { DarkModeToggle } from "@/ui/components/toggle/dark-mode-toggle";
 import { OnboardingContext } from "@/ui/context/onboarding.context";
@@ -45,7 +42,6 @@ import { OnboardingContext } from "@/ui/context/onboarding.context";
 import styles from "./onboarding.module.css";
 
 const RegisterBaseFlow = [
-  OnboardingPages.PRIVACY_POLICY,
   OnboardingPages.CHECK_EMAIL,
   OnboardingPages.SET_PASSWORD,
   OnboardingPages.RECAPTCHA,
@@ -70,10 +66,6 @@ const PANEL: Record<
   { scene: SupportingScene; step?: number }
 > = {
   [OnboardingPages.WELCOME]: { scene: "human" },
-  [OnboardingPages.PRIVACY_POLICY]: {
-    scene: "browser",
-    step: 0,
-  },
   [OnboardingPages.CHECK_EMAIL]: { scene: "message", step: 0 },
   [OnboardingPages.SET_PASSWORD]: { scene: "human", step: 0 },
   [OnboardingPages.RECAPTCHA]: { scene: "browser", step: 1 },
@@ -171,23 +163,12 @@ export function Onboarding(): ReactNode {
     updateEmail().then();
   }, [email]);
 
-  useEffect(() => {
-    showPopup({
-      closable: false,
-      closeOnBackDropClick: false,
-      size: "small",
-      content: <GrantPermissionAlert />,
-    });
-  }, []);
-
   // A render function, not a component: a component type made in a callback
   // changes with its dependencies and remounts the step, which re-runs it.
   const renderStep = (page: OnboardingPages): ReactNode => {
     switch (page) {
       case OnboardingPages.WELCOME:
         return <OnboardingWelcome />;
-      case OnboardingPages.PRIVACY_POLICY:
-        return <OnboardingPrivacyPolicy />;
       case OnboardingPages.CHECK_EMAIL:
         return <OnboardingCheckEmail />;
       case OnboardingPages.SET_PASSWORD:

@@ -210,7 +210,7 @@ describe("switch", () => {
   it("toggles with the keyboard", async () => {
     const page = await pageFor("#data");
     const control = page.getByRole("checkbox", {
-      name: "Swash collects data",
+      name: /^Swash is (on|off)$/,
     });
     await control.focus();
     await page.keyboard.press("Space");

@@ -1,4 +1,4 @@
-/* A waiting item: readable fields or styled code (ADR 0017). */
+/* A waiting item: labelled details or styled raw data (ADR 0017). */
 .view {
   display: flex;
   flex-direction: column;
@@ -135,7 +135,7 @@
   color: var(--color-muted);
 }
 
-/* Code: the exact item, in brand colours on a dark panel in both themes. */
+/* Raw: the exact item, in brand colours on a dark panel in both themes. */
 .code {
   margin: 0;
   padding: 0.875rem 1rem;

@@ -32,6 +32,10 @@
   overflow: hidden;
 }
 
+.tile:has([data-solid]) {
+  padding: 0;
+}
+
 .tile img {
   width: 100%;
   height: 100%;

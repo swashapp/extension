@@ -3,6 +3,7 @@ import {
   ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -193,7 +194,8 @@ export function History(): ReactNode {
   const latest = useRef(`${service}:${category}`);
   latest.current = `${service}:${category}`;
 
-  useEffect(() => {
+  // Before the browser paints, so the old rows never show under the new report.
+  useLayoutEffect(() => {
     setData([]);
     setTotal(-1);
   }, [service, category]);

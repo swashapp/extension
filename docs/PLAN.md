@@ -1,5 +1,159 @@
 # Active Project Plan
 
+## Active work: new-tab greetings, 2027-01-01
+
+- **Outcome:** the new-tab greeting fits the time more closely and changes each day.
+- **Decision:** the owner approved the list on 2027-01-01 and kept "Good night".
+- **Deliverables:**
+  - [x] Eight time slots instead of four, on the local clock, with three messages each.
+  - [x] The message is a different one the next day, and the same in every tab of a slot.
+- **Current state:** committed on `feat/consent-and-new-tab`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1383 Vitest tests, all 252 Chromium
+  UI tests, and the Chrome production build pass.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** the plain greetings show about one day in three. The scene keeps its
+  own timing.
+- **Future direction:** none planned.
+- **Next steps:** the owner reviews the change and tries it in a loaded build.
+
+## Active work: data-sharing consent, 2026-12-28
+
+- **Outcome:** Swash collects in a browser only after the member accepts the
+  partner's consent text there, and the member can withdraw at any time.
+- **Decision:** [ADR 0055](adr/0055-swash-on-means-consent.md).
+- **Deliverables:**
+  - [x] The consent text as the last onboarding step, with the approved wording.
+  - [x] The same text before Swash is turned on again, from Your data, the toolbar
+        popup, and the v3 upgrade.
+  - [x] Privacy settings card with the "Swash is on" or "Swash is off" switch
+        and a note about collecting, selling, and sharing.
+  - [x] The agreement line and both answers stay on screen while the consent text
+        scrolls, and a 1366 × 650 window shows all of it.
+  - [x] Open pages follow a change made in the popup or another tab, and show no state
+        before the setting is known.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review. It needs no
+  user service change, so the owner closed the `users-services-v3` pull request.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1362 Vitest tests, all 236
+  Chromium UI tests, and the Chrome production build pass. Screenshots of the
+  onboarding step, Privacy settings, and the v3 upgrade were reviewed in light theme.
+- **Not verified:** this version in a loaded extension, Firefox, and dark theme.
+- **Delivery:** the owner asked on 2026-12-29 for separate commits for consent, Your
+  data, and the new-tab cursor; repository rules stay unchanged.
+- **Future direction:** none planned. The owner decided on 2026-12-29 that existing
+  members are not asked.
+- **Consequences:** members who had Swash on keep it on without the new text.
+- **Next steps:** review, merge, publish, and send the partner a screenshot before
+  2027-01-22. The owner discusses the Privacy settings card with the partner.
+
+## Active work: waiting items on Your data, 2026-12-29
+
+- **Outcome:** a member can read everything Swash sends with a waiting item.
+- **Deliverables:**
+  - [x] A waiting item opens on "Details", with the exact data under "Raw" (before:
+        "Readable" and "Code").
+  - [x] "Sent with it" lists everything sent about the member and the device: browser,
+        anonymous ID, session ID, and version were missing, and the device showed as
+        JSON. Its pills list the member first, then the device, then the identifiers.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, and all Vitest and Chromium UI tests
+  pass.
+- **Not verified:** this version in a loaded extension, Firefox, and dark theme.
+- **Consequences:** none for stored or sent data; only the page changes.
+- **Future direction:** none planned.
+- **Next steps:** review and merge with the consent change.
+
+## Active work: cursor in the new-tab search field, 2026-12-29
+
+- **Outcome:** a new tab opens with the cursor in the Swash search field, not in the
+  address bar.
+- **Deliverables:**
+  - [x] The background opens the page in a fresh tab in the same place and closes the
+        empty one. Chromium keeps the cursor in the address bar when it moves the empty
+        tab instead.
+  - [x] Background, private, and Firefox container tabs still move to the page.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
+- **Verified:** all 1372 Vitest and 237 Chromium UI tests pass. A throwaway extension in Chromium 156 compared six ways to open the
+  page. Only a fresh tab got the cursor. The tab keeps its place, group, and window, and
+  the empty tab does not show under recently closed tabs.
+- **Not verified:** Swash itself in a loaded extension, Firefox, and Edge.
+- **Consequences:** text typed in the address bar before the page opens is lost. A press
+  on the address bar or its shortcut is needed to type an address.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
+## Active work: move new-tab shortcuts, 2026-12-29
+
+- **Outcome:** a member can put the new-tab shortcuts in their own order.
+- **Deliverables:**
+  - [x] Drag a shortcut to another place. The others make room before the drop, and a
+        drop outside the shortcuts changes nothing.
+  - [x] Shift with the left or right arrow key moves the focused shortcut, for members
+        who do not use a mouse.
+  - [x] `moveNewTabSite` saves the move in the background and keeps a change made in
+        another tab at the same time.
+- **Current state:** implemented on `feat/consent-and-new-tab`, in review.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1374 Vitest tests, and all 242
+  Chromium UI tests pass. The UI tests drag with a real mouse.
+- **Not verified:** a loaded extension, Firefox, and touch screens.
+- **Consequences:** a shortcut can still be dragged to the bookmarks bar as a link.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
+## Active work: new-tab icons that fill their tile, 2026-12-31
+
+- **Outcome:** a site icon with its own coloured background no longer shows as a sharp
+  square inside a white tile.
+- **Decision:** the owner chose "fill the tile" from a mockup. It follows
+  [ADR 0012](adr/0012-popup-toasts-and-new-tab-controls.md).
+- **Deliverables:**
+  - [x] A square icon with a coloured background covers the whole tile. Round,
+        transparent, and white icons keep the white margin.
+  - [x] The preview in "Add a shortcut" follows the same rule, through a shared
+        `SiteIcon`.
+- **Current state:** implemented on `feat/consent-and-new-tab`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1375 Vitest tests, all 252 Chromium
+  UI tests, and the Chrome production build pass.
+- **Not verified:** real site icons in a loaded extension, and Firefox.
+- **Consequences:** a filled icon is drawn at 56 px instead of 40 px, so a site with
+  only a tiny icon can look softer. The preview now also saves the icon for a week.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
+## Active work: loading placeholders, 2026-12-29
+
+- **Outcome:** Wallet and the popup show the shape of what is loading.
+- **Decision:** [ADR 0056](adr/0056-placeholders-while-loading.md).
+- **Deliverables:**
+  - [x] Placeholders for the offer, the ad, and the latest withdrawal.
+- **Current state:** committed on `feat/consent-and-new-tab`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, all 1375 Vitest tests, and all 250
+  Chromium UI tests pass.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** every page with an ad shows the ad placeholder. The popup gets
+  shorter after loading when there is no offer or ad.
+- **Future direction:** none planned.
+- **Next steps:** the owner tries it in a loaded build.
+
+## Active work: steady unit tests and one photo at a time, 2026-12-29
+
+- **Outcome:** the unit suite does not fail at random, and the new tab does not show a
+  photo twice.
+- **Deliverables:**
+  - [x] Each unit test has its own database names. A core left over from an earlier
+        test could create an empty database in the current one, and JsStore then
+        crashed.
+  - [x] A photo that is being removed is not loaded again. This also failed a unit
+        test at random.
+- **Current state:** committed on `feat/consent-and-new-tab`.
+- **Verified:** ESLint, Prettier, `tsc --noEmit`, and all 1375 Vitest tests pass. Under
+  heavy load, the database crash came in 2 of 4 runs before the change and in none of
+  4 after it.
+- **Not verified:** a loaded extension, and Firefox.
+- **Consequences:** none for stored or sent data.
+- **Future direction:** JsStore never answers a query that throws, so the queries after
+  it wait until the worker restarts. Check whether a newer version fixes this.
+- **Next steps:** review and merge with the rest of the branch.
+
 ## Active work: remove MUI, 2026-12-22
 
 - **Outcome:** the UI works and looks the same without MUI and Emotion, and each

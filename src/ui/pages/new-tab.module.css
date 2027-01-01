@@ -352,7 +352,8 @@
 }
 
 /* App icons (ADR 0012): a white rounded square the site icon fills, with
-   an 8 px margin so round icons are not cut by the corners. */
+   an 8 px margin so round icons are not cut by the corners. An icon with its
+   own coloured background covers the whole square. */
 .fav {
   display: grid;
   place-items: center;
@@ -365,6 +366,10 @@
   box-shadow: 0 6px 16px var(--color-ink-a15);
   overflow: hidden;
   transition: box-shadow var(--hover) var(--ease-standard);
+}
+
+.fav:has([data-solid]) {
+  padding: 0;
 }
 
 .fav img {
@@ -439,6 +444,16 @@
 .app:hover .remove,
 .remove:focus-visible {
   opacity: 1;
+}
+
+/* A dragged shortcut leaves a dimmed copy where it would land. */
+.dragged {
+  opacity: 0.4;
+}
+
+.appLink:active + .remove,
+.dock:has(.dragged) .remove {
+  opacity: 0;
 }
 
 /* ---------- Ads and photo credit ---------- */

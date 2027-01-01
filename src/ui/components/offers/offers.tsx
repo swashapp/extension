@@ -6,6 +6,7 @@ import { ReactNode, useState } from "react";
 import { DASHBOARD_PATHS, EARN_WEBSITE } from "@/paths";
 import { SupportingArt } from "@/ui/components/art/supporting-art";
 import { Link } from "@/ui/components/link/link";
+import { Skeleton } from "@/ui/components/skeleton/skeleton";
 import { useOffers } from "@/ui/hooks/use-offers";
 import { Offer, offerCategory } from "@/utils/offer.util";
 import { formatFigure } from "@/utils/string.util";
@@ -24,7 +25,24 @@ function figure(value: number): string {
 export function WalletOffers(): ReactNode {
   const offers = useOffers();
 
-  if (offers.status === "loading") return null;
+  if (offers.status === "loading")
+    // The offer card's shape: a title over one offer row.
+    return (
+      <div className={"surface-card flex col gap16"}>
+        <Skeleton width={"60%"} height={"1.5rem"} />
+        <div className={clsx(styles.row, styles.rowLoading)}>
+          <Skeleton
+            className={styles.rowPicture}
+            borderRadius={"var(--radius-small)"}
+          />
+          <span className={"flex col gap8"}>
+            <Skeleton width={"40%"} height={"0.875rem"} />
+            <Skeleton width={"80%"} height={"1rem"} />
+            <Skeleton width={"4rem"} height={"1.75rem"} />
+          </span>
+        </div>
+      </div>
+    );
   if (offers.status === "none")
     return (
       <Link url={EARN_WEBSITE} external newTab className={styles.banner}>

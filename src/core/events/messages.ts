@@ -50,6 +50,7 @@ const EXTENSION_ALLOWLIST: Allowlist = {
     "addNewTabSite",
     "get",
     "getFavoriteCharities",
+    "moveNewTabSite",
     "pauseAd",
     "removeAdsFilter",
     "removeCharityToFavorite",

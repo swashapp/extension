@@ -6,7 +6,8 @@
   colour, for the Swash Earn banner only;
   [0015](0015-popup-hero-tiles.md), the offer line between the tile rows
   only
-- **Superseded by:** None
+- **Superseded by:** [0056](0056-placeholders-while-loading.md), the empty offer
+  part while loading only
 
 ## Context
 

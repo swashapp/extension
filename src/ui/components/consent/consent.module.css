@@ -1,0 +1,103 @@
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* A link the reader tabs to stops above the pinned answer. */
+.consent a {
+  scroll-margin-bottom: 14rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.heading {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.points li {
+  list-style: disc;
+}
+
+/* What the reader agrees to and the two answers stay at the bottom of the
+   dialog or page while the text above scrolls. */
+.answer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: -1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-canvas);
+}
+
+/* In a dialog it reaches over the padding, so no text shows below it. */
+:global(.dialog-paper) .answer {
+  bottom: -2rem;
+  margin-bottom: -2rem;
+  padding-bottom: 2rem;
+  background: var(--color-surface);
+}
+
+/* Both answers get the same size, so neither is easier to choose. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.actions :global(.full-width-button),
+.actions :global(.full-width-button > a) {
+  max-width: none;
+}
+
+/* Short windows, such as a laptop's: smaller text and gaps, so all of it fits. */
+@media only screen and (max-height: 54rem) {
+  .consent {
+    gap: 0.75rem;
+  }
+
+  .consent p,
+  .consent .heading,
+  .points {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .points {
+    gap: 0.25rem;
+  }
+
+  .answer {
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+}
+
+/* The dialog's padding is smaller on a phone. */
+@media only screen and (max-width: 767px) {
+  :global(.dialog-paper) .answer {
+    bottom: -1rem;
+    margin-bottom: -1rem;
+    padding-bottom: 1rem;
+  }
+}

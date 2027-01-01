@@ -37,4 +37,28 @@ describe("concurrent settings changes", () => {
     const tab = await call("preferences", "get", "new_tab");
     expect(tab.sites).toMatchObject({ 11: first, 12: second });
   });
+
+  it("keeps a new-tab site added while another one is moved", async () => {
+    await install();
+    const site = (title: string) => ({
+      title,
+      url: `https://${title}.example/`,
+      logo: "",
+    });
+    await call("preferences", "set", "new_tab", {
+      ...(await call("preferences", "get", "new_tab")),
+      sites: { 0: site("one"), 1: site("two"), 3: site("three") },
+    });
+    await Promise.all([
+      call("preferences", "moveNewTabSite", 0, 3),
+      call("preferences", "addNewTabSite", 2, site("four")),
+    ]);
+    const { sites } = await call("preferences", "get", "new_tab");
+    expect(sites).toEqual({
+      0: site("two"),
+      1: site("three"),
+      2: site("four"),
+      3: site("one"),
+    });
+  });
 });

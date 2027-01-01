@@ -64,7 +64,9 @@ function DataFixture() {
         setActive: async (value) => setActive(value),
       }}
     >
-      <Data />
+      <MemoryRouter>
+        <Data />
+      </MemoryRouter>
       <ToastContainer />
     </DashboardContext.Provider>
   );

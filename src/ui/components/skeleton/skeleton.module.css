@@ -1,0 +1,17 @@
+/* A placeholder in the shape of what is loading (ADR 0056). It mixes in the
+   ink, so it shows on every surface in both themes. The global reduced-motion
+   rule stops the pulse. */
+.skeleton {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.45;
+  }
+}

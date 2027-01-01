@@ -157,13 +157,29 @@ describe("history", () => {
       .toBe(1);
     await release(page);
     await reports(page).getByText("3 earnings", { exact: true }).waitFor();
+    // Records every state the page could paint, however short.
+    await page.evaluate(() => {
+      const state = window as Window & { __staleCount?: boolean };
+      state.__staleCount = false;
+      new MutationObserver(() => {
+        if (document.body.textContent?.includes("3 withdrawals"))
+          state.__staleCount = true;
+      }).observe(document.body, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    });
     await reports(page).getByRole("tab", { name: "Withdrawals" }).click();
     await expect
       .poll(async () => (await calls(page, "payment.getHistory")).length)
       .toBe(2);
+    await reports(page).getByRole("progressbar").waitFor();
     expect(
-      await reports(page).getByText("3 withdrawals", { exact: true }).count(),
-    ).toBe(0);
+      await page.evaluate(
+        () => (window as Window & { __staleCount?: boolean }).__staleCount,
+      ),
+    ).toBe(false);
     await release(page);
   });
 });

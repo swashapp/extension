@@ -1,5 +1,7 @@
 import clsx from "clsx";
 import {
+  DragEvent,
+  KeyboardEvent,
   ReactNode,
   useCallback,
   useEffect,
@@ -7,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { SystemMessage } from "@/enums/message.enum";
@@ -29,14 +32,17 @@ import {
   SCENE_BACKGROUNDS,
 } from "@/ui/components/new-tab/customization";
 import { Scene, sceneColours, minutesOf } from "@/ui/components/new-tab/scene";
+import { SiteIcon } from "@/ui/components/new-tab/site-icon";
 import { closePopup, Popup } from "@/ui/components/popup/popup";
 import { ToastContainer } from "@/ui/components/toast/toast-container";
 import { toastMessage } from "@/ui/components/toast/toast-message";
 import { ThemeProvider, useTheme } from "@/ui/context/theme.context";
 import { useAccountBalance } from "@/ui/hooks/use-account-balance";
+import { useActive } from "@/ui/hooks/use-active";
 import { useBan } from "@/ui/hooks/use-ban";
 import { useErrorHandler } from "@/ui/hooks/use-error-handler";
 import { openInTab } from "@/utils/browser.util";
+import { greetingAt, moveId, moveSite } from "@/utils/new-tab.util";
 import { formatFigure } from "@/utils/string.util";
 import MoonIcon from "~/images/icons/moon.svg?react";
 import PlusIcon from "~/images/icons/plus.svg?react";
@@ -62,78 +68,6 @@ const MAX_RETRIES = 5;
 // size than the stored 64 px link (ADR 0012).
 function sharpIcon(logo: string): string {
   return logo.replace(/([?&]sz=)64\b/, "$1128");
-}
-
-// Remote site icons are kept in this page's local storage for a week, so a
-// refresh shows them at once instead of asking the favicon service again.
-const ICONS = "newTabIcons";
-const ICON_TTL = 7 * 24 * 60 * 60 * 1000;
-type IconCache = Record<string, { data: string; at: number }>;
-
-function readIcons(): IconCache {
-  try {
-    return JSON.parse(localStorage.getItem(ICONS) || "{}") as IconCache;
-  } catch {
-    return {};
-  }
-}
-
-function cachedIcon(src: string): string | undefined {
-  if (!/^https?:/.test(src)) return src;
-  const hit = readIcons()[src];
-  return hit && Date.now() - hit.at < ICON_TTL ? hit.data : undefined;
-}
-
-function saveIcon(src: string, data: string) {
-  try {
-    const now = Date.now();
-    const icons = Object.fromEntries(
-      Object.entries(readIcons()).filter(([, hit]) => now - hit.at < ICON_TTL),
-    );
-    icons[src] = { data, at: now };
-    localStorage.setItem(ICONS, JSON.stringify(icons));
-  } catch {
-    // Storage is full or blocked; the icon then loads on each visit.
-  }
-}
-
-function SiteIcon({ src }: { src: string }): ReactNode {
-  const [shown, setShown] = useState<string | undefined>(() => cachedIcon(src));
-
-  useEffect(() => {
-    const hit = cachedIcon(src);
-    if (hit) {
-      setShown(hit);
-      return;
-    }
-    let live = true;
-    fetch(src)
-      .then((response) =>
-        response.ok ? response.blob() : Promise.reject(response.status),
-      )
-      .then(
-        (blob) =>
-          new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          }),
-      )
-      .then((data) => {
-        saveIcon(src, data);
-        if (live) setShown(data);
-      })
-      .catch(() => {
-        // Fall back to a plain image request.
-        if (live) setShown(src);
-      });
-    return () => {
-      live = false;
-    };
-  }, [src]);
-
-  return shown ? <img src={shown} alt={""} /> : null;
 }
 
 // A small JPEG copy of the last photo shown, for the Photo tile in
@@ -171,22 +105,6 @@ function savePhotoThumb(source: string, done: (thumb: string) => void) {
   img.src = source;
 }
 
-// The illustrated scene follows the time of day (ADR 0011).
-type Period = "morning" | "afternoon" | "evening" | "night";
-
-function periodOf(date: Date): Period {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 11) return "morning";
-  if (hour >= 11 && hour < 17) return "afternoon";
-  if (hour >= 17 && hour < 21) return "evening";
-  return "night";
-}
-
-function greeting(date: Date): string {
-  const period = periodOf(date);
-  return period === "night" ? "Good night" : `Good ${period}`;
-}
-
 function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
   const [now, setNow] = useState<Date>(new Date());
   // Start with the default (24-hour, no seconds) so the clock does not
@@ -220,7 +138,7 @@ function DateTimeDisplay({ datetime }: { datetime?: NewTabDateTime }) {
 
   return (
     <div className={styles.clock}>
-      <p className={styles.greeting}>{greeting(now)}</p>
+      <p className={styles.greeting}>{greetingAt(now)}</p>
       {/* Hidden until the setting loads, so the time never changes shape. */}
       <p className={clsx(styles.time, { [styles.waiting]: !datetime })}>
         {now.toLocaleTimeString([], timeFormat)}
@@ -249,6 +167,8 @@ function App(): ReactNode {
   );
   const [searchEngine, setSearchEngine] = useState<NewTabSearchEngine>();
   const [sites, setSites] = useState<Record<number, NewTabSite>>({});
+  // The shortcut being dragged and the one whose place it would take.
+  const [drag, setDrag] = useState<{ from: number; to: number }>();
   const [datetime, setDatetime] = useState<NewTabDateTime>();
   const [customizing, setCustomizing] = useState(false);
   // Which parts show is a per-device choice kept in this page's storage.
@@ -273,7 +193,7 @@ function App(): ReactNode {
       // Storage can be blocked; the choice then lasts for this visit.
     }
   }, []);
-  const [active, setActive] = useState<boolean>();
+  const [active] = useActive();
   const [now, setNow] = useState<Date>(new Date());
   const { theme, toggleTheme } = useTheme();
   const { balance } = useAccountBalance();
@@ -297,12 +217,6 @@ function App(): ReactNode {
       window.removeEventListener("pageshow", tick);
     };
   }, []);
-
-  useEffect(() => {
-    safeRun(async () => {
-      setActive((await helper("coordinator").get("isActive")) as boolean);
-    });
-  }, [safeRun]);
 
   const onBackgroundChange = useCallback(
     (background: string) => {
@@ -367,6 +281,19 @@ function App(): ReactNode {
     [safeRun],
   );
 
+  const onSiteMove = useCallback(
+    (from: number, to: number) => {
+      if (from === to) return;
+      setSites((prev) => moveSite(prev, from, to));
+      safeRun(
+        () => helper("preferences").moveNewTabSite(from, to),
+        // Puts it back when the new place was not saved.
+        { failure: () => setSites((prev) => moveSite(prev, to, from)) },
+      );
+    },
+    [safeRun],
+  );
+
   const updateImage = useCallback(async () => {
     if (background !== "unsplash") {
       setImage(undefined);
@@ -398,33 +325,77 @@ function App(): ReactNode {
   const favSites = useMemo(() => {
     const ids = Array.from({ length: 10 }, (_, index) => index);
     const free = ids.find((id) => !(id in sites));
+    const used = ids.filter((id) => id in sites);
+    const shown = drag ? moveId(used, drag.from, drag.to) : used;
+
+    const onDragStart = (event: DragEvent<HTMLLIElement>, id: number) => {
+      const tile = event.currentTarget;
+      const box = tile.getBoundingClientRect();
+      event.dataTransfer.effectAllowed = "all";
+      // The browser would show the link's address instead of the tile.
+      event.dataTransfer.setDragImage(
+        tile,
+        event.clientX - box.left,
+        event.clientY - box.top,
+      );
+      // After the browser has its picture of the tile, which is then dimmed.
+      setTimeout(() => setDrag({ from: id, to: id }));
+    };
+
+    const onKeyDown = (event: KeyboardEvent<HTMLLIElement>, place: number) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || !event.shiftKey || used[place + step] === undefined) return;
+      event.preventDefault();
+      const tile = event.currentTarget;
+      const next =
+        step > 0 ? tile.nextElementSibling : tile.previousElementSibling;
+      flushSync(() => onSiteMove(used[place], used[place + step]));
+      // The focus follows the shortcut to its new place.
+      next?.querySelector("a")?.focus();
+    };
+
     return (
       <>
-        {ids
-          .filter((id) => id in sites)
-          .map((id) => {
-            const site = sites[id];
-            return (
-              <li key={`site-${id}`} className={styles.app}>
-                <a href={site.url} className={styles.appLink}>
-                  <span className={styles.fav}>
-                    <SiteIcon src={sharpIcon(site.logo)} />
-                  </span>
-                  <span className={styles.appName}>{site.title}</span>
-                </a>
-                <button
-                  type={"button"}
-                  className={styles.remove}
-                  aria-label={`Remove ${site.title}`}
-                  onClick={() => {
-                    onSiteRemove(id);
-                  }}
-                >
-                  <PlusIcon aria-hidden={true} />
-                </button>
-              </li>
-            );
-          })}
+        {shown.map((id, place) => {
+          const site = sites[id];
+          const icon = sharpIcon(site.logo);
+          return (
+            <li
+              key={`site-${id}`}
+              className={clsx(styles.app, {
+                [styles.dragged]: drag?.from === id,
+              })}
+              onDragStart={(event) => onDragStart(event, id)}
+              onDragEnter={() =>
+                setDrag((prev) => prev && { ...prev, to: used[place] })
+              }
+              onDragEnd={() => setDrag(undefined)}
+              onKeyDown={(event) => onKeyDown(event, place)}
+            >
+              <a
+                href={site.url}
+                className={styles.appLink}
+                aria-keyshortcuts={"Shift+ArrowLeft Shift+ArrowRight"}
+              >
+                <span className={styles.fav}>
+                  {/* The key loads the right icon at once after a move. */}
+                  <SiteIcon key={icon} src={icon} />
+                </span>
+                <span className={styles.appName}>{site.title}</span>
+              </a>
+              <button
+                type={"button"}
+                className={styles.remove}
+                aria-label={`Remove ${site.title}`}
+                onClick={() => {
+                  onSiteRemove(id);
+                }}
+              >
+                <PlusIcon aria-hidden={true} />
+              </button>
+            </li>
+          );
+        })}
         {free !== undefined ? (
           <li className={styles.app}>
             <button
@@ -441,7 +412,7 @@ function App(): ReactNode {
         ) : null}
       </>
     );
-  }, [onSiteRemove, openAddSite, sites]);
+  }, [drag, onSiteMove, onSiteRemove, openAddSite, sites]);
 
   const scene = SCENE_BACKGROUNDS.includes(background);
 
@@ -585,8 +556,8 @@ function App(): ReactNode {
           >
             <input
               type={"search"}
-              // Chrome keeps the cursor in the address bar for a new tab;
-              // the field takes it as soon as the page has focus.
+              // Works because the background opens this page in a fresh tab
+              // (showNewTabPage in core/events/tabs.ts).
               autoFocus
               id={searchEngine?.params || "q"}
               name={searchEngine?.params || "q"}
@@ -603,7 +574,21 @@ function App(): ReactNode {
           className={clsx(styles.glass, styles.dock)}
           aria-label={"Shortcuts"}
         >
-          <ul>{favSites}</ul>
+          <ul
+            onDragOver={(event) => {
+              if (!drag) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "move";
+            }}
+            onDrop={(event) => {
+              if (!drag) return;
+              event.preventDefault();
+              setDrag(undefined);
+              onSiteMove(drag.from, drag.to);
+            }}
+          >
+            {favSites}
+          </ul>
         </nav>
       )}
 

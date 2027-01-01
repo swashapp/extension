@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { helper } from "@/helper";
 import { WEBSITE_URLs } from "@/paths";
@@ -77,6 +78,15 @@ function DataFlow({ delay }: { delay: number }): ReactNode {
 export function Data(): ReactNode {
   const { safeRun } = useErrorHandler();
   const { active, setActive } = useContext(DashboardContext);
+
+  // The toolbar popup opens this page to turn Swash on.
+  const [search, setSearch] = useSearchParams();
+  const turnOn = search.has("turn-on") && active !== undefined;
+  useEffect(() => {
+    if (!turnOn) return;
+    setSearch({}, { replace: true });
+    if (!active) void setActive(true);
+  }, [turnOn, active, setActive, setSearch]);
 
   const [messages, setMessages] = useState<MessageRecord[]>([]);
   const [delay, setDelay] = useState<number>(2);
@@ -225,34 +235,39 @@ export function Data(): ReactNode {
         <div className={"stack span-4 is-flat-narrow"}>
           <section
             className={clsx("surface-card flex col gap12", styles.first, {
-              "is-mint": active !== false,
+              "is-mint": active,
               "is-attn": active === false,
             })}
             aria-labelledby={"data-swash"}
           >
-            <div className={"card-head"}>
-              <h2 id={"data-swash"} className={"card-title"}>
+            <h2 id={"data-swash"} className={"card-title"}>
+              Privacy settings
+            </h2>
+            <div className={clsx("flex align-center gap12", styles.switchRow)}>
+              <label
+                htmlFor={"data-swash-switch"}
+                className={clsx("flex align-center gap8", styles.switchLabel)}
+              >
                 {active === false ? (
                   <span className={"attn-mark"} aria-hidden={true} />
                 ) : null}
-                {active === false ? "Swash is off" : "Swash is on"}
-              </h2>
-              <div className={"flex align-center gap12"}>
-                <span className={"small bold"} aria-hidden={true}>
-                  {active === false ? "Off" : "On"}
-                </span>
-                <Switch
-                  checked={active !== false}
-                  disabled={active === undefined}
-                  onChange={(e) => setActive(e.target.checked)}
-                  aria-label={"Swash collects data"}
-                />
-              </div>
+                {active === undefined
+                  ? "Swash"
+                  : active
+                    ? "Swash is on"
+                    : "Swash is off"}
+              </label>
+              <Switch
+                id={"data-swash-switch"}
+                checked={!!active}
+                disabled={active === undefined}
+                onChange={(e) => setActive(e.target.checked)}
+                aria-describedby={"data-swash-note"}
+              />
             </div>
-            <p>
-              {active === false
-                ? "Nothing is collected and you earn nothing."
-                : "Collecting as you browse. Turn off to pause everything."}
+            <p id={"data-swash-note"} className={"small muted"}>
+              When the toggle is Off, we will not collect, sell or share your
+              personal information
             </p>
           </section>
 

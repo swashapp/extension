@@ -8,6 +8,17 @@
   max-width: 65ch;
 }
 
+.switchRow {
+  justify-content: space-between;
+}
+
+.switchLabel {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
 .link,
 .link:hover {
   display: inline-flex;

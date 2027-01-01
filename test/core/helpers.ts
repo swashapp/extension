@@ -12,6 +12,7 @@ import {
   runtime,
   webRequest,
 } from "../fakes/browser";
+import { databaseName } from "../fakes/database";
 import { json, route } from "../fakes/network";
 import { startWorker } from "../fakes/worker";
 
@@ -161,7 +162,7 @@ export async function googleSearch(query: string, tabId = 7): Promise<void> {
  */
 export function queuedRows(): Promise<any[]> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("SwashCollectedDataDB");
+    const open = indexedDB.open(databaseName("SwashCollectedDataDB"));
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const db = open.result;

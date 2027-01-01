@@ -10,6 +10,10 @@ type TestWindow = Window & {
   // Per-test answers by `helper.method`, which take precedence.
   __uiRespond?: Record<string, unknown>;
   __uiRelease?: () => void;
+  __uiCoordinator?: Record<string, unknown>;
+  // Changes a coordinator value and reports it, as another page would.
+  __uiSetCoordinator?: (key: string, value: unknown) => void;
+  __uiStorageChange?: (changes: object) => void;
 };
 
 const masks: string[] = [];
@@ -17,6 +21,16 @@ const filters: string[] = [];
 // Saved ad settings, so the Earn from ads page reads back what it set.
 let adsStatus = { fullscreen: false, notification: false, integrated: false };
 const adsFilters: string[] = [];
+// The saved coordinator values; a test replaces some with `__uiCoordinator`.
+const coordinator: Record<string, unknown> = {
+  isActive: true,
+  ...(window as TestWindow).__uiCoordinator,
+};
+const setCoordinator = (key: string, value: unknown) => {
+  coordinator[key] = value;
+  (window as TestWindow).__uiStorageChange?.({ appcoordinator: {} });
+};
+(window as TestWindow).__uiSetCoordinator = setCoordinator;
 
 export const SYNTHETIC_WALLET = `0x${"a".repeat(40)}`;
 
@@ -33,8 +47,9 @@ const responses: Record<string, Record<string, unknown>> = {
   },
   coordinator: {
     isReady: true,
-    get: (key: string) => (key === "isActive" ? true : undefined),
-    set: undefined,
+    // Chrome delivers a value that was never set as null.
+    get: (key: string) => coordinator[key] ?? null,
+    set: setCoordinator,
     openPendingFlow: undefined,
   },
   earn: { getOffers: { data: [] }, getHistory: { data: [], total: 0 } },
@@ -98,6 +113,7 @@ const responses: Record<string, Record<string, unknown>> = {
     getReferralReward: { reward: "0" },
     donate: undefined,
   },
+  message: { getGreaterThan: [] },
   preferences: {
     get: (key: string) =>
       key === "ads"
@@ -133,6 +149,11 @@ const responses: Record<string, Record<string, unknown>> = {
     removeNewTabSite: undefined,
   },
   user: {
+    getEncryptedData: undefined,
+    // Login makes the app ready, as in user.service.ts.
+    login: () => {
+      coordinator.stage = "ready";
+    },
     verify: { request_id: "synthetic-request" },
     resetVerify: { request_id: "synthetic-request-2" },
     updateVerifiedInfo: undefined,
@@ -182,7 +203,6 @@ const responses: Record<string, Record<string, unknown>> = {
     getAdditionalInfo: {},
     updateAdditionalInfo: undefined,
     register: undefined,
-    login: undefined,
     getMigrationStatus: {
       migratable: true,
       mergeable: false,
@@ -216,7 +236,7 @@ function recorded(obj: string) {
           if (!(func in known) && !(name in respond) && !(keyed in respond))
             unexpected(name);
           (state.__uiHelperCalls ??= []).push({ name, params });
-          if (state.__uiHold?.includes(name))
+          if (state.__uiHold?.some((held) => held === name || held === keyed))
             await new Promise<void>((release) => {
               // One release lets every held call go on.
               const previous = state.__uiRelease;
@@ -258,7 +278,6 @@ export function helper(name: string) {
   };
   if (name === "restore")
     return { fromBackup: restore, withPrivateKey: restore };
-  if (name === "message") return { getGreaterThan: async () => [] };
   if (name === "privacy")
     return {
       get: async () => [...masks],
